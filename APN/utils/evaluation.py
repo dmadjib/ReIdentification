@@ -88,10 +88,13 @@ def evaluate_ranking(dist_matrix, query_labels, gallery_labels,
     
     matches = (gallery_labels[indices] == query_labels[:, np.newaxis])
     
-    # Remove gallery samples with same identity and camera (if camera info is provided)
+    # Remove gallery samples with same identity AND same camera (if camera info is provided)
     if query_cams is not None and gallery_cams is not None:
         same_cam = (gallery_cams[indices] == query_cams[:, np.newaxis])
-        matches = matches & ~same_cam
+        same_id = (gallery_labels[indices] == query_labels[:, np.newaxis])
+        # Only remove if BOTH same identity AND same camera
+        invalid = same_id & same_cam
+        matches = matches & ~invalid
     
     # Compute CMC
     cmc = np.zeros(max_rank)
