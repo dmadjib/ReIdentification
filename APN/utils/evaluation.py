@@ -19,31 +19,46 @@ def compute_distance_matrix(query_features, gallery_features, metric='euclidean'
         np.ndarray: Distance matrix [N_q, N_g]
     """
     if metric == 'euclidean':
-        # Euclidean distance
+        # Optimized euclidean distance: ||a-b||^2 = ||a||^2 + ||b||^2 - 2*a*b
         m, n = query_features.size(0), gallery_features.size(0)
         
-        # Expand dimensions for broadcasting
-        query_expanded = query_features.unsqueeze(1).expand(m, n, -1)
-        gallery_expanded = gallery_features.unsqueeze(0).expand(m, n, -1)
+        query_sq = torch.pow(query_features, 2).sum(dim=1, keepdim=True)  # [m, 1]
+        gallery_sq = torch.pow(gallery_features, 2).sum(dim=1, keepdim=True)  # [n, 1]
         
-        # Compute L2 distance
-        dist_matrix = torch.pow(query_expanded - gallery_expanded, 2).sum(2).sqrt()
+        # Compute in batches to save memory
+        dist_matrix = []
+        batch_size = 500
+        for i in range(0, m, batch_size):
+            end_i = min(i + batch_size, m)
+            q_batch = query_features[i:end_i]
+            q_sq_batch = query_sq[i:end_i]
+            
+            dist_batch = q_sq_batch + gallery_sq.t() - 2 * torch.mm(q_batch, gallery_features.t())
+            dist_batch = torch.clamp(dist_batch, min=0.0).sqrt()
+            dist_matrix.append(dist_batch.cpu().numpy())
+        
+        dist_matrix = np.vstack(dist_matrix)
         
     elif metric == 'cosine':
-        # Cosine distance (1 - cosine similarity)
+        # Cosine distance
         query_norm = torch.nn.functional.normalize(query_features, p=2, dim=1)
         gallery_norm = torch.nn.functional.normalize(gallery_features, p=2, dim=1)
         
-        # Cosine similarity
-        similarity = torch.mm(query_norm, gallery_norm.t())
+        # Compute in batches
+        dist_matrix = []
+        batch_size = 500
+        for i in range(0, query_norm.size(0), batch_size):
+            end_i = min(i + batch_size, query_norm.size(0))
+            similarity = torch.mm(query_norm[i:end_i], gallery_norm.t())
+            dist_batch = 1 - similarity
+            dist_matrix.append(dist_batch.cpu().numpy())
         
-        # Convert to distance
-        dist_matrix = 1 - similarity
-    
+        dist_matrix = np.vstack(dist_matrix)
+
     else:
         raise ValueError(f"Unknown metric: {metric}")
-    
-    return dist_matrix.cpu().numpy()
+
+    return dist_matrix
 
 
 def evaluate_ranking(dist_matrix, query_labels, gallery_labels, 
