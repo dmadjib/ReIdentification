@@ -166,13 +166,12 @@ class APNBranch(nn.Module):
             part_feat = self.part_fc[i](part_feat)  # [B, feature_dim]
             part_feats.append(part_feat)
         
-        # Normalize features individually BEFORE concatenation
-        # This is crucial for ReID: each feature component should have equal weight
-        global_feat_norm = F.normalize(global_feat, p=2, dim=1)
-        part_feats_norm = [F.normalize(feat, p=2, dim=1) for feat in part_feats]
-        
         # Training mode with classification
         if self.training and self.num_classes is not None:
+            # Normalize features before classification (crucial for ReID)
+            global_feat_norm = F.normalize(global_feat, p=2, dim=1)
+            part_feats_norm = [F.normalize(feat, p=2, dim=1) for feat in part_feats]
+            
             # Compute logits for classification with scale factor
             # Scale is crucial: normalized features have small magnitude (norm=1)
             # Without scaling, logits are too small and loss/gradients are problematic
@@ -187,20 +186,23 @@ class APNBranch(nn.Module):
                 'part_logits': part_logits
             }
         
-        # Inference mode: return concatenated normalized features
+        # Inference mode: concatenate RAW features first, then normalize
+        # This is standard practice in part-based ReID (PCB, MGN, etc.)
         if return_parts:
+            concat_feat = torch.cat([global_feat] + part_feats, dim=1)
+            concat_feat_norm = F.normalize(concat_feat, p=2, dim=1)
             return {
-                'global_feat': global_feat_norm,
-                'part_feats': part_feats_norm,
-                'concat_feat': torch.cat([global_feat_norm] + part_feats_norm, dim=1)
+                'global_feat': global_feat,
+                'part_feats': part_feats,
+                'concat_feat': concat_feat_norm
             }
         
-        # Default: return concatenated feature vector
-        # Features are normalized individually, then concatenated
+        # Default: concatenate RAW features, then normalize the whole vector
         # [B, feature_dim * (num_parts + 1)]
-        concat_feat = torch.cat([global_feat_norm] + part_feats_norm, dim=1)
+        concat_feat = torch.cat([global_feat] + part_feats, dim=1)
+        concat_feat_norm = F.normalize(concat_feat, p=2, dim=1)
         
-        return concat_feat
+        return concat_feat_norm
 
 
 class APN(nn.Module):
@@ -255,15 +257,14 @@ class APN(nn.Module):
         
         Args:
             x (torch.Tensor): Input images [B, 3, H, W]
-            normalize (bool): Features are already normalized internally, 
-                            this param is kept for API compatibility
+            normalize (bool): Features are already normalized internally
         
         Returns:
-            torch.Tensor: Normalized feature vectors (individual parts are normalized before concat)
+            torch.Tensor: Feature vectors (concatenated and normalized)
         """
         self.eval()
         with torch.no_grad():
-            # Features are already normalized internally (each part is L2-normalized before concat)
+            # Features are already concatenated and normalized internally
             features = self.apn_branch(x, return_parts=False)
             
             return features
