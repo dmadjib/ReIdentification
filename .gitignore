@@ -74,3 +74,5 @@ logs/
 
 # Ruff
 .ruff_cache
+
+pose_landmarker_lite.task
