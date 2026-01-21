@@ -16,14 +16,14 @@ class APNConfig:
     
     # Training
     BATCH_SIZE = 32
-    NUM_EPOCHS = 120
+    NUM_EPOCHS = 60
     LEARNING_RATE = 0.001
     WEIGHT_DECAY = 5e-4
     STEP_SIZE = 40  # Learning rate decay step
     GAMMA = 0.1  # Learning rate decay factor
     
     # Loss
-    USE_TRIPLET_LOSS = False
+    USE_TRIPLET_LOSS = True
     TRIPLET_MARGIN = 0.3
     
     # Data Augmentation

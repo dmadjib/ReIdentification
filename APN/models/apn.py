@@ -163,14 +163,18 @@ class APNBranch(nn.Module):
         
         # Training mode with classification
         if self.training and self.num_classes is not None:
+            # Normalize features before classification (crucial for ReID)
+            global_feat_norm = F.normalize(global_feat, p=2, dim=1)
+            part_feats_norm = [F.normalize(feat, p=2, dim=1) for feat in part_feats]
+            
             # Compute logits for classification
-            global_logits = self.global_classifier(global_feat)
+            global_logits = self.global_classifier(global_feat_norm)
             part_logits = [classifier(feat) for classifier, feat in 
-                          zip(self.part_classifiers, part_feats)]
+                          zip(self.part_classifiers, part_feats_norm)]
             
             return {
-                'global_feat': global_feat,
-                'part_feats': part_feats,
+                'global_feat': global_feat_norm,
+                'part_feats': part_feats_norm,
                 'global_logits': global_logits,
                 'part_logits': part_logits
             }
