@@ -1,3 +1,4 @@
 .venv
 datasets/
 checkpoints/
+pose_landmarker_lite.task
