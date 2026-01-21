@@ -37,7 +37,7 @@ class APNConfig:
     STD = [0.229, 0.224, 0.225]
     
     # Evaluation
-    EVAL_STEP = 10  # Evaluate every N epochs
+    EVAL_STEP = 5  # Evaluate every N epochs
     
     # Checkpoint
     SAVE_DIR = './checkpoints'
