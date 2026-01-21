@@ -46,6 +46,11 @@ class APNBranch(nn.Module):
         self.feature_dim = feature_dim
         self.num_classes = num_classes
         
+        # Scale factor for normalized features (crucial for classification)
+        # After L2 normalization, features have norm=1, which makes logits too small
+        # Typical scale values: 16-64 (similar to ArcFace, CosFace)
+        self.scale = nn.Parameter(torch.FloatTensor([30.0]))
+        
         # ResNet-50 backbone
         resnet50 = models.resnet50(pretrained=pretrained)
         
@@ -167,9 +172,11 @@ class APNBranch(nn.Module):
             global_feat_norm = F.normalize(global_feat, p=2, dim=1)
             part_feats_norm = [F.normalize(feat, p=2, dim=1) for feat in part_feats]
             
-            # Compute logits for classification
-            global_logits = self.global_classifier(global_feat_norm)
-            part_logits = [classifier(feat) for classifier, feat in 
+            # Compute logits for classification with scale factor
+            # Scale is crucial: normalized features have small magnitude (norm=1)
+            # Without scaling, logits are too small and loss/gradients are problematic
+            global_logits = self.global_classifier(global_feat_norm) * self.scale
+            part_logits = [classifier(feat) * self.scale for classifier, feat in 
                           zip(self.part_classifiers, part_feats_norm)]
             
             return {
