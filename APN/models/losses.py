@@ -67,6 +67,8 @@ class APNLoss(nn.Module):
         if self.use_triplet and 'part_feats' in outputs:
             # Use concatenated part features for triplet loss
             part_feats_concat = torch.cat(outputs['part_feats'], dim=1)
+            part_feats_concat = F.normalize(part_feats_concat, p=2, dim=1)
+
             triplet_loss = self._batch_hard_triplet_loss(part_feats_concat, labels)
             
             # Add triplet loss to total with weight
@@ -113,4 +115,7 @@ class APNLoss(nn.Module):
         # Triplet loss: max(0, d(a,p) - d(a,n) + margin)
         triplet_loss = F.relu(hardest_positive_dist - hardest_negative_dist + self.triplet_margin)
         
+        valid_triplets = hardest_positive_dist > 0
+        if valid_triplets.sum() == 0:
+            return torch.zeros(1, device=embeddings.device, requires_grad=True)
         return triplet_loss.mean()

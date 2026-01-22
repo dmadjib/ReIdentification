@@ -20,8 +20,9 @@ def compute_distance_matrix(query_features, gallery_features, metric='cosine'):
     """
     if metric == 'cosine':
         # Cosine distance (best for normalized features)
-        query_norm = torch.nn.functional.normalize(query_features, p=2, dim=1)
-        gallery_norm = torch.nn.functional.normalize(gallery_features, p=2, dim=1)
+        query_norm = query_features
+        gallery_norm = gallery_features
+
         
         # Compute similarity matrix in batches
         dist_matrix = []

@@ -21,38 +21,38 @@ class MFPM(nn.Module):
         self.use_checkpoint = use_checkpoint
 
         self.conv1x1 = nn.Sequential(
-            nn.Conv2d(in_channels, in_channels, 1),
+            nn.Conv2d(in_channels, in_channels, kernel_size=1),
             nn.BatchNorm2d(in_channels),
             nn.ReLU(inplace=True)
         )
 
         self.dconv2 = nn.Sequential(
-            nn.Conv2d(in_channels, in_channels, 3, padding=2, dilation=2),
+            nn.Conv2d(in_channels, in_channels, kernel_size=3, padding=2, dilation=2),
             nn.BatchNorm2d(in_channels),
             nn.ReLU(inplace=True)
         )
 
         self.dconv3 = nn.Sequential(
-            nn.Conv2d(in_channels, in_channels, 3, padding=3, dilation=3),
+            nn.Conv2d(in_channels, in_channels, kernel_size=3, padding=3, dilation=3),
             nn.BatchNorm2d(in_channels),
             nn.ReLU(inplace=True)
         )
 
         self.dconv4 = nn.Sequential(
-            nn.Conv2d(in_channels, in_channels, 3, padding=4, dilation=4),
+            nn.Conv2d(in_channels, in_channels, kernel_size=3, padding=4, dilation=4),
             nn.BatchNorm2d(in_channels),
             nn.ReLU(inplace=True)
         )
 
         self.global_context = nn.Sequential(
             nn.AdaptiveAvgPool2d(1),
-            nn.Conv2d(in_channels, in_channels, 1),
+            nn.Conv2d(in_channels, in_channels, kernel_size=1),
             nn.BatchNorm2d(in_channels),
             nn.ReLU(inplace=True)
         )
 
         self.fusion = nn.Sequential(
-            nn.Conv2d(in_channels * 5, in_channels, 1),
+            nn.Conv2d(in_channels * 5, in_channels, kernel_size=1),
             nn.BatchNorm2d(in_channels),
             nn.ReLU(inplace=True)
         )
@@ -68,12 +68,11 @@ class MFPM(nn.Module):
 
         x = torch.cat([f1, f2, f3, f4, f5], dim=1)
         return self.fusion(x)
-    
+
     def forward(self, x):
         if self.use_checkpoint and self.training:
             return checkpoint(self._forward_impl, x, use_reentrant=False)
-        else:
-            return self._forward_impl(x)
+        return self._forward_impl(x)
 
 
 # ============================================================
@@ -89,7 +88,7 @@ class LocalTransformationNetwork(nn.Module):
         super().__init__()
 
         self.localization = nn.Sequential(
-            nn.Conv2d(in_channels, 256, 3, padding=1),
+            nn.Conv2d(in_channels, 256, kernel_size=3, padding=1),
             nn.BatchNorm2d(256),
             nn.ReLU(inplace=True),
             nn.AdaptiveAvgPool2d(1)
@@ -97,8 +96,8 @@ class LocalTransformationNetwork(nn.Module):
 
         self.fc = nn.Linear(256, 6)
 
-        # Identity initialization
-        self.fc.weight.data.zero_()
+        # Identity initialization (CRUCIAL for stability & paper fidelity)
+        nn.init.zeros_(self.fc.weight)
         self.fc.bias.data.copy_(
             torch.tensor([1, 0, 0, 0, 1, 0], dtype=torch.float)
         )
@@ -116,7 +115,7 @@ class LocalTransformationNetwork(nn.Module):
 
 
 # ============================================================
-# Appearance Pyramid Network (APN branch)
+# Appearance Pyramid Network (APN Branch)
 # ============================================================
 
 class APNBranch(nn.Module):
@@ -177,9 +176,13 @@ class APNBranch(nn.Module):
 
         self._init_weights()
 
+    # IMPORTANT: do NOT override LTN identity initialization
     def _init_weights(self):
         for m in self.modules():
             if isinstance(m, nn.Linear):
+                # Skip LTN affine regressors (output = 6)
+                if m.out_features == 6:
+                    continue
                 nn.init.kaiming_normal_(m.weight, mode="fan_out")
                 if m.bias is not None:
                     nn.init.constant_(m.bias, 0)
@@ -253,5 +256,3 @@ def build_apn_model(
         pretrained=pretrained,
         use_checkpoint=use_checkpoint
     )
-
-
