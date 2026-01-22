@@ -1,4 +1,5 @@
 .venv
 datasets/
 checkpoints/
-pose_landmarker_lite.task
+pose_landmarker_*
+X_train_*
