@@ -164,7 +164,7 @@ def extract_features_batch(model, dataloader, device='cuda'):
             imgs = imgs.to(device)
             
             # Extract features
-            features = model.extract_features(imgs, normalize=True)
+            features = model.extract_features(imgs)
             
             all_features.append(features.cpu())
             all_labels.append(labels)
