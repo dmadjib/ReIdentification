@@ -1,6 +1,5 @@
 """
-Training script for APN model
-Based on Khan et al. (2023)
+Training script for APN model - Khan et al. (2023)
 """
 
 import torch
@@ -87,7 +86,6 @@ class APNTrainer:
         self.model.train()
         
         total_loss = 0.0
-        total_global_loss = 0.0
         total_part_loss = 0.0
         total_triplet_loss = 0.0
         num_batches = 0
@@ -110,7 +108,6 @@ class APNTrainer:
             
             # Accumulate metrics
             total_loss += loss.item()
-            total_global_loss += loss_dict['global'].item()
             total_part_loss += loss_dict['part'].item()
             if 'triplet' in loss_dict:
                 total_triplet_loss += loss_dict['triplet'].item()
@@ -120,7 +117,6 @@ class APNTrainer:
             if (batch_idx + 1) % 50 == 0:
                 log_str = (f"  Batch [{batch_idx + 1}/{len(train_loader)}] "
                           f"Loss: {loss.item():.4f} "
-                          f"Global: {loss_dict['global'].item():.4f} "
                           f"Part: {loss_dict['part'].item():.4f}")
                 if 'triplet' in loss_dict:
                     log_str += f" Triplet: {loss_dict['triplet'].item():.4f}"
@@ -129,7 +125,6 @@ class APNTrainer:
         # Average metrics
         metrics = {
             'loss': total_loss / num_batches,
-            'global_loss': total_global_loss / num_batches,
             'part_loss': total_part_loss / num_batches
         }
         
@@ -205,7 +200,6 @@ class APNTrainer:
             
             print(f"\n  Training metrics:")
             print(f"    Loss: {train_metrics['loss']:.4f}")
-            print(f"    Global Loss: {train_metrics['global_loss']:.4f}")
             print(f"    Part Loss: {train_metrics['part_loss']:.4f}")
             if 'triplet_loss' in train_metrics:
                 print(f"    Triplet Loss: {train_metrics['triplet_loss']:.4f}")

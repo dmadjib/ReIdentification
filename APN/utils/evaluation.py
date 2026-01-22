@@ -6,20 +6,37 @@ import torch
 import numpy as np
 
 
-def compute_distance_matrix(query_features, gallery_features, metric='euclidean'):
+def compute_distance_matrix(query_features, gallery_features, metric='cosine'):
     """
     Compute distance matrix between query and gallery features
     
     Args:
         query_features (torch.Tensor): Query features [N_q, D]
         gallery_features (torch.Tensor): Gallery features [N_g, D]
-        metric (str): Distance metric ('euclidean' or 'cosine')
+        metric (str): Distance metric ('cosine' or 'euclidean')
     
     Returns:
         np.ndarray: Distance matrix [N_q, N_g]
     """
-    if metric == 'euclidean':
-        # Optimized euclidean distance: ||a-b||^2 = ||a||^2 + ||b||^2 - 2*a*b
+    if metric == 'cosine':
+        # Cosine distance (best for normalized features)
+        query_norm = torch.nn.functional.normalize(query_features, p=2, dim=1)
+        gallery_norm = torch.nn.functional.normalize(gallery_features, p=2, dim=1)
+        
+        # Compute similarity matrix in batches
+        dist_matrix = []
+        batch_size = 2000
+        for i in range(0, query_norm.size(0), batch_size):
+            end_i = min(i + batch_size, query_norm.size(0))
+            similarity = torch.mm(query_norm[i:end_i], gallery_norm.t())
+            dist_batch = 1 - similarity  # Convert similarity to distance
+            dist_matrix.append(dist_batch.cpu().numpy())
+        
+        dist_matrix = np.vstack(dist_matrix)
+        
+    elif metric == 'euclidean':
+    elif metric == 'euclidean':
+        # Euclidean distance: ||a-b||^2 = ||a||^2 + ||b||^2 - 2*a*b
         m, n = query_features.size(0), gallery_features.size(0)
         
         query_sq = torch.pow(query_features, 2).sum(dim=1, keepdim=True)  # [m, 1]
@@ -27,7 +44,7 @@ def compute_distance_matrix(query_features, gallery_features, metric='euclidean'
         
         # Compute in batches to save memory
         dist_matrix = []
-        batch_size = 500
+        batch_size = 2000
         for i in range(0, m, batch_size):
             end_i = min(i + batch_size, m)
             q_batch = query_features[i:end_i]
@@ -38,23 +55,7 @@ def compute_distance_matrix(query_features, gallery_features, metric='euclidean'
             dist_matrix.append(dist_batch.cpu().numpy())
         
         dist_matrix = np.vstack(dist_matrix)
-        
-    elif metric == 'cosine':
-        # Cosine distance
-        query_norm = torch.nn.functional.normalize(query_features, p=2, dim=1)
-        gallery_norm = torch.nn.functional.normalize(gallery_features, p=2, dim=1)
-        
-        # Compute in batches
-        dist_matrix = []
-        batch_size = 500
-        for i in range(0, query_norm.size(0), batch_size):
-            end_i = min(i + batch_size, query_norm.size(0))
-            similarity = torch.mm(query_norm[i:end_i], gallery_norm.t())
-            dist_batch = 1 - similarity
-            dist_matrix.append(dist_batch.cpu().numpy())
-        
-        dist_matrix = np.vstack(dist_matrix)
-
+    
     else:
         raise ValueError(f"Unknown metric: {metric}")
 

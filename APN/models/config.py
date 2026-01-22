@@ -7,7 +7,7 @@ class APNConfig:
     
     # Model
     NUM_PARTS = 6
-    FEATURE_DIM = 512
+    FEATURE_DIM = 256  # Per part (Khan et al. 2023)
     PRETRAINED = True
     
     # Input

@@ -1,6 +1,5 @@
 """
-Loss functions for APN training
-Based on Khan et al. (2023)
+Loss functions for APN training - Khan et al. (2023)
 """
 
 import torch
@@ -10,12 +9,11 @@ import torch.nn.functional as F
 
 class APNLoss(nn.Module):
     """
-    Combined loss for APN training
+    Combined loss for APN training - Khan et al. (2023)
     
     The loss consists of:
-    1. Cross-Entropy Loss for global feature classification
-    2. Cross-Entropy Loss for each part feature classification
-    3. Optional: Triplet Loss for metric learning (with batch hard mining)
+    1. Cross-Entropy Loss for each part feature classification
+    2. Triplet Loss for metric learning (with batch hard mining)
     """
     
     def __init__(self, num_parts=6, use_triplet=False, triplet_margin=0.3, triplet_weight=1.0):
@@ -48,9 +46,6 @@ class APNLoss(nn.Module):
         Returns:
             dict: Dictionary with total loss and individual loss components
         """
-        # Global classification loss
-        global_loss = self.cross_entropy(outputs['global_logits'], labels)
-        
         # Part-level classification losses
         part_losses = []
         for part_logits in outputs['part_logits']:
@@ -60,19 +55,19 @@ class APNLoss(nn.Module):
         # Average part losses
         avg_part_loss = sum(part_losses) / len(part_losses)
         
-        # Total loss (classification only)
-        total_loss = global_loss + avg_part_loss
+        # Total loss starts with classification
+        total_loss = avg_part_loss
         
         loss_dict = {
             'total': total_loss,
-            'global': global_loss,
             'part': avg_part_loss
         }
         
         # Triplet loss with batch hard mining
-        if self.use_triplet and 'global_feat' in outputs:
-            global_feat = outputs['global_feat']
-            triplet_loss = self._batch_hard_triplet_loss(global_feat, labels)
+        if self.use_triplet and 'part_feats' in outputs:
+            # Use concatenated part features for triplet loss
+            part_feats_concat = torch.cat(outputs['part_feats'], dim=1)
+            triplet_loss = self._batch_hard_triplet_loss(part_feats_concat, labels)
             
             # Add triplet loss to total with weight
             total_loss = total_loss + self.triplet_weight * triplet_loss
