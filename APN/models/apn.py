@@ -8,6 +8,7 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 from torchvision import models
+from torch.utils.checkpoint import checkpoint
 
 
 # ============================================================
@@ -15,8 +16,9 @@ from torchvision import models
 # ============================================================
 
 class MFPM(nn.Module):
-    def __init__(self, in_channels):
+    def __init__(self, in_channels, use_checkpoint=False):
         super().__init__()
+        self.use_checkpoint = use_checkpoint
 
         self.conv1x1 = nn.Sequential(
             nn.Conv2d(in_channels, in_channels, 1),
@@ -55,7 +57,7 @@ class MFPM(nn.Module):
             nn.ReLU(inplace=True)
         )
 
-    def forward(self, x):
+    def _forward_impl(self, x):
         f1 = self.conv1x1(x)
         f2 = self.dconv2(x)
         f3 = self.dconv3(x)
@@ -66,6 +68,12 @@ class MFPM(nn.Module):
 
         x = torch.cat([f1, f2, f3, f4, f5], dim=1)
         return self.fusion(x)
+    
+    def forward(self, x):
+        if self.use_checkpoint and self.training:
+            return checkpoint(self._forward_impl, x, use_reentrant=False)
+        else:
+            return self._forward_impl(x)
 
 
 # ============================================================
@@ -117,13 +125,15 @@ class APNBranch(nn.Module):
         num_parts=6,
         feature_dim=256,
         num_classes=None,
-        pretrained=True
+        pretrained=True,
+        use_checkpoint=False
     ):
         super().__init__()
 
         self.num_parts = num_parts
         self.feature_dim = feature_dim
         self.num_classes = num_classes
+        self.use_checkpoint = use_checkpoint
         self.scale = nn.Parameter(torch.tensor(30.0))
 
         # ---------------- Backbone ----------------
@@ -140,7 +150,7 @@ class APNBranch(nn.Module):
         self.layer4 = resnet.layer4
 
         # ---------------- MFPM ----------------
-        self.mfpm = MFPM(2048)
+        self.mfpm = MFPM(2048, use_checkpoint=use_checkpoint)
 
         # ---------------- LTN (one per part) ----------------
         self.ltns = nn.ModuleList([
@@ -233,13 +243,15 @@ def build_apn_model(
     num_classes=None,
     num_parts=6,
     feature_dim=256,
-    pretrained=True
+    pretrained=True,
+    use_checkpoint=False
 ):
     return APNBranch(
         num_parts=num_parts,
         feature_dim=feature_dim,
         num_classes=num_classes,
-        pretrained=pretrained
+        pretrained=pretrained,
+        use_checkpoint=use_checkpoint
     )
 
 
