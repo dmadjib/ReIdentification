@@ -75,4 +75,6 @@ logs/
 # Ruff
 .ruff_cache
 
-pose_landmarker_lite.task
+# Rnadom
+pose_landmarker_*
+X_train_*
