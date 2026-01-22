@@ -68,12 +68,11 @@ class MFPM(nn.Module):
 
         x = torch.cat([f1, f2, f3, f4, f5], dim=1)
         return self.fusion(x)
-    
+
     def forward(self, x):
         if self.use_checkpoint and self.training:
             return checkpoint(self._forward_impl, x, use_reentrant=False)
-        else:
-            return self._forward_impl(x)
+        return self._forward_impl(x)
 
 
 # ============================================================
