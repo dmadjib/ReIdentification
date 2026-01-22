@@ -35,7 +35,6 @@ def compute_distance_matrix(query_features, gallery_features, metric='cosine'):
         dist_matrix = np.vstack(dist_matrix)
         
     elif metric == 'euclidean':
-    elif metric == 'euclidean':
         # Euclidean distance: ||a-b||^2 = ||a||^2 + ||b||^2 - 2*a*b
         m, n = query_features.size(0), gallery_features.size(0)
         
