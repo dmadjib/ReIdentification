@@ -49,7 +49,8 @@ class APNTrainer:
         self.criterion = APNLoss(
             num_parts=self.config.NUM_PARTS,
             use_triplet=self.config.USE_TRIPLET_LOSS,
-            triplet_margin=self.config.TRIPLET_MARGIN
+            triplet_margin=self.config.TRIPLET_MARGIN,
+            triplet_weight=self.config.TRIPLET_WEIGHT
         )
         
         # Optimizer
@@ -88,6 +89,7 @@ class APNTrainer:
         total_loss = 0.0
         total_global_loss = 0.0
         total_part_loss = 0.0
+        total_triplet_loss = 0.0
         num_batches = 0
         
         for batch_idx, (images, labels) in enumerate(train_loader):
@@ -110,14 +112,19 @@ class APNTrainer:
             total_loss += loss.item()
             total_global_loss += loss_dict['global'].item()
             total_part_loss += loss_dict['part'].item()
+            if 'triplet' in loss_dict:
+                total_triplet_loss += loss_dict['triplet'].item()
             num_batches += 1
             
             # Print progress
             if (batch_idx + 1) % 50 == 0:
-                print(f"  Batch [{batch_idx + 1}/{len(train_loader)}] "
-                      f"Loss: {loss.item():.4f} "
-                      f"Global: {loss_dict['global'].item():.4f} "
-                      f"Part: {loss_dict['part'].item():.4f}")
+                log_str = (f"  Batch [{batch_idx + 1}/{len(train_loader)}] "
+                          f"Loss: {loss.item():.4f} "
+                          f"Global: {loss_dict['global'].item():.4f} "
+                          f"Part: {loss_dict['part'].item():.4f}")
+                if 'triplet' in loss_dict:
+                    log_str += f" Triplet: {loss_dict['triplet'].item():.4f}"
+                print(log_str)
         
         # Average metrics
         metrics = {
@@ -125,6 +132,9 @@ class APNTrainer:
             'global_loss': total_global_loss / num_batches,
             'part_loss': total_part_loss / num_batches
         }
+        
+        if self.config.USE_TRIPLET_LOSS:
+            metrics['triplet_loss'] = total_triplet_loss / num_batches
         
         return metrics
     
@@ -197,6 +207,8 @@ class APNTrainer:
             print(f"    Loss: {train_metrics['loss']:.4f}")
             print(f"    Global Loss: {train_metrics['global_loss']:.4f}")
             print(f"    Part Loss: {train_metrics['part_loss']:.4f}")
+            if 'triplet_loss' in train_metrics:
+                print(f"    Triplet Loss: {train_metrics['triplet_loss']:.4f}")
             print(f"    Time: {epoch_time:.2f}s")
             
             # Update learning rate
@@ -270,39 +282,3 @@ class APNTrainer:
         self.best_mAP = checkpoint['best_mAP']
         
         print(f"Checkpoint loaded: epoch {self.current_epoch}, mAP {self.best_mAP:.4f}")
-
-
-def main():
-    """
-    Main training function
-    """
-    # This is a template - you need to provide your own dataset
-    print("Note: This is a training template.")
-    print("    You need to provide your own dataset loaders.")
-    print("\nExample usage:")
-    print("-" * 60)
-    print("""
-    from torch.utils.data import DataLoader
-    from your_dataset import YourDataset
-    
-    # Create datasets
-    train_dataset = YourDataset(mode='train')
-    query_dataset = YourDataset(mode='query')
-    gallery_dataset = YourDataset(mode='gallery')
-    
-    # Create data loaders
-    train_loader = DataLoader(train_dataset, batch_size=32, shuffle=True)
-    query_loader = DataLoader(query_dataset, batch_size=32, shuffle=False)
-    gallery_loader = DataLoader(gallery_dataset, batch_size=32, shuffle=False)
-    
-    # Create trainer
-    trainer = APNTrainer(num_classes=751)  # 751 for Market-1501
-    
-    # Train
-    trainer.train(train_loader, query_loader, gallery_loader)
-    """)
-    print("-" * 60)
-
-
-if __name__ == "__main__":
-    main()

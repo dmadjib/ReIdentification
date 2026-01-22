@@ -133,31 +133,6 @@ def evaluate_ranking(dist_matrix, query_labels, gallery_labels,
     }
 
 
-def visualize_ranking(query_img, gallery_imgs, dist_matrix, top_k=10):
-    """
-    Visualize ranking results
-    
-    Args:
-        query_img: Query image
-        gallery_imgs: List of gallery images
-        dist_matrix: Distance matrix for this query
-        top_k: Number of top results to show
-    
-    Returns:
-        Visualization of ranking results
-    """
-    indices = np.argsort(dist_matrix)[:top_k]
-    
-    # This is a placeholder - actual visualization would use matplotlib
-    results = {
-        'query': query_img,
-        'top_k_indices': indices,
-        'top_k_distances': dist_matrix[indices]
-    }
-    
-    return results
-
-
 def extract_features_batch(model, dataloader, device='cuda'):
     """
     Extract features for a dataset using batch processing

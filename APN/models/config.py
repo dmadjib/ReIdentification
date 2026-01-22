@@ -3,14 +3,14 @@ Configuration for APN model
 """
 
 class APNConfig:
-    """Configuration class for APN model"""
+    """APN Configuration"""
     
-    # Model Architecture
-    NUM_PARTS = 6  # Number of horizontal parts
-    FEATURE_DIM = 512  # Feature dimension per part
-    PRETRAINED = True  # Use ImageNet pretrained weights
+    # Model
+    NUM_PARTS = 6
+    FEATURE_DIM = 512
+    PRETRAINED = True
     
-    # Input Image
+    # Input
     INPUT_HEIGHT = 256
     INPUT_WIDTH = 128
     
@@ -19,12 +19,13 @@ class APNConfig:
     NUM_EPOCHS = 60
     LEARNING_RATE = 0.001
     WEIGHT_DECAY = 5e-4
-    STEP_SIZE = 40  # Learning rate decay step
-    GAMMA = 0.1  # Learning rate decay factor
+    STEP_SIZE = 40
+    GAMMA = 0.1
     
     # Loss
     USE_TRIPLET_LOSS = True
     TRIPLET_MARGIN = 0.3
+    TRIPLET_WEIGHT = 1.0
     
     # Data Augmentation
     RANDOM_FLIP = True
@@ -32,12 +33,12 @@ class APNConfig:
     RANDOM_ERASING = True
     COLOR_JITTER = True
     
-    # Normalization (ImageNet statistics)
+    # Normalization
     MEAN = [0.485, 0.456, 0.406]
     STD = [0.229, 0.224, 0.225]
     
     # Evaluation
-    EVAL_STEP = 5  # Evaluate every N epochs
+    EVAL_STEP = 5
     
     # Checkpoint
     SAVE_DIR = './checkpoints'
@@ -51,7 +52,3 @@ class APNConfig:
             if not attr.startswith('_') and attr.isupper():
                 print(f"  {attr}: {getattr(cls, attr)}")
         print("=" * 50)
-
-
-if __name__ == "__main__":
-    APNConfig.display()
