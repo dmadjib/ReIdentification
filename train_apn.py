@@ -27,7 +27,7 @@ def main():
     config = APNConfig()
     config.BATCH_SIZE = 16  # Reduced from 64 to 16 for low GPU memory
     config.NUM_EPOCHS = 60
-    config.LEARNING_RATE = 0.00035
+    config.LEARNING_RATE = 0.0002
     config.WEIGHT_DECAY = 5e-4
     config.STEP_SIZE = 40
     config.GAMMA = 0.1
@@ -117,7 +117,8 @@ def main():
     criterion = APNLoss(
         num_parts=config.NUM_PARTS,
         use_triplet=config.USE_TRIPLET_LOSS,
-        triplet_margin=config.TRIPLET_MARGIN
+        triplet_margin=config.TRIPLET_MARGIN,
+        triplet_weight=1.0
     )
 
     params = []
