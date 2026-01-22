@@ -1,9 +1,7 @@
 """
-Appearance Pyramid Network (APN) Implementation
-Based on: Khan et al. (2023)
-
-Includes MFPM (Multi-scale Feature Pyramid Module) with dilated convolutions
-and hierarchical decoder for person re-identification.
+Appearance Pyramid Network (APN) with Local Transformation Network (LTN)
+Faithful implementation of:
+Khan et al., 2023 – MSPA for Person Re-Identification
 """
 
 import torch
@@ -12,276 +10,236 @@ import torch.nn.functional as F
 from torchvision import models
 
 
+# ============================================================
+# Multi-scale Feature Pyramid Module (MFPM)
+# ============================================================
+
 class MFPM(nn.Module):
-    """
-    Multi-scale Feature Pyramid Module
-    
-    Comprises:
-    - 1 Conv (1×1)
-    - 3 Dilated Convolutions with rates (2, 3, 4)
-    - Global context pooling
-    - Multi-scale feature fusion
-    """
-    
     def __init__(self, in_channels):
-        super(MFPM, self).__init__()
-        
-        # Traditional 1×1 convolution
+        super().__init__()
+
         self.conv1x1 = nn.Sequential(
-            nn.Conv2d(in_channels, in_channels, kernel_size=1),
+            nn.Conv2d(in_channels, in_channels, 1),
             nn.BatchNorm2d(in_channels),
             nn.ReLU(inplace=True)
         )
-        
-        # Dilated convolutions with different rates
+
         self.dconv2 = nn.Sequential(
-            nn.Conv2d(in_channels, in_channels, kernel_size=3, padding=2, dilation=2),
+            nn.Conv2d(in_channels, in_channels, 3, padding=2, dilation=2),
             nn.BatchNorm2d(in_channels),
             nn.ReLU(inplace=True)
         )
-        
+
         self.dconv3 = nn.Sequential(
-            nn.Conv2d(in_channels, in_channels, kernel_size=3, padding=3, dilation=3),
+            nn.Conv2d(in_channels, in_channels, 3, padding=3, dilation=3),
             nn.BatchNorm2d(in_channels),
             nn.ReLU(inplace=True)
         )
-        
+
         self.dconv4 = nn.Sequential(
-            nn.Conv2d(in_channels, in_channels, kernel_size=3, padding=4, dilation=4),
+            nn.Conv2d(in_channels, in_channels, 3, padding=4, dilation=4),
             nn.BatchNorm2d(in_channels),
             nn.ReLU(inplace=True)
         )
-        
-        # Global context module
+
         self.global_context = nn.Sequential(
             nn.AdaptiveAvgPool2d(1),
-            nn.Conv2d(in_channels, in_channels, kernel_size=1),
+            nn.Conv2d(in_channels, in_channels, 1),
             nn.BatchNorm2d(in_channels),
             nn.ReLU(inplace=True)
         )
-        
-        # Fusion layer (1×1 conv for channel-wise integration)
+
         self.fusion = nn.Sequential(
-            nn.Conv2d(in_channels * 5, in_channels, kernel_size=1),
+            nn.Conv2d(in_channels * 5, in_channels, 1),
             nn.BatchNorm2d(in_channels),
             nn.ReLU(inplace=True)
         )
-    
+
     def forward(self, x):
-        """
-        Forward pass through MFPM
-        
-        Args:
-            x: Input feature map [B, C, H, W]
-            
-        Returns:
-            Fused multi-scale features [B, C, H, W]
-        """
-        # Extract multi-scale features
         f1 = self.conv1x1(x)
         f2 = self.dconv2(x)
         f3 = self.dconv3(x)
         f4 = self.dconv4(x)
-        
-        # Global context with upsampling
+
         f5 = self.global_context(x)
-        f5 = F.interpolate(f5, size=x.shape[2:], mode='bilinear', align_corners=False)
-        
-        # Concatenate and fuse
-        multi_scale = torch.cat([f1, f2, f3, f4, f5], dim=1)
-        fused = self.fusion(multi_scale)
-        
-        return fused
+        f5 = F.interpolate(f5, size=x.shape[2:], mode="bilinear", align_corners=False)
+
+        x = torch.cat([f1, f2, f3, f4, f5], dim=1)
+        return self.fusion(x)
 
 
-class HierarchicalDecoder(nn.Module):
+# ============================================================
+# Local Transformation Network (LTN)
+# ============================================================
+
+class LocalTransformationNetwork(nn.Module):
     """
-    Simplified decoder for feature refinement
-    
-    Reduces channels and slightly upsamples without exploding memory
+    Spatial Transformer Network for one body part
     """
-    
-    def __init__(self, in_channels, output_channels=2048):
-        super(HierarchicalDecoder, self).__init__()
-        
-        # Simple refinement: just reduce to output channels if needed
-        self.refine = nn.Sequential(
-            nn.Conv2d(in_channels, output_channels, kernel_size=1),
-            nn.BatchNorm2d(output_channels),
-            nn.ReLU(inplace=True)
+
+    def __init__(self, in_channels):
+        super().__init__()
+
+        self.localization = nn.Sequential(
+            nn.Conv2d(in_channels, 256, 3, padding=1),
+            nn.BatchNorm2d(256),
+            nn.ReLU(inplace=True),
+            nn.AdaptiveAvgPool2d(1)
         )
-    
-    def forward(self, x):
-        """Forward pass - minimal processing to avoid OOM"""
-        return self.refine(x)
 
+        self.fc = nn.Linear(256, 6)
+
+        # Identity initialization
+        self.fc.weight.data.zero_()
+        self.fc.bias.data.copy_(
+            torch.tensor([1, 0, 0, 0, 1, 0], dtype=torch.float)
+        )
+
+    def forward(self, x):
+        B, C, H, W = x.size()
+
+        theta = self.localization(x).view(B, -1)
+        theta = self.fc(theta).view(-1, 2, 3)
+
+        grid = F.affine_grid(theta, x.size(), align_corners=False)
+        x = F.grid_sample(x, grid, align_corners=False)
+
+        return x
+
+
+# ============================================================
+# Appearance Pyramid Network (APN branch)
+# ============================================================
 
 class APNBranch(nn.Module):
-    """
-    Appearance Pyramid Network (APN) - Khan et al. (2023)
-    
-    Architecture:
-    - ResNet-50 backbone (encoder)
-    - MFPM for multi-scale feature extraction
-    - Lightweight decoder for refinement
-    - Horizontal part division (6 parts)
-    - Feature dimension: 256 per part (total: 1536)
-    """
-    
-    def __init__(self, num_parts=6, feature_dim=256, pretrained=True, num_classes=None):
-        """
-        Initialize APN Branch
-        
-        Args:
-            num_parts (int): Number of horizontal parts (default: 6)
-            feature_dim (int): Dimension of the feature vector per part (default: 256)
-            pretrained (bool): Whether to use ImageNet pretrained weights
-            num_classes (int): Number of person identities for classification (optional)
-        """
-        super(APNBranch, self).__init__()
-        
+    def __init__(
+        self,
+        num_parts=6,
+        feature_dim=256,
+        num_classes=None,
+        pretrained=True
+    ):
+        super().__init__()
+
         self.num_parts = num_parts
         self.feature_dim = feature_dim
         self.num_classes = num_classes
-        self.scale = nn.Parameter(torch.FloatTensor([30.0]))
-        
-        # ResNet-50 backbone (encoder)
-        resnet50 = models.resnet50(pretrained=pretrained)
-        self.conv1 = resnet50.conv1
-        self.bn1 = resnet50.bn1
-        self.relu = resnet50.relu
-        self.maxpool = resnet50.maxpool
-        self.layer1 = resnet50.layer1  # [B, 256, H/4, W/4]
-        self.layer2 = resnet50.layer2  # [B, 512, H/8, W/8]
-        self.layer3 = resnet50.layer3  # [B, 1024, H/16, W/16]
-        self.layer4 = resnet50.layer4  # [B, 2048, H/32, W/32]
-        
-        # MFPM after ResNet-50
+        self.scale = nn.Parameter(torch.tensor(30.0))
+
+        # ---------------- Backbone ----------------
+        resnet = models.resnet50(pretrained=pretrained)
+
+        self.conv1 = resnet.conv1
+        self.bn1 = resnet.bn1
+        self.relu = resnet.relu
+        self.maxpool = resnet.maxpool
+
+        self.layer1 = resnet.layer1
+        self.layer2 = resnet.layer2
+        self.layer3 = resnet.layer3
+        self.layer4 = resnet.layer4
+
+        # ---------------- MFPM ----------------
         self.mfpm = MFPM(2048)
-        
-        # Lightweight decoder (optional refinement)
-        self.decoder = HierarchicalDecoder(in_channels=2048, output_channels=2048)
-        
-        # Part-level feature reduction: 2048 -> feature_dim (256)
+
+        # ---------------- LTN (one per part) ----------------
+        self.ltns = nn.ModuleList([
+            LocalTransformationNetwork(2048)
+            for _ in range(num_parts)
+        ])
+
+        # ---------------- Feature projection ----------------
         self.part_fc = nn.ModuleList([
             nn.Sequential(
                 nn.Linear(2048, feature_dim),
                 nn.BatchNorm1d(feature_dim),
                 nn.ReLU(inplace=True)
-            ) for _ in range(num_parts)
+            )
+            for _ in range(num_parts)
         ])
-        
-        # Classification layers (if num_classes is provided)
+
+        # ---------------- Classifiers ----------------
         if num_classes is not None:
-            self.part_classifiers = nn.ModuleList([
-                nn.Linear(feature_dim, num_classes) for _ in range(num_parts)
+            self.classifiers = nn.ModuleList([
+                nn.Linear(feature_dim, num_classes)
+                for _ in range(num_parts)
             ])
-        
+
         self._init_weights()
-    
+
     def _init_weights(self):
-        """Initialize weights for newly added layers"""
         for m in self.modules():
             if isinstance(m, nn.Linear):
-                nn.init.kaiming_normal_(m.weight, mode='fan_out')
+                nn.init.kaiming_normal_(m.weight, mode="fan_out")
                 if m.bias is not None:
                     nn.init.constant_(m.bias, 0)
-            elif isinstance(m, nn.BatchNorm1d):
-                nn.init.constant_(m.weight, 1)
-                nn.init.constant_(m.bias, 0)
-    
+
+    # ========================================================
+    # Forward
+    # ========================================================
+
     def forward(self, x):
-        """
-        Forward pass through APN
-        
-        Args:
-            x: Input images [B, 3, H, W]
-        
-        Returns:
-            If training: dict with 'part_feats' and 'part_logits'
-            If inference: Concatenated normalized features [B, feature_dim * num_parts]
-        """
-        # ResNet-50 encoder
+        # Backbone
         x = self.conv1(x)
         x = self.bn1(x)
         x = self.relu(x)
         x = self.maxpool(x)
+
         x = self.layer1(x)
         x = self.layer2(x)
         x = self.layer3(x)
-        x = self.layer4(x)  # [B, 2048, H/32, W/32]
-        
-        # MFPM for multi-scale features
-        x = self.mfpm(x)
-        
-        # Optional lightweight decoder
-        x = self.decoder(x)  # [B, 2048, H/32, W/32]
-        
-        # Directly use the feature map for part division (no upsampling needed)
-        x = F.adaptive_avg_pool2d(x, (24, 8))
-        
-        # Divide into horizontal parts and extract features
-        batch_size = x.size(0)
-        h, w = x.size(2), x.size(3)
-        part_height = h // self.num_parts
-        
+        x = self.layer4(x)
+
+        # MFPM
+        x = self.mfpm(x)   # [B, 2048, H, W]
+
+        B = x.size(0)
         part_feats = []
+
+        # ----------- Local alignment + pooling -----------
         for i in range(self.num_parts):
-            start_h = i * part_height
-            end_h = h if i == self.num_parts - 1 else (i + 1) * part_height
-            part = x[:, :, start_h:end_h, :]
-            
-            # GAP and dimensionality reduction
-            part_feat = F.adaptive_avg_pool2d(part, (1, 1)).view(batch_size, -1)
-            part_feat = self.part_fc[i](part_feat)
-            part_feats.append(part_feat)
-        
-        # Training mode
+            x_part = self.ltns[i](x)
+            feat = F.adaptive_avg_pool2d(x_part, 1).view(B, -1)
+            feat = self.part_fc[i](feat)
+            part_feats.append(feat)
+
+        # ----------- Training -----------
         if self.training and self.num_classes is not None:
-            part_feats_norm = [F.normalize(feat, p=2, dim=1) for feat in part_feats]
-            part_logits = [classifier(feat) * self.scale for classifier, feat in 
-                          zip(self.part_classifiers, part_feats_norm)]
+            feats_norm = [F.normalize(f, dim=1) for f in part_feats]
+            logits = [
+                self.classifiers[i](feats_norm[i]) * self.scale
+                for i in range(self.num_parts)
+            ]
             return {
-                'part_feats': part_feats_norm,
-                'part_logits': part_logits
+                "part_feats": feats_norm,
+                "part_logits": logits
             }
-        
-        # Inference mode
-        part_feats_norm = [F.normalize(feat, p=2, dim=1) for feat in part_feats]
-        return torch.cat(part_feats_norm, dim=1)
-    
+
+        # ----------- Inference -----------
+        feats_norm = [F.normalize(f, dim=1) for f in part_feats]
+        return torch.cat(feats_norm, dim=1)
+
     def extract_features(self, x):
-        """
-        Extract appearance features for Re-ID (convenience method)
-        
-        Args:
-            x (torch.Tensor): Input images [B, 3, H, W]
-        
-        Returns:
-            torch.Tensor: Feature vectors (concatenated and normalized) [B, feature_dim * num_parts]
-        """
         self.eval()
         with torch.no_grad():
             return self.forward(x)
 
 
-def build_apn_model(num_classes=None, num_parts=6, feature_dim=256, pretrained=True):
-    """
-    Build APN model
-    
-    Args:
-        num_classes: Number of person identities
-        num_parts: Number of horizontal parts (default: 6)
-        feature_dim: Feature dimension per part (default: 256)
-        pretrained: Use ImageNet pretrained weights
-    
-    Returns:
-        APNBranch model
-    """
+# ============================================================
+# Builder
+# ============================================================
+
+def build_apn_model(
+    num_classes=None,
+    num_parts=6,
+    feature_dim=256,
+    pretrained=True
+):
     return APNBranch(
         num_parts=num_parts,
         feature_dim=feature_dim,
-        pretrained=pretrained,
-        num_classes=num_classes
+        num_classes=num_classes,
+        pretrained=pretrained
     )
+
 
