@@ -96,77 +96,24 @@ class MFPM(nn.Module):
 
 class HierarchicalDecoder(nn.Module):
     """
-    Hierarchical Decoder for feature aggregation
+    Simplified decoder for feature refinement
     
-    Conv: 512 → 512 → 256 → 128 → 64 → output_channels
-    With bilinear upsampling between layers
+    Reduces channels and slightly upsamples without exploding memory
     """
     
     def __init__(self, in_channels, output_channels=2048):
         super(HierarchicalDecoder, self).__init__()
         
-        # Decoder layers with upsampling
-        self.decoder1 = nn.Sequential(
-            nn.Conv2d(in_channels, 512, kernel_size=3, padding=1),
-            nn.BatchNorm2d(512),
+        # Simple refinement: just reduce to output channels if needed
+        self.refine = nn.Sequential(
+            nn.Conv2d(in_channels, output_channels, kernel_size=1),
+            nn.BatchNorm2d(output_channels),
             nn.ReLU(inplace=True)
         )
-        
-        self.decoder2 = nn.Sequential(
-            nn.Conv2d(512, 512, kernel_size=3, padding=1),
-            nn.BatchNorm2d(512),
-            nn.ReLU(inplace=True)
-        )
-        
-        self.decoder3 = nn.Sequential(
-            nn.Conv2d(512, 256, kernel_size=3, padding=1),
-            nn.BatchNorm2d(256),
-            nn.ReLU(inplace=True)
-        )
-        
-        self.decoder4 = nn.Sequential(
-            nn.Conv2d(256, 128, kernel_size=3, padding=1),
-            nn.BatchNorm2d(128),
-            nn.ReLU(inplace=True)
-        )
-        
-        self.decoder5 = nn.Sequential(
-            nn.Conv2d(128, 64, kernel_size=3, padding=1),
-            nn.BatchNorm2d(64),
-            nn.ReLU(inplace=True)
-        )
-        
-        self.final_conv = nn.Conv2d(64, output_channels, kernel_size=1)
     
     def forward(self, x):
-        """
-        Forward pass through hierarchical decoder
-        
-        Args:
-            x: Input feature map [B, C, H, W]
-            
-        Returns:
-            Decoded feature map [B, output_channels, H', W']
-        """
-        # Progressive upsampling and decoding
-        x = self.decoder1(x)
-        x = F.interpolate(x, scale_factor=2, mode='bilinear', align_corners=False)
-        
-        x = self.decoder2(x)
-        x = F.interpolate(x, scale_factor=2, mode='bilinear', align_corners=False)
-        
-        x = self.decoder3(x)
-        x = F.interpolate(x, scale_factor=2, mode='bilinear', align_corners=False)
-        
-        x = self.decoder4(x)
-        x = F.interpolate(x, scale_factor=2, mode='bilinear', align_corners=False)
-        
-        x = self.decoder5(x)
-        x = F.interpolate(x, scale_factor=2, mode='bilinear', align_corners=False)
-        
-        x = self.final_conv(x)
-        
-        return x
+        """Forward pass - minimal processing to avoid OOM"""
+        return self.refine(x)
 
 
 class APNBranch(nn.Module):
@@ -176,7 +123,7 @@ class APNBranch(nn.Module):
     Architecture:
     - ResNet-50 backbone (encoder)
     - MFPM for multi-scale feature extraction
-    - Hierarchical decoder for feature aggregation
+    - Lightweight decoder for refinement
     - Horizontal part division (6 parts)
     - Feature dimension: 256 per part (total: 1536)
     """
@@ -212,7 +159,7 @@ class APNBranch(nn.Module):
         # MFPM after ResNet-50
         self.mfpm = MFPM(2048)
         
-        # Hierarchical decoder
+        # Lightweight decoder (optional refinement)
         self.decoder = HierarchicalDecoder(in_channels=2048, output_channels=2048)
         
         # Part-level feature reduction: 2048 -> feature_dim (256)
@@ -267,10 +214,10 @@ class APNBranch(nn.Module):
         # MFPM for multi-scale features
         x = self.mfpm(x)
         
-        # Hierarchical decoder
-        x = self.decoder(x)  # [B, 2048, H', W']
+        # Optional lightweight decoder
+        x = self.decoder(x)  # [B, 2048, H/32, W/32]
         
-        # Adaptive pooling to standard size for part division
+        # Directly use the feature map for part division (no upsampling needed)
         x = F.adaptive_avg_pool2d(x, (24, 8))
         
         # Divide into horizontal parts and extract features
