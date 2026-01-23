@@ -10,7 +10,7 @@ import time
 import os
 
 from models import build_apn_model
-from models.losses import APNLoss
+from models.losses import APNLossMethod1, APNLossMethod2, APNLossMethod3
 from models.config import APNConfig
 from utils import get_train_transform, evaluate_ranking, extract_features_batch
 
@@ -44,28 +44,41 @@ class APNTrainer:
         )
         self.model = self.model.to(self.device)
         
-        # Loss function
-        self.criterion = APNLoss(
-            num_parts=self.config.NUM_PARTS,
-            use_triplet=self.config.USE_TRIPLET_LOSS,
-            margin=self.config.TRIPLET_MARGIN,
-            weight=self.config.TRIPLET_WEIGHT
-        )
+        # Loss function - select based on config
+        loss_methods = {
+            1: APNLossMethod1,
+            2: APNLossMethod2,
+            3: APNLossMethod3
+        }
+        
+        loss_method = self.config.LOSS_METHOD
+        if loss_method not in loss_methods:
+            raise ValueError(f"Invalid LOSS_METHOD: {loss_method}. Must be 1, 2, or 3.")
+        
+        print(f"Using Loss Method {loss_method}")
+        
+        if loss_method == 1:
+            self.criterion = APNLossMethod1(
+                num_parts=self.config.NUM_PARTS,
+                use_triplet=self.config.USE_TRIPLET_LOSS,
+                margin=self.config.TRIPLET_MARGIN,
+                weight=self.config.TRIPLET_WEIGHT
+            )
+        elif loss_method == 2:
+            self.criterion = APNLossMethod2(
+                num_parts=self.config.NUM_PARTS
+            )
+        else:  # loss_method == 3
+            self.criterion = APNLossMethod3(
+                num_parts=self.config.NUM_PARTS
+            )
         
         # Optimizer
-        if self.config.OPTIMIZER == 'sgd':
-            self.optimizer = optim.SGD(
-                self.model.parameters(),
-                lr=self.config.LEARNING_RATE,
-                momentum=self.config.MOMENTUM,
-                weight_decay=self.config.WEIGHT_DECAY
-            )
-        else:
-            self.optimizer = optim.Adam(
-                self.model.parameters(),
-                lr=self.config.LEARNING_RATE,
-                weight_decay=self.config.WEIGHT_DECAY
-            )
+        self.optimizer = optim.Adam(
+            self.model.parameters(),
+            lr=self.config.LEARNING_RATE,
+            weight_decay=self.config.WEIGHT_DECAY
+        )
         
         # Learning rate scheduler
         self.scheduler = optim.lr_scheduler.StepLR(
@@ -124,7 +137,10 @@ class APNTrainer:
             
             # Accumulate metrics
             total_loss += loss.item()
-            total_part_loss += loss_dict['part'].item()
+            
+            # Track specific loss components based on loss_dict keys
+            if 'part' in loss_dict:
+                total_part_loss += loss_dict['part'].item()
             if 'triplet' in loss_dict:
                 total_triplet_loss += loss_dict['triplet'].item()
             num_batches += 1
@@ -142,8 +158,17 @@ class APNTrainer:
             if (batch_idx + 1) % 50 == 0:
                 current_acc = 100.0 * correct / total if total > 0 else 0.0
                 log_str = (f"  Batch [{batch_idx + 1}/{len(train_loader)}] "
-                          f"Loss: {loss.item():.4f} "
-                          f"Part: {loss_dict['part'].item():.4f}")
+                          f"Loss: {loss.item():.4f}")
+                
+                # Show different loss components based on what's available
+                if 'part' in loss_dict:
+                    log_str += f" Part: {loss_dict['part'].item():.4f}"
+                if 'ce' in loss_dict:
+                    log_str += f" CE: {loss_dict['ce'].item():.4f}"
+                if 'local' in loss_dict:
+                    log_str += f" Local: {loss_dict['local'].item():.4f}"
+                if 'global' in loss_dict:
+                    log_str += f" Global: {loss_dict['global'].item():.4f}"
                 if 'triplet' in loss_dict:
                     log_str += f" Triplet: {loss_dict['triplet'].item():.4f}"
                 log_str += f" Acc: {current_acc:.2f}%"
@@ -152,11 +177,13 @@ class APNTrainer:
         # Average metrics
         metrics = {
             'loss': total_loss / num_batches,
-            'part_loss': total_part_loss / num_batches,
             'accuracy': 100.0 * correct / total if total > 0 else 0.0
         }
         
-        if self.config.USE_TRIPLET_LOSS:
+        # Add method-specific metrics
+        if total_part_loss > 0:
+            metrics['part_loss'] = total_part_loss / num_batches
+        if total_triplet_loss > 0:
             metrics['triplet_loss'] = total_triplet_loss / num_batches
         
         return metrics
