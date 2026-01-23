@@ -88,6 +88,8 @@ class APNTrainer:
         total_loss = 0.0
         total_part_loss = 0.0
         total_triplet_loss = 0.0
+        correct = 0
+        total = 0
         num_batches = 0
         
         for batch_idx, batch_data in enumerate(train_loader):
@@ -119,19 +121,31 @@ class APNTrainer:
                 total_triplet_loss += loss_dict['triplet'].item()
             num_batches += 1
             
+            # Compute accuracy (average predictions across parts)
+            with torch.no_grad():
+                if 'part_logits' in outputs:
+                    # Average logits across all parts
+                    avg_logits = torch.stack(outputs['part_logits'], dim=0).mean(dim=0)
+                    _, predicted = avg_logits.max(1)
+                    correct += predicted.eq(labels).sum().item()
+                    total += labels.size(0)
+            
             # Print progress
             if (batch_idx + 1) % 50 == 0:
+                current_acc = 100.0 * correct / total if total > 0 else 0.0
                 log_str = (f"  Batch [{batch_idx + 1}/{len(train_loader)}] "
                           f"Loss: {loss.item():.4f} "
                           f"Part: {loss_dict['part'].item():.4f}")
                 if 'triplet' in loss_dict:
                     log_str += f" Triplet: {loss_dict['triplet'].item():.4f}"
+                log_str += f" Acc: {current_acc:.2f}%"
                 print(log_str)
         
         # Average metrics
         metrics = {
             'loss': total_loss / num_batches,
-            'part_loss': total_part_loss / num_batches
+            'part_loss': total_part_loss / num_batches,
+            'accuracy': 100.0 * correct / total if total > 0 else 0.0
         }
         
         if self.config.USE_TRIPLET_LOSS:
@@ -209,6 +223,7 @@ class APNTrainer:
             print(f"    Part Loss: {train_metrics['part_loss']:.4f}")
             if 'triplet_loss' in train_metrics:
                 print(f"    Triplet Loss: {train_metrics['triplet_loss']:.4f}")
+            print(f"    Accuracy: {train_metrics['accuracy']:.2f}%")
             print(f"    Time: {epoch_time:.2f}s")
             
             # Update learning rate
