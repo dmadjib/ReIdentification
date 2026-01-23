@@ -72,9 +72,9 @@ from torch.utils.data import DataLoader
 
 
 config = APNConfig()
-config.BATCH_SIZE = 32  # Reduced from 64 to 16 for low GPU memory
+config.BATCH_SIZE = 16  
 config.NUM_EPOCHS = 60
-config.LEARNING_RATE = 0.0001
+config.LEARNING_RATE = 0.0002
 config.WEIGHT_DECAY = 5e-4
 config.STEP_SIZE = 40
 config.GAMMA = 0.1
@@ -102,177 +102,50 @@ gallery_loader = DataLoader(gallery_dataset, batch_size=config.BATCH_SIZE, shuff
 # In[17]:
 
 
+from train import APNTrainer
+
 num_classes = len(train_dataset.unique_pids)
 device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
 
-model = build_apn_model(
-    num_classes=num_classes,
-    num_parts=config.NUM_PARTS,
-    feature_dim=config.FEATURE_DIM,
-    pretrained=config.PRETRAINED,
-    use_checkpoint=True  # Enable gradient checkpointing to save memory
-)
-model = model.to(device)
+trainer = APNTrainer(num_classes=num_classes, config=config)
+print(f"\nTrainer initialisé avec {num_classes} classes")
 
 
 # In[18]:
 
 
-import torch.optim as optim
-
-criterion = APNLoss(
-    num_parts=config.NUM_PARTS,
-    use_triplet=True,
-    margin=0.3,
-    weight=1.0
-)
-
-params = []
-for key, value in model.named_parameters():
-    if not value.requires_grad:
-        continue
-    lr = config.LEARNING_RATE
-    weight_decay = config.WEIGHT_DECAY
-    if "bias" in key:
-        weight_decay = 0.0
-    params += [{"params": [value], "lr": lr, "weight_decay": weight_decay}]
-
-optimizer = optim.Adam(params)
-scheduler = optim.lr_scheduler.MultiStepLR(optimizer, milestones=[40], gamma=config.GAMMA)
-
-
-# In[ ]:
-
-
-import time
-
-best_acc = 0.0
-
-# Gradient accumulation for simulating larger batch size
-accumulation_steps = 4  # Effective batch size = 16 * 4 = 64
-
-# Enable mixed precision training for memory efficiency
-scaler = torch.cuda.amp.GradScaler()
-
-for epoch in range(config.NUM_EPOCHS):
-    epoch_start = time.time()
-    model.train()
-
-    total_loss = 0.0
-    correct_global = 0
-    correct_parts = [0] * config.NUM_PARTS
-    total_samples = 0
-
-    optimizer.zero_grad()
-
-    for batch_idx, (images, labels, camids, img_paths) in enumerate(train_loader):
-        images = images.to(device)
-        labels = labels.to(device)
-
-        # Mixed precision forward pass
-        with torch.cuda.amp.autocast():
-            outputs = model(images)
-            loss_dict = criterion(outputs, labels)
-            loss = loss_dict['total'] / accumulation_steps  # Normalize loss for accumulation
-
-        # Backward pass with gradient scaling
-        scaler.scale(loss).backward()
-
-        # Only update weights every accumulation_steps
-        if (batch_idx + 1) % accumulation_steps == 0 or (batch_idx + 1) == len(train_loader):
-            scaler.unscale_(optimizer)
-            torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=5.0)
-            scaler.step(optimizer)
-            scaler.update()
-            optimizer.zero_grad()
-
-            # Clear cache periodically
-            if (batch_idx + 1) % (accumulation_steps * 10) == 0:
-                torch.cuda.empty_cache()
-
-        batch_size = images.size(0)
-        total_samples += batch_size
-
-        # Calculate accuracy using part logits (average across all parts)
-        with torch.no_grad():
-            if 'part_logits' in outputs:
-                for i, part_logits in enumerate(outputs['part_logits']):
-                    _, predicted = part_logits.max(1)
-                    correct_parts[i] += predicted.eq(labels).sum().item()
-
-                # Use first part for global accuracy tracking
-                avg_logits = torch.stack(outputs['part_logits'], dim=0).mean(0)
-                _, predicted = avg_logits.max(1)
-                correct_global += predicted.eq(labels).sum().item()
-
-        total_loss += loss.item() * accumulation_steps  # Denormalize for display
-
-        if (batch_idx + 1) % 50 == 0:
-            print(f"[{epoch+1}/{config.NUM_EPOCHS}] [{batch_idx + 1}/{len(train_loader)}] "
-                  f"Loss: {loss.item() * accumulation_steps:.4f} "
-                  f"Train-ID-Acc (avg parts): {correct_global / total_samples:.4f}")
-
-    scheduler.step()
-
-    global_acc = 100. * correct_global / total_samples
-    avg_part_acc = sum([100. * c / total_samples for c in correct_parts]) / config.NUM_PARTS
-
-    print(f"Epoch {epoch + 1}: Loss={total_loss/len(train_loader):.4f} "
-          f"Acc={global_acc:.2f}% PartAcc={avg_part_acc:.2f}% "
-          f"Time={time.time()-epoch_start:.1f}s LR={scheduler.get_last_lr()[0]:.6f}")
-
-    if global_acc > best_acc:
-        best_acc = global_acc
-        torch.save({
-            'epoch': epoch + 1,
-            'model_state_dict': model.state_dict(),
-            'optimizer_state_dict': optimizer.state_dict(),
-            'accuracy': global_acc,
-            'config': config
-        }, 'checkpoints/apn_market1501_best.pth')
-
-    if (epoch + 1) % 5 == 0:
-        model.eval()
-        torch.cuda.empty_cache()  # Clear cache before evaluation
-        with torch.no_grad():
-            query_features, query_labels, query_cams = extract_features_batch(model, query_loader, device)
-            gallery_features, gallery_labels, gallery_cams = extract_features_batch(model, gallery_loader, device)
-            dist_matrix = compute_distance_matrix(query_features, gallery_features, metric='euclidean')
-            metrics = evaluate_ranking(dist_matrix, query_labels.numpy(), gallery_labels.numpy(), query_cams.numpy(), gallery_cams.numpy())
-            print(f"==> Eval: Rank-1={metrics['Rank-1']*100:.2f}% mAP={metrics['mAP']*100:.2f}%\n")
-        model.train()
-
-print(f"Terminé - Meilleure accuracy: {best_acc:.2f}%")
+trainer.train(train_loader, query_loader, gallery_loader)
 
 
 # ## Évaluation
 # 
 
-# In[ ]:
+# In[19]:
 
 
-checkpoint = torch.load('checkpoints/apn_market1501_best.pth', map_location=device, weights_only=False)
-model.load_state_dict(checkpoint['model_state_dict'])
-model.eval()
-
-query_features, query_labels, query_cams = extract_features_batch(model, query_loader, device)
-gallery_features, gallery_labels, gallery_cams = extract_features_batch(model, gallery_loader, device)
-
-dist_matrix = compute_distance_matrix(query_features, gallery_features, metric='euclidean')
-metrics = evaluate_ranking(dist_matrix, query_labels.numpy(), gallery_labels.numpy(), query_cams.numpy(), gallery_cams.numpy())
-
-print(f"Rank-1:  {metrics['Rank-1']*100:.2f}%")
-print(f"Rank-5:  {metrics['Rank-5']*100:.2f}%")
-print(f"Rank-10: {metrics['Rank-10']*100:.2f}%")
-print(f"mAP:     {metrics['mAP']*100:.2f}%")
-
-
-# In[ ]:
-
-
+# Charger le meilleur modèle et évaluer
 import os
-os.makedirs('checkpoints', exist_ok=True)
-torch.save({'epoch': config.NUM_EPOCHS, 'model_state_dict': model.state_dict(), 'optimizer_state_dict': optimizer.state_dict(), 'config': config}, 'checkpoints/apn_market1501_final.pth')
+best_model_path = os.path.join(config.SAVE_DIR, 'best_model.pth')
+if os.path.exists(best_model_path):
+    trainer.load_checkpoint(best_model_path)
+    print("\nÉvaluation finale avec le meilleur modèle:")
+    metrics = trainer.evaluate(query_loader, gallery_loader)
+    
+    print(f"\nRésultats finaux:")
+    print(f"Rank-1:  {metrics['Rank-1']*100:.2f}%")
+    print(f"Rank-5:  {metrics['Rank-5']*100:.2f}%")
+    print(f"Rank-10: {metrics['Rank-10']*100:.2f}%")
+    print(f"mAP:     {metrics['mAP']*100:.2f}%")
+else:
+    print(f"Aucun checkpoint trouvé à {best_model_path}")
+
+
+# In[20]:
+
+
+# Sauvegarder le modèle final
+trainer.save_checkpoint('apn_market1501_final.pth')
+print(f"Modèle final sauvegardé dans {config.SAVE_DIR}")
 
 
 # ## Entrainement IQA

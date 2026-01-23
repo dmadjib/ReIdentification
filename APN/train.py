@@ -48,8 +48,8 @@ class APNTrainer:
         self.criterion = APNLoss(
             num_parts=self.config.NUM_PARTS,
             use_triplet=self.config.USE_TRIPLET_LOSS,
-            triplet_margin=self.config.TRIPLET_MARGIN,
-            triplet_weight=self.config.TRIPLET_WEIGHT
+            margin=self.config.TRIPLET_MARGIN,
+            weight=self.config.TRIPLET_WEIGHT
         )
         
         # Optimizer
@@ -90,7 +90,13 @@ class APNTrainer:
         total_triplet_loss = 0.0
         num_batches = 0
         
-        for batch_idx, (images, labels) in enumerate(train_loader):
+        for batch_idx, batch_data in enumerate(train_loader):
+            # Handle both 2-tuple (images, labels) and 4-tuple (images, labels, camids, paths)
+            if len(batch_data) == 2:
+                images, labels = batch_data
+            else:
+                images, labels = batch_data[0], batch_data[1]
+            
             images = images.to(self.device)
             labels = labels.to(self.device)
             
