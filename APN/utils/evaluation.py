@@ -76,12 +76,15 @@ def evaluate_ranking(dist_matrix, query_labels, gallery_labels,
 
     cmc = np.zeros(max_rank)
     all_AP = []
+    valid_queries = 0  # Count queries with valid matches
 
     for q_idx in range(num_q):
         match = matches[q_idx]
         if not np.any(match):
             continue
 
+        valid_queries += 1
+        
         first_hit = np.where(match)[0][0]
         if first_hit < max_rank:
             cmc[first_hit:] += 1
@@ -91,8 +94,12 @@ def evaluate_ranking(dist_matrix, query_labels, gallery_labels,
         AP = (precision * match).sum() / num_rel
         all_AP.append(AP)
 
-    cmc /= num_q
+    cmc /= valid_queries  # Divide by queries with matches, not total queries
     mAP = np.mean(all_AP) if all_AP else 0.0
+
+    # Debug: print some statistics
+    print(f"    Debug: {valid_queries}/{num_q} queries with matches")
+    print(f"    Debug: CMC[0]={cmc[0]:.4f}, CMC[4]={cmc[4]:.4f}, CMC[9]={cmc[9]:.4f}")
 
     return {
         'mAP': mAP,

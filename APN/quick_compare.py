@@ -83,4 +83,4 @@ if __name__ == '__main__':
     
     # Best method
     best = max(results.items(), key=lambda x: x[1]['mAP'])
-    print(f"\n🏆 Best: Method {best[0]} (mAP: {best[1]['mAP']:.2%})")
+    print(f"\n Best: Method {best[0]} (mAP: {best[1]['mAP']:.2%})")
