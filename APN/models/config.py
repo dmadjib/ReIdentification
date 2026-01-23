@@ -23,7 +23,7 @@ class APNConfig:
     GAMMA = 0.1
     
     # Loss
-    LOSS_METHOD = 1  # 1: Part CE + Triplet, 2: Simple CE, 3: Local + Global ID
+    LOSS_METHOD = 3  # 1: Part CE + Triplet, 2: Simple CE, 3: Local + Global ID
     USE_TRIPLET_LOSS = True
     TRIPLET_MARGIN = 0.3
     TRIPLET_WEIGHT = 1.0
