@@ -123,8 +123,8 @@ import torch.optim as optim
 criterion = APNLoss(
     num_parts=config.NUM_PARTS,
     use_triplet=True,
-    triplet_margin=0.3,
-    triplet_weight=1.0
+    margin=0.3,
+    weight=1.0
 )
 
 params = []
