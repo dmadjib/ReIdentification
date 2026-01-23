@@ -34,7 +34,7 @@ def quick_train(loss_method, train_loader, query_loader, gallery_loader, num_cla
     
     config = APNConfig()
     config.LOSS_METHOD = loss_method
-    config.NUM_EPOCHS = 10  # Quick test
+    config.NUM_EPOCHS = 5  # Quick test
     config.SAVE_DIR = f'./checkpoints/quick_test_method_{loss_method}'
     
     trainer = APNTrainer(num_classes=num_classes, config=config)
@@ -52,8 +52,8 @@ def quick_train(loss_method, train_loader, query_loader, gallery_loader, num_cla
             results = trainer.evaluate(query_loader, gallery_loader)
             if results['mAP'] > best_mAP:
                 best_mAP = results['mAP']
-                best_rank1 = results['rank1']
-            print(f"  mAP: {results['mAP']:.2%}, Rank-1: {results['rank1']:.2%}")
+                best_rank1 = results['Rank-1']
+            print(f"  mAP: {results['mAP']:.2%}, Rank-1: {results['Rank-1']:.2%}")
     
     return {'mAP': best_mAP, 'rank1': best_rank1}
 
