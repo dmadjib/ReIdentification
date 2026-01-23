@@ -72,9 +72,9 @@ from torch.utils.data import DataLoader
 
 
 config = APNConfig()
-config.BATCH_SIZE = 16  # Reduced from 64 to 16 for low GPU memory
+config.BATCH_SIZE = 32  # Reduced from 64 to 16 for low GPU memory
 config.NUM_EPOCHS = 60
-config.LEARNING_RATE = 0.0002
+config.LEARNING_RATE = 0.0001
 config.WEIGHT_DECAY = 5e-4
 config.STEP_SIZE = 40
 config.GAMMA = 0.1
