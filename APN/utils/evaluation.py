@@ -127,12 +127,15 @@ def extract_features_batch(model, dataloader, device):
 
             outputs = model(imgs)
 
-            assert "part_feats" in outputs, \
-                "Model output must contain 'part_feats' for APN evaluation"
-
-            part_feats = outputs["part_feats"]      # list of [B, D]
-            features = torch.cat(part_feats, dim=1) # [B, P*D]
-            features = F.normalize(features, p=2, dim=1)
+            if isinstance(outputs, dict):
+                assert "part_feats" in outputs, \
+                    "Model output must contain 'part_feats' for APN evaluation"
+                part_feats = outputs["part_feats"]      # list of [B, D]
+                features = torch.cat(part_feats, dim=1) # [B, P*D]
+                features = F.normalize(features, p=2, dim=1)
+            else:
+                # Inference path returns a tensor descriptor already
+                features = outputs
 
             all_features.append(features.cpu().contiguous())
             all_labels.append(labels.cpu())
