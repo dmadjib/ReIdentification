@@ -1,7 +1,7 @@
 """
 Appearance Pyramid Network (APN) with Local Transformation Network (LTN)
 Faithful implementation of:
-Khan et al., 2023 – MSPA for Person Re-Identification
+Khan et al., 2023 – Visual Appearance and Soft Biometrics Fusion
 """
 
 import torch
@@ -96,7 +96,7 @@ class LocalTransformationNetwork(nn.Module):
 
         self.fc = nn.Linear(256, 6)
 
-        # Identity initialization (CRUCIAL for stability & paper fidelity)
+        # Identity initialization (paper-critical)
         nn.init.zeros_(self.fc.weight)
         self.fc.bias.data.copy_(
             torch.tensor([1, 0, 0, 0, 1, 0], dtype=torch.float)
@@ -115,7 +115,7 @@ class LocalTransformationNetwork(nn.Module):
 
 
 # ============================================================
-# Appearance Pyramid Network (APN Branch)
+# Appearance Pyramid Network (APN)
 # ============================================================
 
 class APNBranch(nn.Module):
@@ -133,7 +133,6 @@ class APNBranch(nn.Module):
         self.feature_dim = feature_dim
         self.num_classes = num_classes
         self.use_checkpoint = use_checkpoint
-        self.scale = nn.Parameter(torch.tensor(30.0))
 
         # ---------------- Backbone ----------------
         resnet = models.resnet50(pretrained=pretrained)
@@ -151,7 +150,7 @@ class APNBranch(nn.Module):
         # ---------------- MFPM ----------------
         self.mfpm = MFPM(2048, use_checkpoint=use_checkpoint)
 
-        # ---------------- LTN (one per part) ----------------
+        # ---------------- LTN ----------------
         self.ltns = nn.ModuleList([
             LocalTransformationNetwork(2048)
             for _ in range(num_parts)
@@ -176,12 +175,10 @@ class APNBranch(nn.Module):
 
         self._init_weights()
 
-    # IMPORTANT: do NOT override LTN identity initialization
     def _init_weights(self):
         for m in self.modules():
             if isinstance(m, nn.Linear):
-                # Skip LTN affine regressors (output = 6)
-                if m.out_features == 6:
+                if m.out_features == 6:  # do not touch LTN
                     continue
                 nn.init.kaiming_normal_(m.weight, mode="fan_out")
                 if m.bias is not None:
@@ -204,12 +201,12 @@ class APNBranch(nn.Module):
         x = self.layer4(x)
 
         # MFPM
-        x = self.mfpm(x)   # [B, 2048, H, W]
+        x = self.mfpm(x)
 
         B = x.size(0)
         part_feats = []
 
-        # ----------- Local alignment + pooling -----------
+        # LTN + pooling
         for i in range(self.num_parts):
             x_part = self.ltns[i](x)
             feat = F.adaptive_avg_pool2d(x_part, 1).view(B, -1)
@@ -218,13 +215,12 @@ class APNBranch(nn.Module):
 
         # ----------- Training -----------
         if self.training and self.num_classes is not None:
-            feats_norm = [F.normalize(f, dim=1) for f in part_feats]
             logits = [
-                self.classifiers[i](feats_norm[i]) * self.scale
+                self.classifiers[i](part_feats[i])
                 for i in range(self.num_parts)
             ]
             return {
-                "part_feats": feats_norm,
+                "part_feats": part_feats,
                 "part_logits": logits
             }
 
@@ -233,9 +229,36 @@ class APNBranch(nn.Module):
         return torch.cat(feats_norm, dim=1)
 
     def extract_features(self, x):
+        """
+        Paper-compliant APN descriptor
+        """
         self.eval()
         with torch.no_grad():
-            return self.forward(x)
+            x = self.conv1(x)
+            x = self.bn1(x)
+            x = self.relu(x)
+            x = self.maxpool(x)
+
+            x = self.layer1(x)
+            x = self.layer2(x)
+            x = self.layer3(x)
+            x = self.layer4(x)
+
+            x = self.mfpm(x)
+
+            B = x.size(0)
+            part_feats = []
+
+            for i in range(self.num_parts):
+                x_part = self.ltns[i](x)
+                feat = F.adaptive_avg_pool2d(x_part, 1).view(B, -1)
+                feat = self.part_fc[i](feat)
+                feat = F.normalize(feat, p=2, dim=1)
+                part_feats.append(feat)
+
+            feat = torch.cat(part_feats, dim=1)
+            feat = F.normalize(feat, p=2, dim=1)
+            return feat
 
 
 # ============================================================
