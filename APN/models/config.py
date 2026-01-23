@@ -11,13 +11,15 @@ class APNConfig:
     PRETRAINED = True
     
     # Input
-    INPUT_HEIGHT = 256
-    INPUT_WIDTH = 128
+    INPUT_HEIGHT = 384
+    INPUT_WIDTH = 190
     
     # Training
-    BATCH_SIZE = 32
-    NUM_EPOCHS = 60
-    LEARNING_RATE = 0.00035  # Khan et al. 2023: 3.5e-4 optimal for Market-1501
+    BATCH_SIZE = 64
+    NUM_EPOCHS = 100
+    OPTIMIZER = 'sgd'  # 'sgd' or 'adam'
+    LEARNING_RATE = 0.001
+    MOMENTUM = 0.9  # For SGD
     WEIGHT_DECAY = 5e-4
     STEP_SIZE = 40
     GAMMA = 0.1
@@ -25,7 +27,7 @@ class APNConfig:
     # Loss
     USE_TRIPLET_LOSS = True
     TRIPLET_MARGIN = 0.3
-    TRIPLET_WEIGHT = 1.0
+    TRIPLET_WEIGHT = 1.9  # λ parameter from paper
     
     # Data Augmentation
     RANDOM_FLIP = True

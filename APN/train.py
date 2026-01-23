@@ -53,11 +53,19 @@ class APNTrainer:
         )
         
         # Optimizer
-        self.optimizer = optim.Adam(
-            self.model.parameters(),
-            lr=self.config.LEARNING_RATE,
-            weight_decay=self.config.WEIGHT_DECAY
-        )
+        if self.config.OPTIMIZER == 'sgd':
+            self.optimizer = optim.SGD(
+                self.model.parameters(),
+                lr=self.config.LEARNING_RATE,
+                momentum=self.config.MOMENTUM,
+                weight_decay=self.config.WEIGHT_DECAY
+            )
+        else:
+            self.optimizer = optim.Adam(
+                self.model.parameters(),
+                lr=self.config.LEARNING_RATE,
+                weight_decay=self.config.WEIGHT_DECAY
+            )
         
         # Learning rate scheduler
         self.scheduler = optim.lr_scheduler.StepLR(
