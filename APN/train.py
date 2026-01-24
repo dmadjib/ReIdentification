@@ -255,9 +255,13 @@ class APNTrainer:
             
             print(f"\n  Training metrics:")
             print(f"    Loss: {train_metrics['loss']:.4f}")
-            print(f"    Part Loss: {train_metrics['part_loss']:.4f}")
+            
+            # Show loss components based on what's available
+            if 'part_loss' in train_metrics:
+                print(f"    Part Loss: {train_metrics['part_loss']:.4f}")
             if 'triplet_loss' in train_metrics:
                 print(f"    Triplet Loss: {train_metrics['triplet_loss']:.4f}")
+            
             print(f"    Accuracy: {train_metrics['accuracy']:.2f}%")
             print(f"    Time: {epoch_time:.2f}s")
             
