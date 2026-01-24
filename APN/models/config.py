@@ -15,7 +15,7 @@ class APNConfig:
     INPUT_WIDTH = 190
     
     # Training
-    BATCH_SIZE = 32
+    BATCH_SIZE = 16
     NUM_EPOCHS = 60
     LEARNING_RATE = 0.00035  # Khan et al. 2023: 3.5e-4 optimal for Market-1501
     WEIGHT_DECAY = 5e-4
