@@ -214,7 +214,7 @@ class APNTrainer:
         print("  Computing distance matrix...")
         from utils.evaluation import compute_distance_matrix
         dist_matrix = compute_distance_matrix(
-            query_features, gallery_features, metric='euclidean'
+            query_features, gallery_features, metric='cosine'
         )
         
         print("  Evaluating ranking...")
