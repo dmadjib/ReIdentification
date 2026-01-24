@@ -68,18 +68,23 @@ def evaluate_ranking(dist_matrix, query_labels, gallery_labels,
     indices = np.argsort(dist_matrix, axis=1)
     matches = (gallery_labels[indices] == query_labels[:, np.newaxis])
 
+    # Market-1501 protocol: remove same camera + same ID (not mark as error!)
     if query_cams is not None and gallery_cams is not None:
         same_cam = (gallery_cams[indices] == query_cams[:, np.newaxis])
         same_id = matches
         invalid = same_cam & same_id
-        matches = matches & ~invalid
+    else:
+        invalid = np.zeros_like(matches, dtype=bool)
 
     cmc = np.zeros(max_rank)
     all_AP = []
     valid_queries = 0  # Count queries with valid matches
 
     for q_idx in range(num_q):
-        match = matches[q_idx]
+        # Remove invalid entries (same cam + same ID) from this query
+        valid_mask = ~invalid[q_idx]
+        match = matches[q_idx][valid_mask]
+        
         if not np.any(match):
             continue
 
