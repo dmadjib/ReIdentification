@@ -80,8 +80,8 @@ config.display()
 
 dataset_root = 'datasets/Market-1501-v15.09.15'
 
-train_transform = get_train_transform(height=256, width=128)
-test_transform = get_test_transform(height=256, width=128)
+train_transform = get_train_transform(height=384, width=190)
+test_transform = get_test_transform(height=384, width=190)
 
 train_dataset = Market1501Dataset(dataset_root, subset='train', transform=train_transform)
 query_dataset = Market1501Dataset(dataset_root, subset='query', transform=test_transform)

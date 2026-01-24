@@ -11,8 +11,8 @@ class APNConfig:
     PRETRAINED = True
     
     # Input
-    INPUT_HEIGHT = 256
-    INPUT_WIDTH = 128
+    INPUT_HEIGHT = 384
+    INPUT_WIDTH = 190
     
     # Training
     BATCH_SIZE = 32
