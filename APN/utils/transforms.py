@@ -40,19 +40,10 @@ class APNTransform:
                 transforms.Pad(10),
                 transforms.RandomCrop((height, width)),
                 transforms.ColorJitter(
-                    brightness=0.25,
-                    contrast=0.15,
-                    saturation=0.25,
-                    hue=0.15
+                    brightness=0.15,
                 ),
                 transforms.ToTensor(),
                 normalize,
-                transforms.RandomErasing(
-                    p=0.5,
-                    scale=(0.02, 0.4),
-                    ratio=(0.3, 3.3),
-                    value='random'
-                )
             ])
         else:
             # Testing - only resize and normalize
