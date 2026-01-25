@@ -16,9 +16,8 @@ from .config import APNConfig
 # ============================================================
 
 class MFPM(nn.Module):
-    def __init__(self, in_channels, use_checkpoint=False):
+    def __init__(self, in_channels):
         super().__init__()
-        self.use_checkpoint = use_checkpoint
 
         self.conv1x1 = nn.Sequential(
             nn.Conv2d(in_channels, in_channels, kernel_size=1),
@@ -57,7 +56,7 @@ class MFPM(nn.Module):
             nn.ReLU(inplace=True)
         )
 
-    def _forward_impl(self, x):
+    def forward(self, x):
         f1 = self.conv1x1(x)
         f2 = self.dconv2(x)
         f3 = self.dconv3(x)
@@ -68,11 +67,6 @@ class MFPM(nn.Module):
 
         x = torch.cat([f1, f2, f3, f4, f5], dim=1)
         return self.fusion(x)
-
-    def forward(self, x):
-        if self.use_checkpoint and self.training:
-            return checkpoint(self._forward_impl, x, use_reentrant=False)
-        return self._forward_impl(x)
 
 
 # ============================================================
@@ -145,7 +139,7 @@ class APNBranch(nn.Module):
         self.layer4 = resnet.layer4
 
         # ---------------- MFPM ----------------
-        self.mfpm = MFPM(2048, use_checkpoint=use_checkpoint)
+        self.mfpm = MFPM(2048)
 
         # ---------------- LTN ----------------
         self.ltns = nn.ModuleList([
