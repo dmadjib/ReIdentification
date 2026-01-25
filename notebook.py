@@ -5,34 +5,15 @@ Reorganized version of the training notebook.
 """
 
 import os
-import sys
-import importlib
-from pathlib import Path
 
 import torch
 import gdown
 from torch.utils.data import DataLoader
 
-
-def setup_environment():
-    """Setup project paths and reload utilities if needed"""
-    project_root = Path.cwd().resolve()
-    apn_root = project_root / 'APN'
-    if str(apn_root) not in sys.path:
-        sys.path.insert(0, str(apn_root))
-
-    if 'utils.evaluation' in sys.modules:
-        importlib.reload(sys.modules['utils.evaluation'])
-
-
-# Setup environment immediately to allow imports
-setup_environment()
-
-from models.config import APNConfig  # noqa: E402
-from utils.transforms import APNTransform  # noqa: E402
-from utils.datasets import Market1501Dataset, collate_fn_reid  # noqa: E402
-from train import APNTrainer  # noqa: E402
-
+from src.APN.models.config import APNConfig
+from src.APN.utils.transforms import APNTransform
+from src.APN.utils.datasets import Market1501Dataset, collate_fn_reid
+from src.APN.train import APNTrainer
 
 def download_datasets():
     """Download and extract required datasets"""

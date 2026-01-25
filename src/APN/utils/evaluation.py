@@ -5,7 +5,7 @@ Utility functions for Person Re-Identification (APN compliant)
 import torch
 import torch.nn.functional as F
 import numpy as np
-from models.config import APNConfig
+from src.APN.models.config import APNConfig
 
 
 def compute_distance_matrix(query_features, gallery_features, metric='cosine'):

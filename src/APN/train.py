@@ -7,10 +7,10 @@ import torch.optim as optim
 import time
 import os
 
-from models.apn import APNBranch
-from models.losses import APNLossMethod1, APNLossMethod2, APNLossMethod3
-from models.config import APNConfig
-from utils.evaluation import evaluate_ranking, extract_features_batch
+from src.APN.models.apn import APNBranch
+from src.APN.models.losses import APNLossMethod1, APNLossMethod2, APNLossMethod3
+from src.APN.models.config import APNConfig
+from src.APN.utils.evaluation import evaluate_ranking, extract_features_batch
 
 
 class APNTrainer:
@@ -180,7 +180,7 @@ class APNTrainer:
         )
         
         print("  Computing distance matrix...")
-        from utils.evaluation import compute_distance_matrix
+        from src.APN.utils.evaluation import compute_distance_matrix
         dist_matrix = compute_distance_matrix(
             query_features, gallery_features, metric='cosine'
         )
