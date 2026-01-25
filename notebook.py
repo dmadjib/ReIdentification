@@ -61,6 +61,8 @@ def download_datasets():
         gdown.cached_download(url=f"https://drive.google.com/uc?id={peta_lbl_id}", 
                              path="datasets/peta_labels.mat")
 
+    # TODO : Importer labels attributs DukeMTMC-reID
+    # TODO : Importer labels attributs Market-1501
 
 def run_training_pipeline():
     """Main training and evaluation orchestration"""
