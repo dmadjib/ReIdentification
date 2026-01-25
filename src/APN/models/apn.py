@@ -136,21 +136,24 @@ class APNBranch(nn.Module):
         self.layer1 = resnet.layer1
         self.layer2 = resnet.layer2
         self.layer3 = resnet.layer3
-        self.layer4 = resnet.layer4
+        # self.layer4 = resnet.layer4  # Not used - stop at layer3
+
+        # Get output channels from layer3
+        backbone_out_channels = self.layer3[-1].conv3.out_channels
 
         # ---------------- MFPM ----------------
-        self.mfpm = MFPM(2048)
+        self.mfpm = MFPM(backbone_out_channels)
 
         # ---------------- LTN ----------------
         self.ltns = nn.ModuleList([
-            LocalTransformationNetwork(2048, loc_dim=APNConfig.STN_LOCALIZATION_DIM)
+            LocalTransformationNetwork(backbone_out_channels, loc_dim=APNConfig.STN_LOCALIZATION_DIM)
             for _ in range(num_parts)
         ])
 
         # ---------------- Feature projection ----------------
         self.part_fc = nn.ModuleList([
             nn.Sequential(
-                nn.Linear(2048, feature_dim),
+                nn.Linear(backbone_out_channels, feature_dim),
                 nn.BatchNorm1d(feature_dim),
                 nn.ReLU(inplace=True)
             )
@@ -189,7 +192,7 @@ class APNBranch(nn.Module):
         x = self.layer1(x)
         x = self.layer2(x)
         x = self.layer3(x)
-        x = self.layer4(x)
+        # x = self.layer4(x)  # Stop at layer3 (1024 channels)
 
         # MFPM
         x = self.mfpm(x)

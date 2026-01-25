@@ -1,3 +1,4 @@
+import os
 import torch
 import torchreid
 import numpy as np
@@ -182,3 +183,48 @@ def noise_perturbations(img: Image.Image) -> list[Image.Image]:
     perturbed_images.append(Image.fromarray(speckle_img))
 
     return perturbed_images
+
+
+def compute_iqa_scores(dataset, cache_file="datasets/iqa_cache.npy"):
+    if isinstance(dataset, torch.utils.data.Subset):
+        base_dataset = dataset.dataset
+        indices = dataset.indices
+        img_paths = [base_dataset.img_paths[i] for i in indices]
+    else:
+        img_paths = dataset.img_paths
+    
+    print(f"  Computing IQA scores for {len(img_paths)} images...")
+    
+    # Load cache if exists
+    if os.path.exists(cache_file):
+        print(f"    Loading cache from {cache_file}")
+        cache = np.load(cache_file, allow_pickle=True).item()
+    else:
+        print(f"    No cache found, will create {cache_file}")
+        cache = {}
+    
+    iqa_scores = []
+    computed = 0
+    cached = 0
+    
+    for i, img_path in enumerate(img_paths):
+        if (i + 1) % 500 == 0 or (i + 1) == len(img_paths):
+            print(f"    Progress: {i + 1}/{len(img_paths)} (cached: {cached}, computed: {computed})")
+        
+        # Check if score exists in cache
+        if img_path in cache:
+            iqa_score = cache[img_path]
+            cached += 1
+        else:
+            iqa_score = get_iqa(img_path)
+            
+            cache[img_path] = iqa_score
+            computed += 1
+        
+        iqa_scores.append(iqa_score)
+    
+    # Save updated cache
+    print(f"    Saving cache to {cache_file} (total entries: {len(cache)})")
+    np.save(cache_file, cache)
+    
+    return iqa_scores

@@ -15,36 +15,6 @@ from src.APN.utils.transforms import APNTransform
 from src.APN.utils.datasets import Market1501Dataset, collate_fn_reid
 from src.APN.train import APNTrainer
 
-def download_datasets():
-    """Download and extract required datasets"""
-    os.makedirs("datasets", exist_ok=True)
-
-    # Market-1501
-    market_id = "0B8-rUzbwVRk0c054eEozWG9COHM"
-    market_path = "datasets/market1501.zip"
-    if not os.path.exists('datasets/Market-1501-v15.09.15'):
-        gdown.cached_download(url=f"https://drive.google.com/uc?id={market_id}", 
-                             path=market_path, postprocess=gdown.extractall)
-
-    # DukeMTMC-reID
-    duke_id = "1jjE85dRCMOgRtvJ5RQV9-Afs-2_5dY3O"
-    duke_path = "datasets/dukemtmc-reid.zip"
-    if not os.path.exists('datasets/DukeMTMC-reID'):
-        gdown.cached_download(url=f"https://drive.google.com/uc?id={duke_id}", 
-                             path=duke_path, postprocess=gdown.extractall)
-
-    # PETA
-    peta_img_id = "1tee-eNyo9jXY7OY1Aa6bFmHCLVb3ajS9"
-    peta_lbl_id = "1zzdhzDa41DKcoAhyD7ZydrxjBwAPbIWG"
-    if not os.path.exists('datasets/images'):  # PETA extraction folder
-        gdown.cached_download(url=f"https://drive.google.com/uc?id={peta_img_id}", 
-                             path="datasets/peta.zip", postprocess=gdown.extractall)
-        gdown.cached_download(url=f"https://drive.google.com/uc?id={peta_lbl_id}", 
-                             path="datasets/peta_labels.mat")
-
-    # TODO : Importer labels attributs DukeMTMC-reID
-    # TODO : Importer labels attributs Market-1501
-
 def run_training_pipeline():
     """Main training and evaluation orchestration"""
     config = APNConfig()
