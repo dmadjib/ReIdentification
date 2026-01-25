@@ -4,7 +4,7 @@ Data preprocessing and augmentation utilities
 
 from torchvision import transforms
 from PIL import Image
-from models.config import APNConfig
+from src.APN.models.config import APNConfig
 
 
 class APNTransform:
