@@ -53,9 +53,6 @@ Thumbs.db
 # Data
 data/
 datasets/
-checkpoints/
-pose_landmarker_*
-X_train_*
 *.jpg
 *.png
 *.jpeg
@@ -68,6 +65,7 @@ logs/
 # Cache
 .cache/
 *.cache
+.ruff_cache/
 
 # UV
 .python-version
@@ -75,6 +73,6 @@ logs/
 # Ruff
 .ruff_cache
 
-# Rnadom
+# Random
 pose_landmarker_*
 X_train_*
