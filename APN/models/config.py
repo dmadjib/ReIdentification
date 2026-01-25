@@ -9,6 +9,7 @@ class APNConfig:
     NUM_PARTS = 6
     FEATURE_DIM = 256  # Per part (Khan et al. 2023)
     PRETRAINED = True
+    STN_LOCALIZATION_DIM = 256
     
     # Input
     INPUT_HEIGHT = 256
@@ -30,9 +31,11 @@ class APNConfig:
     
     # Data Augmentation
     RANDOM_FLIP = True
-    RANDOM_CROP = False
-    RANDOM_ERASING = True
+    RANDOM_CROP = True
+    RANDOM_ERASING = False
     COLOR_JITTER = True
+    COLOR_JITTER_BRIGHTNESS = 0.15
+    PAD = 10
     
     # Normalization
     MEAN = [0.485, 0.456, 0.406]
@@ -40,9 +43,15 @@ class APNConfig:
     
     # Evaluation
     EVAL_STEP = 5
+    EVAL_MAX_RANK = 50
+    DIST_MAT_BATCH = 2000
     
     # Checkpoint
     SAVE_DIR = './checkpoints'
+    CHECKPOINT_STEP = 20
+    
+    # Logging
+    LOG_STEP = 50
     
     @classmethod
     def display(cls):

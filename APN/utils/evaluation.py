@@ -5,6 +5,7 @@ Utility functions for Person Re-Identification (APN compliant)
 import torch
 import torch.nn.functional as F
 import numpy as np
+from models.config import APNConfig
 
 
 def compute_distance_matrix(query_features, gallery_features, metric='cosine'):
@@ -17,7 +18,7 @@ def compute_distance_matrix(query_features, gallery_features, metric='cosine'):
         gallery_features = F.normalize(gallery_features, p=2, dim=1)
 
         dist_matrix = []
-        batch_size = 2000
+        batch_size = APNConfig.DIST_MAT_BATCH
 
         for i in range(0, query_features.size(0), batch_size):
             end_i = min(i + batch_size, query_features.size(0))
@@ -30,13 +31,13 @@ def compute_distance_matrix(query_features, gallery_features, metric='cosine'):
         dist_matrix = np.vstack(dist_matrix)
 
     elif metric == 'euclidean':
-        m, n = query_features.size(0), gallery_features.size(0)
+        m, _ = query_features.size(0), gallery_features.size(0)
 
         query_sq = torch.pow(query_features, 2).sum(dim=1, keepdim=True)
         gallery_sq = torch.pow(gallery_features, 2).sum(dim=1, keepdim=True)
 
         dist_matrix = []
-        batch_size = 2000
+        batch_size = APNConfig.DIST_MAT_BATCH
 
         for i in range(0, m, batch_size):
             end_i = min(i + batch_size, m)
@@ -58,10 +59,11 @@ def compute_distance_matrix(query_features, gallery_features, metric='cosine'):
 
 
 def evaluate_ranking(dist_matrix, query_labels, gallery_labels,
-                     query_cams=None, gallery_cams=None, max_rank=50):
+                     query_cams=None, gallery_cams=None, max_rank=None):
     """
     Compute CMC and mAP (Market1501 protocol)
     """
+    max_rank = max_rank or APNConfig.EVAL_MAX_RANK
     num_q, num_g = dist_matrix.shape
     max_rank = min(max_rank, num_g)
 
@@ -137,17 +139,10 @@ def extract_features_batch(model, dataloader, device):
             imgs = imgs.to(device)
             labels = labels.to(device)
 
-            outputs = model(imgs)
 
-            if isinstance(outputs, dict):
-                assert "part_feats" in outputs, \
-                    "Model output must contain 'part_feats' for APN evaluation"
-                part_feats = outputs["part_feats"]      # list of [B, D]
-                features = torch.cat(part_feats, dim=1) # [B, P*D]
-                features = F.normalize(features, p=2, dim=1)
-            else:
-                # Inference path returns a tensor descriptor already
-                features = outputs
+
+            # APNBranch in eval mode returns a normalized feature tensor
+            features = model(imgs)
 
             all_features.append(features.cpu().contiguous())
             all_labels.append(labels.cpu())

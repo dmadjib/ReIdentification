@@ -8,7 +8,7 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 from torchvision import models
-from torch.utils.checkpoint import checkpoint
+from .config import APNConfig
 
 
 # ============================================================
@@ -16,9 +16,8 @@ from torch.utils.checkpoint import checkpoint
 # ============================================================
 
 class MFPM(nn.Module):
-    def __init__(self, in_channels, use_checkpoint=False):
+    def __init__(self, in_channels):
         super().__init__()
-        self.use_checkpoint = use_checkpoint
 
         self.conv1x1 = nn.Sequential(
             nn.Conv2d(in_channels, in_channels, kernel_size=1),
@@ -57,7 +56,7 @@ class MFPM(nn.Module):
             nn.ReLU(inplace=True)
         )
 
-    def _forward_impl(self, x):
+    def forward(self, x):
         f1 = self.conv1x1(x)
         f2 = self.dconv2(x)
         f3 = self.dconv3(x)
@@ -69,11 +68,6 @@ class MFPM(nn.Module):
         x = torch.cat([f1, f2, f3, f4, f5], dim=1)
         return self.fusion(x)
 
-    def forward(self, x):
-        if self.use_checkpoint and self.training:
-            return checkpoint(self._forward_impl, x, use_reentrant=False)
-        return self._forward_impl(x)
-
 
 # ============================================================
 # Local Transformation Network (LTN)
@@ -84,17 +78,17 @@ class LocalTransformationNetwork(nn.Module):
     Spatial Transformer Network for one body part
     """
 
-    def __init__(self, in_channels):
+    def __init__(self, in_channels, loc_dim=256):
         super().__init__()
 
         self.localization = nn.Sequential(
-            nn.Conv2d(in_channels, 256, kernel_size=3, padding=1),
-            nn.BatchNorm2d(256),
+            nn.Conv2d(in_channels, loc_dim, kernel_size=3, padding=1),
+            nn.BatchNorm2d(loc_dim),
             nn.ReLU(inplace=True),
             nn.AdaptiveAvgPool2d(1)
         )
 
-        self.fc = nn.Linear(256, 6)
+        self.fc = nn.Linear(loc_dim, 6)
 
         # Identity initialization (paper-critical)
         nn.init.zeros_(self.fc.weight)
@@ -121,18 +115,15 @@ class LocalTransformationNetwork(nn.Module):
 class APNBranch(nn.Module):
     def __init__(
         self,
+        num_classes,
         num_parts=6,
         feature_dim=256,
-        num_classes=None,
-        pretrained=True,
-        use_checkpoint=False
+        pretrained=True
     ):
         super().__init__()
 
         self.num_parts = num_parts
         self.feature_dim = feature_dim
-        self.num_classes = num_classes
-        self.use_checkpoint = use_checkpoint
 
         # ---------------- Backbone ----------------
         resnet = models.resnet50(pretrained=pretrained)
@@ -148,11 +139,11 @@ class APNBranch(nn.Module):
         self.layer4 = resnet.layer4
 
         # ---------------- MFPM ----------------
-        self.mfpm = MFPM(2048, use_checkpoint=use_checkpoint)
+        self.mfpm = MFPM(2048)
 
         # ---------------- LTN ----------------
         self.ltns = nn.ModuleList([
-            LocalTransformationNetwork(2048)
+            LocalTransformationNetwork(2048, loc_dim=APNConfig.STN_LOCALIZATION_DIM)
             for _ in range(num_parts)
         ])
 
@@ -167,15 +158,13 @@ class APNBranch(nn.Module):
         ])
 
         # ---------------- Classifiers ----------------
-        if num_classes is not None:
-            self.classifiers = nn.ModuleList([
-                nn.Linear(feature_dim, num_classes)
-                for _ in range(num_parts)
-            ])
+        self.classifiers = nn.ModuleList([
+            nn.Linear(feature_dim, num_classes)
+            for _ in range(num_parts)
+        ])
 
-        self._init_weights()
-
-    def _init_weights(self):
+        
+        # ---------------- Init Weights ----------------
         for m in self.modules():
             if isinstance(m, nn.Linear):
                 if m.out_features == 6:  # do not touch LTN
@@ -183,6 +172,8 @@ class APNBranch(nn.Module):
                 nn.init.kaiming_normal_(m.weight, mode="fan_out")
                 if m.bias is not None:
                     nn.init.constant_(m.bias, 0)
+
+
 
     # ========================================================
     # Forward
@@ -214,7 +205,7 @@ class APNBranch(nn.Module):
             part_feats.append(feat)
 
         # ----------- Training -----------
-        if self.training and self.num_classes is not None:
+        if self.training:
             logits = [
                 self.classifiers[i](part_feats[i])
                 for i in range(self.num_parts)
@@ -228,54 +219,5 @@ class APNBranch(nn.Module):
         feats_norm = [F.normalize(f, dim=1) for f in part_feats]
         return torch.cat(feats_norm, dim=1)
 
-    def extract_features(self, x):
-        """
-        Paper-compliant APN descriptor
-        """
-        self.eval()
-        with torch.no_grad():
-            x = self.conv1(x)
-            x = self.bn1(x)
-            x = self.relu(x)
-            x = self.maxpool(x)
-
-            x = self.layer1(x)
-            x = self.layer2(x)
-            x = self.layer3(x)
-            x = self.layer4(x)
-
-            x = self.mfpm(x)
-
-            B = x.size(0)
-            part_feats = []
-
-            for i in range(self.num_parts):
-                x_part = self.ltns[i](x)
-                feat = F.adaptive_avg_pool2d(x_part, 1).view(B, -1)
-                feat = self.part_fc[i](feat)
-                feat = F.normalize(feat, p=2, dim=1)
-                part_feats.append(feat)
-
-            feat = torch.cat(part_feats, dim=1)
-            feat = F.normalize(feat, p=2, dim=1)
-            return feat
 
 
-# ============================================================
-# Builder
-# ============================================================
-
-def build_apn_model(
-    num_classes=None,
-    num_parts=6,
-    feature_dim=256,
-    pretrained=True,
-    use_checkpoint=False
-):
-    return APNBranch(
-        num_parts=num_parts,
-        feature_dim=feature_dim,
-        num_classes=num_classes,
-        pretrained=pretrained,
-        use_checkpoint=use_checkpoint
-    )

@@ -63,20 +63,16 @@ class APNLossMethod2(nn.Module):
     Method 2: Simple Softmax Cross Entropy
     - Only uses cross entropy loss on global features
     """
-    def __init__(self, num_parts=6):
+    def __init__(self):
         super().__init__()
         self.ce = nn.CrossEntropyLoss()
 
     def forward(self, outputs, labels):
-        # Use global logits if available, otherwise average part logits
-        if "global_logits" in outputs:
-            ce_loss = self.ce(outputs["global_logits"], labels)
-        else:
-            # Average all part logits
-            ce_loss = sum(
-                self.ce(logits, labels)
-                for logits in outputs["part_logits"]
-            ) / len(outputs["part_logits"])
+        # Average all part logits
+        ce_loss = sum(
+            self.ce(logits, labels)
+            for logits in outputs["part_logits"]
+        ) / len(outputs["part_logits"])
 
         losses = {
             "ce": ce_loss,
@@ -92,10 +88,9 @@ class APNLossMethod3(nn.Module):
     - Sum of identification losses for each local part
     - Plus identification loss for global features
     """
-    def __init__(self, num_parts=6):
+    def __init__(self):
         super().__init__()
         self.ce = nn.CrossEntropyLoss()
-        self.num_parts = num_parts
 
     def forward(self, outputs, labels):
         # L_ID for each local part: Σ L_ID(a_L^i)
@@ -105,13 +100,9 @@ class APNLossMethod3(nn.Module):
         
         sum_local_loss = sum(local_losses)
         
-        # L_ID for global features: L_ID(a_G)
-        if "global_logits" in outputs:
-            global_loss = self.ce(outputs["global_logits"], labels)
-        else:
-            # If no explicit global logits, use concatenated features approach
-            # Average the part logits as proxy for global
-            global_loss = sum(local_losses) / len(local_losses)
+        # If no explicit global logits, use concatenated features approach
+        # Average the part logits as proxy for global
+        global_loss = sum_local_loss / len(local_losses)
         
         # Total: Σ L_ID(a_L^i) + L_ID(a_G)
         total_loss = sum_local_loss + global_loss

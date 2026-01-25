@@ -1,18 +1,18 @@
 """
 Quick comparison of 3 loss methods
 """
-import torch
 from torch.utils.data import DataLoader
 from train import APNTrainer
 from models.config import APNConfig
 from utils.datasets import Market1501Dataset
-from utils.transforms import get_train_transform, get_test_transform
+from utils.transforms import APNTransform
 
 
 def create_dataloaders(root, batch_size=32):
     """Create Market-1501 dataloaders"""
-    train_transform = get_train_transform(APNConfig.INPUT_HEIGHT, APNConfig.INPUT_WIDTH)
-    test_transform = get_test_transform(APNConfig.INPUT_HEIGHT, APNConfig.INPUT_WIDTH)
+    config = APNConfig()
+    train_transform = APNTransform(is_train=True, config=config)
+    test_transform = APNTransform(is_train=False, config=config)
     
     train_dataset = Market1501Dataset(root, 'train', train_transform)
     query_dataset = Market1501Dataset(root, 'query', test_transform)
@@ -34,7 +34,7 @@ def quick_train(loss_method, train_loader, query_loader, gallery_loader, num_cla
     
     config = APNConfig()
     config.LOSS_METHOD = loss_method
-    config.NUM_EPOCHS = 5  # Quick test
+    config.NUM_EPOCHS = 10  # Quick test
     config.SAVE_DIR = f'./checkpoints/quick_test_method_{loss_method}'
     
     trainer = APNTrainer(num_classes=num_classes, config=config)
@@ -45,7 +45,7 @@ def quick_train(loss_method, train_loader, query_loader, gallery_loader, num_cla
     
     for epoch in range(config.NUM_EPOCHS):
         print(f"\nEpoch {epoch+1}/{config.NUM_EPOCHS}")
-        metrics = trainer.train_epoch(train_loader)
+        trainer.train_epoch(train_loader)
         
         # Evaluate every 5 epochs
         if (epoch + 1) % 5 == 0:

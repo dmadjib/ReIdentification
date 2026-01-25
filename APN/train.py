@@ -3,40 +3,24 @@ Training script for APN model - Khan et al. (2023)
 """
 
 import torch
-import torch.nn as nn
 import torch.optim as optim
-from torch.utils.data import DataLoader
 import time
 import os
 
-from models import build_apn_model
+from models.apn import APNBranch
 from models.losses import APNLossMethod1, APNLossMethod2, APNLossMethod3
 from models.config import APNConfig
-from utils import get_train_transform, evaluate_ranking, extract_features_batch
+from utils.evaluation import evaluate_ranking, extract_features_batch
 
 
 class APNTrainer:
-    """
-    Trainer class for APN model
-    """
-    
     def __init__(self, num_classes, config=None):
-        """
-        Initialize trainer
-        
-        Args:
-            num_classes (int): Number of person identities
-            config: Configuration object (default: APNConfig)
-        """
         self.config = config or APNConfig()
-        self.num_classes = num_classes
         
-        # Device
         self.device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
         print(f"Using device: {self.device}")
         
-        # Build model
-        self.model = build_apn_model(
+        self.model = APNBranch(
             num_classes=num_classes,
             num_parts=self.config.NUM_PARTS,
             feature_dim=self.config.FEATURE_DIM,
@@ -44,7 +28,6 @@ class APNTrainer:
         )
         self.model = self.model.to(self.device)
         
-        # Loss function - select based on config
         loss_methods = {
             1: APNLossMethod1,
             2: APNLossMethod2,
@@ -65,13 +48,9 @@ class APNTrainer:
                 weight=self.config.TRIPLET_WEIGHT
             )
         elif loss_method == 2:
-            self.criterion = APNLossMethod2(
-                num_parts=self.config.NUM_PARTS
-            )
+            self.criterion = APNLossMethod2()
         else:  # loss_method == 3
-            self.criterion = APNLossMethod3(
-                num_parts=self.config.NUM_PARTS
-            )
+            self.criterion = APNLossMethod3()
         
         # Optimizer
         self.optimizer = optim.Adam(
@@ -95,15 +74,6 @@ class APNTrainer:
         os.makedirs(self.config.SAVE_DIR, exist_ok=True)
     
     def train_epoch(self, train_loader):
-        """
-        Train for one epoch
-        
-        Args:
-            train_loader: Training data loader
-        
-        Returns:
-            dict: Training metrics
-        """
         self.model.train()
         
         total_loss = 0.0
@@ -114,7 +84,6 @@ class APNTrainer:
         num_batches = 0
         
         for batch_idx, batch_data in enumerate(train_loader):
-            # Handle both 2-tuple (images, labels) and 4-tuple (images, labels, camids, paths)
             if len(batch_data) == 2:
                 images, labels = batch_data
             else:
@@ -147,15 +116,14 @@ class APNTrainer:
             
             # Compute accuracy (average predictions across parts)
             with torch.no_grad():
-                if 'part_logits' in outputs:
-                    # Average logits across all parts
-                    avg_logits = torch.stack(outputs['part_logits'], dim=0).mean(dim=0)
-                    _, predicted = avg_logits.max(1)
-                    correct += predicted.eq(labels).sum().item()
-                    total += labels.size(0)
+                # Average logits across all parts
+                avg_logits = torch.stack(outputs['part_logits'], dim=0).mean(dim=0)
+                _, predicted = avg_logits.max(1)
+                correct += predicted.eq(labels).sum().item()
+                total += labels.size(0)
             
             # Print progress
-            if (batch_idx + 1) % 50 == 0:
+            if (batch_idx + 1) % self.config.LOG_STEP == 0:
                 current_acc = 100.0 * correct / total if total > 0 else 0.0
                 log_str = (f"  Batch [{batch_idx + 1}/{len(train_loader)}] "
                           f"Loss: {loss.item():.4f}")
@@ -253,7 +221,7 @@ class APNTrainer:
             train_metrics = self.train_epoch(train_loader)
             epoch_time = time.time() - start_time
             
-            print(f"\n  Training metrics:")
+            print("\n  Training metrics:")
             print(f"    Loss: {train_metrics['loss']:.4f}")
             
             # Show loss components based on what's available
@@ -274,10 +242,10 @@ class APNTrainer:
             if (query_loader is not None and gallery_loader is not None and
                 (epoch + 1) % self.config.EVAL_STEP == 0):
                 
-                print(f"\n  Evaluating...")
+                print("\n  Evaluating...")
                 eval_metrics = self.evaluate(query_loader, gallery_loader)
                 
-                print(f"\n  Evaluation metrics:")
+                print("\n  Evaluation metrics:")
                 print(f"    mAP: {eval_metrics['mAP']:.4f}")
                 print(f"    Rank-1: {eval_metrics['Rank-1']:.4f}")
                 print(f"    Rank-5: {eval_metrics['Rank-5']:.4f}")
@@ -290,7 +258,7 @@ class APNTrainer:
                     print(f"    Best model saved! mAP: {self.best_mAP:.4f}")
             
             # Save checkpoint periodically
-            if (epoch + 1) % 20 == 0:
+            if (epoch + 1) % self.config.CHECKPOINT_STEP == 0:
                 self.save_checkpoint(f'checkpoint_epoch_{epoch + 1}.pth')
         
         print("\n" + "=" * 60)

@@ -2,9 +2,9 @@
 Data preprocessing and augmentation utilities
 """
 
-import torch
 from torchvision import transforms
 from PIL import Image
+from models.config import APNConfig
 
 
 class APNTransform:
@@ -13,42 +13,56 @@ class APNTransform:
     Based on Khan et al. (2023)
     """
     
-    def __init__(self, height=256, width=128, is_train=True):
+    def __init__(self, is_train=True, config=None):
         """
         Initialize transforms
         
         Args:
-            height (int): Target image height
-            width (int): Target image width
             is_train (bool): Training or testing mode
+            config: APNConfig object
         """
-        self.height = height
-        self.width = width
+        self.config = config or APNConfig()
+        self.height = self.config.INPUT_HEIGHT
+        self.width = self.config.INPUT_WIDTH
         self.is_train = is_train
         
         # ImageNet statistics
         normalize = transforms.Normalize(
-            mean=[0.485, 0.456, 0.406],
-            std=[0.229, 0.224, 0.225]
+            mean=self.config.MEAN,
+            std=self.config.STD
         )
         
         if is_train:
             # Training augmentation
-            self.transform = transforms.Compose([
-                transforms.Resize((height, width)),
-                transforms.RandomHorizontalFlip(p=0.5),
-                transforms.Pad(10),
-                transforms.RandomCrop((height, width)),
-                transforms.ColorJitter(
-                    brightness=0.15,
-                ),
+            tf_list = [transforms.Resize((self.height, self.width))]
+            
+            if self.config.RANDOM_FLIP:
+                tf_list.append(transforms.RandomHorizontalFlip(p=0.5))
+            
+            if self.config.PAD > 0:
+                tf_list.append(transforms.Pad(self.config.PAD))
+                
+            if self.config.RANDOM_CROP:
+                tf_list.append(transforms.RandomCrop((self.height, self.width)))
+            
+            if self.config.COLOR_JITTER:
+                tf_list.append(transforms.ColorJitter(
+                    brightness=self.config.COLOR_JITTER_BRIGHTNESS,
+                ))
+            
+            tf_list.extend([
                 transforms.ToTensor(),
                 normalize,
             ])
+            
+            if self.config.RANDOM_ERASING:
+                 tf_list.append(transforms.RandomErasing(p=0.5))
+
+            self.transform = transforms.Compose(tf_list)
         else:
             # Testing - only resize and normalize
             self.transform = transforms.Compose([
-                transforms.Resize((height, width)),
+                transforms.Resize((self.height, self.width)),
                 transforms.ToTensor(),
                 normalize
             ])
@@ -67,13 +81,3 @@ class APNTransform:
             img = Image.open(img).convert('RGB')
         
         return self.transform(img)
-
-
-def get_train_transform(height=256, width=128):
-    """Get training transform"""
-    return APNTransform(height=height, width=width, is_train=True)
-
-
-def get_test_transform(height=256, width=128):
-    """Get testing transform"""
-    return APNTransform(height=height, width=width, is_train=False)
