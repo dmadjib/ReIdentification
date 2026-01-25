@@ -62,10 +62,7 @@ def train_model(
             # Compute IQA scores for batch
             iqa_scores = []
             for img_path in img_paths:
-                try:
-                    iqa = get_iqa(img_path)
-                except:
-                    iqa = 0.7  # Default
+                iqa = get_iqa(img_path)
                 iqa_scores.append(iqa)
             iqa_scores = torch.tensor(iqa_scores, dtype=torch.float32).to(device)
             

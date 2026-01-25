@@ -1,19 +1,9 @@
-"""
-ResNet-50 Backbone Module
-Shared backbone for APN and APAN branches
-"""
-
 import torch.nn as nn
 from torchvision import models
 
 
 class ResNet50Backbone(nn.Module):
-    """
-    ResNet-50 backbone that outputs features from layer3 and layer4.
-    - layer3: used for APN (1024 channels)
-    - layer4: used for APAN (2048 channels)
-    """
-    
+
     def __init__(self, pretrained=True):
         super().__init__()
         
@@ -35,17 +25,6 @@ class ResNet50Backbone(nn.Module):
         self.layer4 = resnet.layer4  # 2048 channels -> for APAN
         
     def forward(self, x):
-        """
-        Forward pass through ResNet-50.
-        
-        Args:
-            x: Input images (B, 3, H, W)
-            
-        Returns:
-            dict with:
-                - 'layer3': Features from layer3 (B, 1024, H/16, W/16) for APN
-                - 'layer4': Features from layer4 (B, 2048, H/32, W/32) for APAN
-        """
         # Stem
         x = self.conv1(x)
         x = self.bn1(x)

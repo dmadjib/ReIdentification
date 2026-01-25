@@ -7,6 +7,8 @@ from scipy.spatial.distance import pdist
 import torchvision.transforms.functional as F
 from PIL import Image, ImageFilter, ImageDraw
 
+from src.dataset import get_transforms
+
 device = torch.device("cuda") if torch.cuda.is_available() else torch.device("cpu")
 
 print(f"Device used: {device}")
@@ -19,13 +21,7 @@ model = torchreid.models.build_model(
 
 model.eval().to(device)
 
-image_transform = T.Compose([
-    T.Resize((224, 224)),
-    T.ToTensor(),
-    T.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225])
-])
-
-def get_iqa(img_path: str) -> float:
+def get_iqa(img_path: str, training: bool = True) -> float:
     original_image = Image.open(img_path)
 
     perturbed_images = []
@@ -36,8 +32,10 @@ def get_iqa(img_path: str) -> float:
     perturbed_images += background_perturbations(original_image)
     perturbed_images += noise_perturbations(original_image)
 
-    tensors_list = [image_to_tensor(original_image, device)]
-    tensors_list += [image_to_tensor(perturbed_image, device) for perturbed_image in perturbed_images]
+    transform = get_transforms(training)
+
+    tensors_list = [transform(original_image)]
+    tensors_list += [transform(perturbed_image) for perturbed_image in perturbed_images]
 
     batch_tensor = torch.stack(tensors_list).to(device)
 
@@ -50,20 +48,6 @@ def get_iqa(img_path: str) -> float:
     iqa_score = calculate_q_score(embeddings_np)
 
     return iqa_score
-
-
-def image_to_tensor(img: Image.Image, device: torch.device) -> torch.Tensor:
-    w, h = img.size
-    max_wh = max(w, h)
-    
-    hp = (max_wh - w) // 2
-    vp = (max_wh - h) // 2
-    
-    padding = (hp, vp, max_wh - w - hp, max_wh - h - vp)
-    padded_img = F.pad(img, padding, fill=0)
-
-    tensor = image_transform(padded_img)
-    return tensor.to(device)
 
 
 def calculate_q_score(features):

@@ -55,9 +55,10 @@ class GlobalReIDNetwork(nn.Module):
         )
         
         # IQA-weighted fusion module
-        self.fusion = IQAFusionModule(
-            feature_dim=apn_feature_dim,  # Assuming apn_feature_dim == apan_feature_dim
-        )
+        self.fusion = IQAFusionModule()
+
+        # ReID head
+        # TODO: Add ReID head
     
     def forward(self, x, iqa_score):
         """
@@ -69,19 +70,27 @@ class GlobalReIDNetwork(nn.Module):
         """
         # Extract features from ResNet-50
         features = self.backbone(x)
-        layer3_features = features['layer3']  # For APN
-        layer4_features = features['layer4']  # For APAN
+        layer3_features = features['layer3']
+        layer4_features = features['layer4']
         
         # Process through APN branch
-        apn_features = self.apn(layer3_features)  # (B, apn_feature_dim)
+        apn_features = self.apn(layer3_features)
         
         # Process through APAN branch
-        apan_features = self.apan(layer4_features)  # (B, apan_feature_dim)
+        apan_features = self.apan(layer4_features)
         
         # Fuse features using IQA score as weight
         fused_features = self.fusion(apn_features, apan_features, iqa_score)
         
         return fused_features
+
+
+class FusionLoss(nn.Module):
+    def __init__(self):
+        super().__init__()
+
+    def forward(self, alpha, apn_loss, apan_loss):
+        return alpha * apan_loss + (1.0 - alpha) * apn_loss
 
 
 def initialize_model(device="cuda"):
