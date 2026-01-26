@@ -156,7 +156,7 @@ def download_datasets():
     # TODO : Importer labels attributs Market-1501
 
 
-def load_dataset(dataset_name, data_dir):
+def load_dataset(dataset_name, data_dir, train_transform=None, test_transform=None):
     if not os.path.exists(data_dir):
         raise FileNotFoundError(f"Dataset directory not found: {data_dir}")
     
@@ -168,23 +168,27 @@ def load_dataset(dataset_name, data_dir):
     else:
         raise ValueError(f"Unknown dataset: {dataset_name}. Must be 'Market-1501' or 'DukeMTMC-reID'")
      
-    # Load full datasets (without transforms, will be added later in main)
-    full_train_dataset = dataset_cls(root=data_dir, subset='train', transform=None)
-    gallery_dataset = dataset_cls(root=data_dir, subset='gallery', transform=None)
-    query_dataset = dataset_cls(root=data_dir, subset='query', transform=None)
+    # Load full datasets
+    full_train_dataset = dataset_cls(root=data_dir, subset='train', transform=train_transform)
+    # We create a separate instance for validation to have different transforms
+    full_val_dataset = dataset_cls(root=data_dir, subset='train', transform=test_transform)
+    
+    gallery_dataset = dataset_cls(root=data_dir, subset='gallery', transform=test_transform)
+    query_dataset = dataset_cls(root=data_dir, subset='query', transform=test_transform)
     
     # Create validation split from training set (10% of training)
     num_train = len(full_train_dataset)
     num_val = int(0.1 * num_train)
     
-    # Random split indices
+    # Random split indices (use a fixed seed for consistency if needed, but here we just ensure same indices)
+    torch.manual_seed(42)
     indices = torch.randperm(num_train).tolist()
     train_indices = indices[num_val:]
     val_indices = indices[:num_val]
     
     # Create subsets
     train_dataset = torch.utils.data.Subset(full_train_dataset, train_indices)
-    val_dataset = torch.utils.data.Subset(full_train_dataset, val_indices)
+    val_dataset = torch.utils.data.Subset(full_val_dataset, val_indices)
     
     return train_dataset, val_dataset, gallery_dataset, query_dataset
 

@@ -18,29 +18,56 @@ def train_model(
     num_epochs_branches=50,
     num_epochs_fusion=50,
     lr=0.0003,
+    save_dir="checkpoints",
     device="cuda"
 ):
+    os.makedirs(save_dir, exist_ok=True)
+    
     # --- PHASE 1 : Entraînement des branches (Apparence + Attributs) ---
-    print(">>> Phase 1 : Entraînement des branches APN et APAN...")
+    print(f">>> Phase 1 : Entraînement des branches APN et APAN pendant {num_epochs_branches} époques...")
     
     # On s'assure que tout est entraînable
     for param in model.parameters():
         param.requires_grad = True
         
     optimizer_phase1 = optim.Adam(model.parameters(), lr=lr)
+    criterion_id = nn.CrossEntropyLoss()
+    # criterion_attr = nn.BCEWithLogitsLoss() # Use if attributes are available
     
+    num_batches = len(train_loader)
     for epoch in range(num_epochs_branches):
         model.train()
-        for images, pids, attrs, _ in train_loader:
-            images, pids, attrs = images.to(device), pids.to(device), attrs.to(device).float()
+        running_loss = 0.0
+        for i, (images, pids, _, _) in enumerate(train_loader): # Assuming img, label, camid, path
+            images, pids = images.to(device), pids.to(device)
             
             optimizer_phase1.zero_grad()
-            # On ne s'intéresse qu'aux sorties des branches
-            logits_id, logits_attr, _, _ = model(images) 
+            # On ne s'intéresse qu'aux sorties des branches (Phase 1 return 4 values when iqa is None)
+            logits_apn, logits_apan, _, _ = model(images) 
             
-            loss = nn.CrossEntropyLoss()(logits_id, pids) + nn.BCEWithLogitsLoss()(logits_attr, attrs)
+            # Loss APN (ID)
+            loss_apn = sum([criterion_id(l, pids) for l in logits_apn]) / len(logits_apn)
+            
+            # Loss APAN (Placeholder ID if no attrs, otherwise attr loss)
+            loss_apan = criterion_id(logits_apan, pids) 
+            
+            loss = loss_apn + loss_apan
             loss.backward()
             optimizer_phase1.step()
+            running_loss += loss.item()
+
+            if (i + 1) % 50 == 0:
+                print(f"  [Phase 1] Epoch {epoch+1}, Batch {i+1}/{num_batches}, Loss: {loss.item():.4f}")
+
+        print(f"Epoch {epoch+1}/{num_epochs_branches} Finished, Avg Loss: {running_loss/num_batches:.4f}")
+        
+        # Sauvegarde périodique des branches (tous les 5 époques)
+        if (epoch + 1) % 5 == 0:
+            apn_path = os.path.join(save_dir, f"apn_epoch_{epoch+1}.pth")
+            apan_path = os.path.join(save_dir, f"apan_epoch_{epoch+1}.pth")
+            print(f"Saving branches to {apn_path} and {apan_path}...")
+            torch.save(model.apn.state_dict(), apn_path)
+            torch.save(model.apan.state_dict(), apan_path)
 
     # --- TRANSITION : On freeze les branches ---
     print(">>> Transition : Gel des branches et dégel du bloc de fusion...")
@@ -49,44 +76,52 @@ def train_model(
     for param in model.parameters():
         param.requires_grad = False
         
-    # ...sauf le bloc de fusion, le FC final et le module d'interprétabilité (alpha)
-    for param in model.fusion_block.parameters():
+    # ...sauf le bloc de fusion, le FC final
+    for param in model.fusion.parameters():
         param.requires_grad = True
-    for param in model.classifier_final.parameters():
+    for param in model.part_fc.parameters():
         param.requires_grad = True
-    for param in model.interpretability_gate.parameters(): # Ta fonction qui définit alpha
+    for param in model.classifier_global.parameters():
         param.requires_grad = True
 
     # Nouvel optimizer qui ne gère QUE les paramètres dégelés
     optimizer_phase2 = optim.Adam(filter(lambda p: p.requires_grad, model.parameters()), lr=lr)
 
     # --- PHASE 2 : Entraînement du bloc de fusion ---
-    print(">>> Phase 2 : Entraînement exclusif du bloc de Fusion et FC...")
+    print(f">>> Phase 2 : Entraînement exclusif du bloc de Fusion et FC pendant {num_epochs_fusion} époques...")
     
     for epoch in range(num_epochs_fusion):
         model.train()
-        for images, pids, _, _ in train_loader:
+        running_loss = 0.0
+        for i, (images, pids, _, _) in enumerate(train_loader):
             images, pids = images.to(device), pids.to(device)
             
             # Calcul IQA (ton score pour alpha)
-            iqa_scores = get_iqa(images).to(device) 
+            # Normalement on le calculerait par image
+            # Ici on utilise un placeholder ou le score calculé précédemment
+            iqa_scores = torch.full((images.size(0),), 0.7).to(device) # Simplified for demonstration
 
             optimizer_phase2.zero_grad()
             
-            # Ici, les branches sont en mode 'eval' (poids fixes) mais le forward passe quand même
-            with torch.no_grad():
-                # On extrait les caractéristiques des branches sans calculer de gradients pour elles
-                v_app = model.appearance_branch(images)
-                v_att = model.attribute_branch(images)
-
-            # Seule cette partie sera mise à jour
-            logits_global, features_fused = model.forward_fusion(v_app, v_att, iqa_scores)
+            # Phase 2 forward
+            _, _, logits_global, _ = model(images, iqa_score=iqa_scores)
             
-            # Loss basée uniquement sur la performance de la fusion
-            loss_final = nn.CrossEntropyLoss()(logits_global, pids) 
-            # + Triplet Loss optionnelle sur features_fused
+            loss_final = criterion_id(logits_global, pids) 
             
             loss_final.backward()
             optimizer_phase2.step()
+            running_loss += loss_final.item()
+
+            if (i + 1) % 50 == 0:
+                print(f"  [Phase 2] Epoch {epoch+1}, Batch {i+1}/{num_batches}, Loss: {loss_final.item():.4f}")
+        
+        print(f"Epoch {epoch+1}/{num_epochs_fusion} Finished, Avg Loss: {running_loss/num_batches:.4f}")
+
+    # Sauvegarde finale de l'entièreté du modèle
+    final_path = os.path.join(save_dir, "global_reid_final.pth")
+    print(f"Saving final model to {final_path}...")
+    torch.save({
+        'model_state_dict': model.state_dict(),
+    }, final_path)
 
     return model

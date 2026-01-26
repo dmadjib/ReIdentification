@@ -29,23 +29,20 @@ def main():
     print("Step 1: Loading datasets...")
     download_datasets()
 
-    train_dataset, val_dataset, test_dataset, query_dataset = load_dataset(
-        dataset_name="Market-1501",
-        data_dir="datasets/Market-1501-v15.09.15"
-    )
-    
     # ============================================================
     # Step 2: Apply data transformations
     # ============================================================
-    print("Step 2: Applying data transformations...")
+    print("Step 2: Preparing data transformations...")
     train_transform = get_transforms(training=True)
     test_transform = get_transforms(training=False)
     
-    train_dataset.transform = train_transform
-    val_dataset.transform = test_transform
-    test_dataset.transform = test_transform
-    query_dataset.transform = test_transform
-    print("  Transformations applied\n")
+    train_dataset, val_dataset, test_dataset, query_dataset = load_dataset(
+        dataset_name="Market-1501",
+        data_dir="datasets/Market-1501-v15.09.15",
+        train_transform=train_transform,
+        test_transform=test_transform
+    )
+    print("  Transformations applied via dataset loading\n")
     
     # ============================================================
     # Step 3: Initialize model
