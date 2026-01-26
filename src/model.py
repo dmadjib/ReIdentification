@@ -28,7 +28,14 @@ class GlobalReIDNetwork(nn.Module):
     - APN: layer3 -> MFPM -> LTN -> GAP
     - APAN: layer4 -> PAFM -> LSTM -> GAP
     """
-    def __init__(self, num_parts=6, apn_feature_dim=256, apan_feature_dim=256, pretrained_backbone=True):
+    def __init__(
+        self,
+        num_classes,
+        num_parts=6,
+        apn_feature_dim=256,
+        apan_feature_dim=256,
+        pretrained_backbone=True
+    ):
         super().__init__()
         self.backbone = ResNet50Backbone(pretrained=pretrained_backbone)
         # APN branch
@@ -42,35 +49,42 @@ class GlobalReIDNetwork(nn.Module):
         # Fusion
         self.fusion = IQAFusionModule()
 
+        fc_input = 2*1024
+        fc_output = 1000
+
+        # FC layer
+        self.part_fc = nn.Sequential(
+            nn.Linear(fc_input, fc_output),
+            nn.BatchNorm1d(fc_output),
+            nn.ReLU(inplace=True),
+            nn.Dropout(p=0.5)
+        )
+
+        self.classifier = nn.Linear(fc_output, num_classes)
+
+    
     def forward(self, x, iqa_score):
         features = self.backbone(x)
-        layer3 = features['layer3']
-        layer4 = features['layer4']
-        # APN branch
-        x_apn = self.apn_mfpm(layer3)
-        part_feats = []
-        for i, ltn in enumerate(self.apn_ltns):
-            part = ltn(x_apn)
-            feat = self.apn_gap(part, i)
-            part_feats.append(feat)
-        apn_features = torch.stack(part_feats, dim=1).mean(dim=1)  # (B, apn_feature_dim)
-        # APAN branch
-        x_apan = self.apan_pafm(layer4)
-        B, C, H, W = x_apan.shape
-        h, c = self.apan_lstm.init_state(B, (H, W), device=x_apan.device, dtype=x_apan.dtype)
-        h, c = self.apan_lstm(x_apan, (h, c))
-        apan_features = self.apan_gap(h)
-        # Fusion
-        fused_features = self.fusion(apn_features, apan_features, iqa_score)
-        return fused_features
-
-
-class FusionLoss(nn.Module):
-    def __init__(self):
-        super().__init__()
-
-    def forward(self, alpha, apn_loss, apan_loss):
-        return alpha * apan_loss + (1.0 - alpha) * apn_loss
+        
+        # Phase 1 : On demande les logits aux branches
+        # On utilise self.training pour savoir quoi retourner
+        if self.training:
+            # On récupère (logits, features) de chaque branche
+            logits_apn, feat_apn = self.apn(features['layer3'], return_logits=True)
+            logits_apan, feat_apan = self.apan(features['layer4'], return_logits=True)
+            
+            # Phase 2 : Calcul de la fusion
+            fused = self.fusion(feat_apn, feat_apan, iqa_score)
+            char_vec = self.part_fc(fused)
+            logits_global = self.classifier_global(char_vec)
+            
+            return logits_apn, logits_apan, logits_global, char_vec
+        
+        # Mode Inférence : On ne veut que le vecteur 1000D
+        feat_apn = self.apn(features['layer3'])
+        feat_apan = self.apan(features['layer4'])
+        fused = self.fusion(feat_apn, feat_apan, iqa_score)
+        return self.part_fc(fused)
 
 
 def initialize_model(device="cuda"):

@@ -17,6 +17,6 @@ class IQAFusionModule(nn.Module):
             
         alpha = self.mlp(iqa_score)
 
-        fused_features = alpha * apan_features + (1.0 - alpha) * apn_features
+        fused_features = torch.cat((alpha * apan_features, (1.0 - alpha) * apn_features), dim=1)
         
         return fused_features

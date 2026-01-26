@@ -1,5 +1,5 @@
 """
-Training functions for Global ReID Network
+Training functions for Global ReID Network (MSPA implementation)
 """
 
 import torch
@@ -12,130 +12,81 @@ import os
 from .model import GlobalReIDNetwork
 from .iqa import get_iqa
 
-
 def train_model(
     model,
     train_loader,
-    val_loader,
-    num_epochs=100,
+    num_epochs_branches=50,
+    num_epochs_fusion=50,
     lr=0.0003,
-    weight_decay=5e-4,
-    save_dir="checkpoints",
     device="cuda"
 ):
-    """Train the global ReID model"""
-    print("\n" + "=" * 60)
-    print("Training Global ReID Network")
-    print("=" * 60)
+    # --- PHASE 1 : Entraînement des branches (Apparence + Attributs) ---
+    print(">>> Phase 1 : Entraînement des branches APN et APAN...")
     
-    os.makedirs(save_dir, exist_ok=True)
+    # On s'assure que tout est entraînable
+    for param in model.parameters():
+        param.requires_grad = True
+        
+    optimizer_phase1 = optim.Adam(model.parameters(), lr=lr)
     
-    # Define loss functions
-    # Triplet loss for ReID
-    triplet_loss = nn.TripletMarginLoss(margin=0.3, p=2)
-    # Cross entropy for ID classification
-    id_loss = nn.CrossEntropyLoss()
-    
-    # Optimizer
-    optimizer = optim.Adam(model.parameters(), lr=lr, weight_decay=weight_decay)
-    
-    # Learning rate scheduler
-    scheduler = optim.lr_scheduler.StepLR(optimizer, step_size=40, gamma=0.1)
-    
-    # Mixed precision training
-    scaler = GradScaler()
-    
-    # Training loop
-    best_accuracy = 0.0
-    
-    for epoch in range(1, num_epochs + 1):
+    for epoch in range(num_epochs_branches):
         model.train()
-        epoch_loss = 0.0
-        start_time = time.time()
-        
-        print(f"\nEpoch [{epoch}/{num_epochs}]")
-        
-        for batch_idx, (images, pids, camids, img_paths) in enumerate(train_loader):
-            images = images.to(device)
-            pids = pids.to(device)
+        for images, pids, attrs, _ in train_loader:
+            images, pids, attrs = images.to(device), pids.to(device), attrs.to(device).float()
             
-            # Compute IQA scores for batch
-            iqa_scores = []
-            for img_path in img_paths:
-                iqa = get_iqa(img_path)
-                iqa_scores.append(iqa)
-            iqa_scores = torch.tensor(iqa_scores, dtype=torch.float32).to(device)
+            optimizer_phase1.zero_grad()
+            # On ne s'intéresse qu'aux sorties des branches
+            logits_id, logits_attr, _, _ = model(images) 
             
-            optimizer.zero_grad()
-            
-            # Forward pass with mixed precision
-            with autocast():
-                features = model(images, iqa_score=iqa_scores)
-                
-                # Compute triplet loss (simplified - need positive/negative mining)
-                # Here we just compute center loss or use batch all triplets
-                loss = torch.tensor(0.0, device=device, requires_grad=True)
-                
-                # Simple batch all triplet loss
-                batch_size = features.size(0)
-                for i in range(batch_size):
-                    anchor = features[i]
-                    anchor_pid = pids[i]
-                    
-                    # Find positive (same ID)
-                    pos_mask = (pids == anchor_pid) & (torch.arange(batch_size, device=device) != i)
-                    if pos_mask.any():
-                        positive = features[pos_mask][0]
-                        
-                        # Find negative (different ID)
-                        neg_mask = pids != anchor_pid
-                        if neg_mask.any():
-                            negative = features[neg_mask][0]
-                            
-                            loss = loss + triplet_loss(anchor.unsqueeze(0), 
-                                                      positive.unsqueeze(0), 
-                                                      negative.unsqueeze(0))
-                
-                loss = loss / batch_size
-            
-            # Backward pass
-            scaler.scale(loss).backward()
-            scaler.step(optimizer)
-            scaler.update()
-            
-            epoch_loss += loss.item()
-            
-            if (batch_idx + 1) % 10 == 0:
-                print(f"  Batch [{batch_idx + 1}/{len(train_loader)}], Loss: {loss.item():.4f}")
-        
-        # Scheduler step
-        scheduler.step()
-        
-        # Epoch summary
-        avg_loss = epoch_loss / len(train_loader)
-        elapsed = time.time() - start_time
-        print(f"\nEpoch [{epoch}/{num_epochs}] completed in {elapsed:.1f}s")
-        print(f"  Average Loss: {avg_loss:.4f}")
-        print(f"  Learning Rate: {scheduler.get_last_lr()[0]:.6f}")
-        
-        # Save checkpoint every 10 epochs
-        if epoch % 10 == 0:
-            checkpoint_path = os.path.join(save_dir, f"global_reid_epoch_{epoch}.pth")
-            torch.save({
-                'epoch': epoch,
-                'model_state_dict': model.state_dict(),
-                'optimizer_state_dict': optimizer.state_dict(),
-                'loss': avg_loss,
-            }, checkpoint_path)
-            print(f"  Checkpoint saved: {checkpoint_path}")
+            loss = nn.CrossEntropyLoss()(logits_id, pids) + nn.BCEWithLogitsLoss()(logits_attr, attrs)
+            loss.backward()
+            optimizer_phase1.step()
+
+    # --- TRANSITION : On freeze les branches ---
+    print(">>> Transition : Gel des branches et dégel du bloc de fusion...")
     
-    # Save final model
-    final_path = os.path.join(save_dir, "global_reid_final.pth")
-    torch.save({
-        'epoch': num_epochs,
-        'model_state_dict': model.state_dict(),
-        'optimizer_state_dict': optimizer.state_dict(),
-    }, final_path)
-    print(f"\nTraining completed! Final model saved: {final_path}")
+    # On freeze tout le modèle...
+    for param in model.parameters():
+        param.requires_grad = False
+        
+    # ...sauf le bloc de fusion, le FC final et le module d'interprétabilité (alpha)
+    for param in model.fusion_block.parameters():
+        param.requires_grad = True
+    for param in model.classifier_final.parameters():
+        param.requires_grad = True
+    for param in model.interpretability_gate.parameters(): # Ta fonction qui définit alpha
+        param.requires_grad = True
+
+    # Nouvel optimizer qui ne gère QUE les paramètres dégelés
+    optimizer_phase2 = optim.Adam(filter(lambda p: p.requires_grad, model.parameters()), lr=lr)
+
+    # --- PHASE 2 : Entraînement du bloc de fusion ---
+    print(">>> Phase 2 : Entraînement exclusif du bloc de Fusion et FC...")
     
+    for epoch in range(num_epochs_fusion):
+        model.train()
+        for images, pids, _, _ in train_loader:
+            images, pids = images.to(device), pids.to(device)
+            
+            # Calcul IQA (ton score pour alpha)
+            iqa_scores = get_iqa(images).to(device) 
+
+            optimizer_phase2.zero_grad()
+            
+            # Ici, les branches sont en mode 'eval' (poids fixes) mais le forward passe quand même
+            with torch.no_grad():
+                # On extrait les caractéristiques des branches sans calculer de gradients pour elles
+                v_app = model.appearance_branch(images)
+                v_att = model.attribute_branch(images)
+
+            # Seule cette partie sera mise à jour
+            logits_global, features_fused = model.forward_fusion(v_app, v_att, iqa_scores)
+            
+            # Loss basée uniquement sur la performance de la fusion
+            loss_final = nn.CrossEntropyLoss()(logits_global, pids) 
+            # + Triplet Loss optionnelle sur features_fused
+            
+            loss_final.backward()
+            optimizer_phase2.step()
+
     return model
