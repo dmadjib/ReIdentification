@@ -56,30 +56,25 @@ def main():
     # ============================================================
     print("Step 4: Computing IQA scores for all images...")
     train_iqa_scores = compute_iqa_scores(train_dataset)
-    val_iqa_scores = compute_iqa_scores(val_dataset)
-    test_iqa_scores = compute_iqa_scores(test_dataset)
-    query_iqa_scores = compute_iqa_scores(query_dataset)
     print(f"  IQA scores computed for all datasets\n")
-    
     # ============================================================
-    # Step 5: Train model with live statistics
+    # Step 5: Préparer les DataLoader et entraîner le modèle
     # ============================================================
     print("Step 5: Training model...")
-    
+    from torch.utils.data import DataLoader
+    train_loader = DataLoader(train_dataset, batch_size=32, shuffle=True, num_workers=0)
+    val_loader = DataLoader(val_dataset, batch_size=32, shuffle=False, num_workers=0)
+    test_loader = DataLoader(test_dataset, batch_size=32, shuffle=False, num_workers=0)
+    query_loader = DataLoader(query_dataset, batch_size=32, shuffle=False, num_workers=0)
     train_model(
         model=model,
-        train_dataset=train_dataset,
-        val_dataset=val_dataset,
-        train_iqa_scores=train_iqa_scores,
-        val_iqa_scores=val_iqa_scores,
+        train_loader=train_loader,
+        val_loader=val_loader,
         num_epochs=60,
-        batch_size=32,
         lr=0.0003,
         weight_decay=5e-4,
         save_dir="checkpoints",
-        device=device,
-        log_interval=10,
-        val_interval=5
+        device=device
     )
     
     # ============================================================
@@ -94,12 +89,9 @@ def main():
     # ============================================================
     print("Step 7: Evaluating on test set...")
     results = evaluate_model(
+        test_loader=test_loader,
+        query_loader=query_loader,
         checkpoint_path=best_checkpoint,
-        test_dataset=test_dataset,
-        query_dataset=query_dataset,
-        test_iqa_scores=test_iqa_scores,
-        query_iqa_scores=query_iqa_scores,
-        batch_size=32,
         device=device
     )
     

@@ -18,126 +18,110 @@ def evaluate_model(
 ):
     """Evaluate the global ReID model"""
     print("\n" + "=" * 60)
-    print("Evaluating Global ReID Network")
+    print("Evaluating Global ReID Network (APN-inspired evaluation)")
     print("=" * 60)
-    
+
     # Load model
     print(f"\nLoading checkpoint: {checkpoint_path}")
     model = GlobalReIDNetwork(
         num_parts=6,
         apn_feature_dim=256,
         apan_feature_dim=256,
-        use_projection=True,
         pretrained_backbone=False
     ).to(device)
-    
     checkpoint = torch.load(checkpoint_path, map_location=device)
     model.load_state_dict(checkpoint['model_state_dict'])
     model.eval()
-    
     print("Model loaded successfully!")
-    
-    # Extract features for gallery
+
+    def extract_features_with_iqa(model, dataloader, device):
+        model.eval()
+        all_features, all_labels, all_cams = [], [], []
+        with torch.no_grad():
+            for batch in dataloader:
+                if len(batch) == 2:
+                    imgs, labels = batch
+                    cams = None
+                    img_paths = None
+                elif len(batch) == 3:
+                    imgs, labels, cams = batch
+                    img_paths = None
+                else:
+                    imgs, labels, cams, img_paths = batch
+                imgs = imgs.to(device)
+                labels = labels.to(device)
+                # IQA scores
+                if img_paths is not None:
+                    iqa_scores = []
+                    for img_path in img_paths:
+                        try:
+                            iqa = get_iqa(img_path)
+                        except:
+                            iqa = 0.7
+                        iqa_scores.append(iqa)
+                    iqa_scores = torch.tensor(iqa_scores, dtype=torch.float32).to(device)
+                    features = model(imgs, iqa_score=iqa_scores)
+                else:
+                    # fallback: use 0.7 for all
+                    iqa_scores = torch.full((imgs.size(0),), 0.7, dtype=torch.float32, device=device)
+                    features = model(imgs, iqa_score=iqa_scores)
+                all_features.append(features.cpu().contiguous())
+                all_labels.append(labels.cpu())
+                if cams is not None:
+                    all_cams.append(cams.cpu())
+        all_features = torch.cat(all_features, dim=0)
+        all_labels = torch.cat(all_labels, dim=0)
+        all_cams = torch.cat(all_cams, dim=0) if all_cams else None
+        return all_features, all_labels, all_cams
+
     print("\nExtracting gallery features...")
-    gallery_features = []
-    gallery_pids = []
-    gallery_camids = []
-    
-    with torch.no_grad():
-        for images, pids, camids, img_paths in test_loader:
-            images = images.to(device)
-            
-            # Compute IQA scores
-            iqa_scores = []
-            for img_path in img_paths:
-                try:
-                    iqa = get_iqa(img_path)
-                except:
-                    iqa = 0.7
-                iqa_scores.append(iqa)
-            iqa_scores = torch.tensor(iqa_scores, dtype=torch.float32).to(device)
-            
-            features = model(images, iqa_score=iqa_scores)
-            
-            gallery_features.append(features.cpu())
-            gallery_pids.extend(pids.cpu().numpy())
-            gallery_camids.extend(camids.cpu().numpy())
-    
-    gallery_features = torch.cat(gallery_features, dim=0)
-    gallery_pids = np.array(gallery_pids)
-    gallery_camids = np.array(gallery_camids)
-    
+    gallery_features, gallery_labels, gallery_cams = extract_features_with_iqa(model, test_loader, device)
     print(f"  Gallery size: {len(gallery_features)}")
-    
-    # Extract features for query
+
     print("\nExtracting query features...")
-    query_features = []
-    query_pids = []
-    query_camids = []
-    
-    with torch.no_grad():
-        for images, pids, camids, img_paths in query_loader:
-            images = images.to(device)
-            
-            # Compute IQA scores
-            iqa_scores = []
-            for img_path in img_paths:
-                try:
-                    iqa = get_iqa(img_path)
-                except:
-                    iqa = 0.7
-                iqa_scores.append(iqa)
-            iqa_scores = torch.tensor(iqa_scores, dtype=torch.float32).to(device)
-            
-            features = model(images, iqa_score=iqa_scores)
-            
-            query_features.append(features.cpu())
-            query_pids.extend(pids.cpu().numpy())
-            query_camids.extend(camids.cpu().numpy())
-    
-    query_features = torch.cat(query_features, dim=0)
-    query_pids = np.array(query_pids)
-    query_camids = np.array(query_camids)
-    
+    query_features, query_labels, query_cams = extract_features_with_iqa(model, query_loader, device)
     print(f"  Query size: {len(query_features)}")
-    
-    # Compute distance matrix
-    print("\nComputing distance matrix...")
-    distmat = torch.cdist(query_features, gallery_features, p=2).numpy()
-    
-    # Compute CMC and mAP
-    print("\nComputing CMC and mAP...")
-    num_query = len(query_pids)
-    
-    cmc = np.zeros(len(gallery_pids))
-    ap_list = []
-    
-    for q_idx in range(num_query):
-        q_pid = query_pids[q_idx]
-        q_camid = query_camids[q_idx]
-        
-        # Sort gallery by distance
-        order = np.argsort(distmat[q_idx])
-        
-        # Remove gallery samples from same camera
-        remove = (gallery_pids[order] == q_pid) & (gallery_camids[order] == q_camid)
-        keep = np.invert(remove)
-        
-        # Compute CMC
-        matches = (gallery_pids[order[keep]] == q_pid)
-        if matches.any():
-            first_match = np.where(matches)[0][0]
-            cmc[first_match:] += 1
-        
-        # Compute AP
-        if matches.any():
-            ap = average_precision_score(matches, -distmat[q_idx][order[keep]])
-            ap_list.append(ap)
-    
-    cmc = cmc / num_query
-    mAP = np.mean(ap_list)
-    
-    # Print results
+
+    # Normalisation des features (cosine distance)
+    import torch.nn.functional as F
+    query_features = F.normalize(query_features, p=2, dim=1)
+    gallery_features = F.normalize(gallery_features, p=2, dim=1)
+
+    # Calcul de la matrice de distances (cosine)
+    print("\nComputing distance matrix (cosine)...")
+    distmat = 1.0 - torch.mm(query_features, gallery_features.t()).cpu().numpy()
+
+    # Évaluation CMC/mAP (Market-1501 protocol)
+    print("\nComputing CMC and mAP (Market-1501 protocol)...")
+    # On retire les mêmes caméras et IDs (protocole Market-1501)
+    from src.APN.models.config import APNConfig
+    max_rank = getattr(APNConfig, 'EVAL_MAX_RANK', 50)
+    num_q, num_g = distmat.shape
+    max_rank = min(max_rank, num_g)
+    indices = np.argsort(distmat, axis=1)
+    matches = (gallery_labels[indices] == query_labels[:, np.newaxis])
+    same_cam = (gallery_cams[indices] == query_cams[:, np.newaxis]) if (query_cams is not None and gallery_cams is not None) else np.zeros_like(matches, dtype=bool)
+    same_id = matches
+    invalid = same_cam & same_id
+    cmc = np.zeros(max_rank)
+    all_AP = []
+    valid_queries = 0
+    for q_idx in range(num_q):
+        valid_mask = ~invalid[q_idx]
+        match = matches[q_idx][valid_mask]
+        if not np.any(match):
+            continue
+        valid_queries += 1
+        first_hit = np.where(match)[0][0]
+        if first_hit < max_rank:
+            cmc[first_hit:] += 1
+        num_rel = match.sum()
+        precision = np.cumsum(match) / (np.arange(len(match)) + 1)
+        AP = (precision * match).sum() / num_rel
+        all_AP.append(AP)
+    cmc /= valid_queries if valid_queries > 0 else 1
+    mAP = np.mean(all_AP) if all_AP else 0.0
+
     print("\n" + "=" * 60)
     print("Evaluation Results")
     print("=" * 60)
@@ -146,7 +130,7 @@ def evaluate_model(
     print(f"CMC Rank-5: {cmc[4]:.2%}")
     print(f"CMC Rank-10: {cmc[9]:.2%}")
     print(f"CMC Rank-20: {cmc[19]:.2%}")
-    
+
     return {
         'mAP': mAP,
         'cmc': cmc,

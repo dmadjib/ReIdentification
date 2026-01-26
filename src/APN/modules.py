@@ -5,9 +5,13 @@ APN (Appearance Pyramid Network) Modules
 - APNModule: Complete APN branch
 """
 
+
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
+from src.blocks.MFPM import MFPM
+from src.blocks.LTN import LTN
+from src.blocks.GAP import APNGAP
 
 
 # ============================================================

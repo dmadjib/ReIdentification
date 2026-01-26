@@ -5,9 +5,13 @@ APAN (Attention Pyramid Attribute Network) Modules
 - APANModule: Complete APAN branch
 """
 
+
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
+from src.blocks.PAFM import PAFM
+from src.blocks.LSTM import LSTM
+from src.blocks.GAP import APANGAP
 
 
 # ============================================================
