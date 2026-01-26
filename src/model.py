@@ -60,7 +60,7 @@ class GlobalReIDNetwork(nn.Module):
             nn.Dropout(p=0.5)
         )
 
-        self.classifier = nn.Linear(fc_output, num_classes)
+        self.classifier_global = nn.Linear(fc_output, num_classes)
 
     
     def forward(self, x, iqa_score):
@@ -87,9 +87,10 @@ class GlobalReIDNetwork(nn.Module):
         return self.part_fc(fused)
 
 
-def initialize_model(device="cuda"):
+def initialize_model(num_classes, device="cuda"):
     """Initialize the GlobalReIDNetwork model"""
     model = GlobalReIDNetwork(
+        num_classes=num_classes,
         num_parts=6,
         apn_feature_dim=256,
         apan_feature_dim=256,

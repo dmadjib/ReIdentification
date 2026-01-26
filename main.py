@@ -4,6 +4,8 @@ Train and evaluate the complete architecture: ResNet-50 + APN + APAN + IQA Fusio
 """
 
 import torch
+from torch.utils.data import DataLoader
+
 from src.dataset import load_dataset, get_transforms, download_datasets
 from src.model import initialize_model
 from src.train import train_model
@@ -49,7 +51,11 @@ def main():
     # Step 3: Initialize model
     # ============================================================
     print("Step 3: Initializing model...")
-    model = initialize_model(device)
+    # Get num_classes from the training dataset
+    # train_dataset is a Subset of a ReIDDataset
+    num_classes = len(train_dataset.dataset.unique_pids)
+    print(f"  Number of classes: {num_classes}")
+    model = initialize_model(num_classes, device)
     
     # ============================================================
     # Step 4: Compute IQA scores for all images
@@ -61,7 +67,6 @@ def main():
     # Step 5: Préparer les DataLoader et entraîner le modèle
     # ============================================================
     print("Step 5: Training model...")
-    from torch.utils.data import DataLoader
     train_loader = DataLoader(train_dataset, batch_size=32, shuffle=True, num_workers=0)
     val_loader = DataLoader(val_dataset, batch_size=32, shuffle=False, num_workers=0)
     test_loader = DataLoader(test_dataset, batch_size=32, shuffle=False, num_workers=0)
@@ -69,10 +74,10 @@ def main():
     train_model(
         model=model,
         train_loader=train_loader,
-        val_loader=val_loader,
-        num_epochs=60,
+        # val_loader=val_loader,
+        num_epochs_branches=50,
+        num_epochs_fusion=50,
         lr=0.0003,
-        weight_decay=5e-4,
         save_dir="checkpoints",
         device=device
     )
