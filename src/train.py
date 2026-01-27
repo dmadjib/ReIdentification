@@ -52,7 +52,10 @@ def train_model(
     for epoch in range(num_epochs_branches):
         model.train()
         running_loss = 0.0
-        for batch in train_loader:
+        running_loss_apn = 0.0
+        running_loss_attr = 0.0
+        start_time = time.time()
+        for batch_idx, batch in enumerate(train_loader):
             # Support (img, pid, camid, img_path, attrs) ou (img, pid, ...)
             if len(batch) == 5:
                 images, pids, _, _, attrs = batch
@@ -64,6 +67,7 @@ def train_model(
             logits_apn, logits_apan, _, _ = model(images)
             # Loss APN (ID)
             loss_apn = sum([criterion_id(l, pids) for l in logits_apn]) / len(logits_apn)
+            loss_attr = torch.tensor(0.0, device=device)
             # Si attributs présents, loss attributs
             if attrs is not None and criterion_attr is not None:
                 # Correction : s'assurer que attrs est une liste de dicts
@@ -136,10 +140,12 @@ def train_model(
             loss.backward()
             optimizer_phase1.step()
             running_loss += loss.item()
-        print(f"Epoch {epoch+1}/{num_epochs_branches} Finished, Avg Loss: {running_loss/num_batches:.4f}")
-
-        print(f"Epoch {epoch+1}/{num_epochs_branches} Finished, Avg Loss: {running_loss/num_batches:.4f}")
-        
+            running_loss_apn += loss_apn.item()
+            running_loss_attr += loss_attr.item() if isinstance(loss_attr, torch.Tensor) else 0.0
+            # LOGS PAR BATCH
+            print(f"[Phase 1][Epoch {epoch+1}/{num_epochs_branches}][Batch {batch_idx+1}/{num_batches}] Loss APN: {loss_apn.item():.4f} | Loss Attr: {loss_attr.item() if isinstance(loss_attr, torch.Tensor) else 0.0:.4f} | Loss Total: {loss.item():.4f}")
+        epoch_time = time.time() - start_time
+        print(f"[Phase 1][Epoch {epoch+1}/{num_epochs_branches}] Avg Loss: {running_loss/num_batches:.4f} | Avg APN: {running_loss_apn/num_batches:.4f} | Avg Attr: {running_loss_attr/num_batches:.4f} | Time: {epoch_time:.1f}s")
         # Sauvegarde périodique des branches (tous les 5 époques)
         if (epoch + 1) % 5 == 0:
             apn_path = os.path.join(save_dir, f"apn_epoch_{epoch+1}.pth")
@@ -172,29 +178,24 @@ def train_model(
     for epoch in range(num_epochs_fusion):
         model.train()
         running_loss = 0.0
+        start_time = time.time()
         for i, (images, pids, _, _) in enumerate(train_loader):
             images, pids = images.to(device), pids.to(device)
-            
             # Calcul IQA (ton score pour alpha)
             # Normalement on le calculerait par image
             # Ici on utilise un placeholder ou le score calculé précédemment
             iqa_scores = torch.full((images.size(0),), 0.7).to(device) # Simplified for demonstration
-
             optimizer_phase2.zero_grad()
-            
             # Phase 2 forward
             _, _, logits_global, _ = model(images, iqa_score=iqa_scores)
-            
             loss_final = criterion_id(logits_global, pids) 
-            
             loss_final.backward()
             optimizer_phase2.step()
             running_loss += loss_final.item()
-
-            if (i + 1) % 50 == 0:
-                print(f"  [Phase 2] Epoch {epoch+1}, Batch {i+1}/{num_batches}, Loss: {loss_final.item():.4f}")
-        
-        print(f"Epoch {epoch+1}/{num_epochs_fusion} Finished, Avg Loss: {running_loss/num_batches:.4f}")
+            # LOGS PAR BATCH
+            print(f"[Phase 2][Epoch {epoch+1}/{num_epochs_fusion}][Batch {i+1}/{num_batches}] Loss Global: {loss_final.item():.4f}")
+        epoch_time = time.time() - start_time
+        print(f"[Phase 2][Epoch {epoch+1}/{num_epochs_fusion}] Avg Loss: {running_loss/num_batches:.4f} | Time: {epoch_time:.1f}s")
 
     # Sauvegarde finale de l'entièreté du modèle
     final_path = os.path.join(save_dir, "global_reid_final.pth")
