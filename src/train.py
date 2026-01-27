@@ -127,15 +127,19 @@ def train_model(
     
     # --- PHASE 1 : Entraînement des branches (Apparence + Attributs) ---
     print(f">>> Phase 1 : Entraînement des branches APN et APAN pendant {num_epochs_branches} époques...")
-    
+
+    # Évaluation rapide AVANT entraînement
+    print(f"[Phase 1][Avant entraînement] Quick evaluation on train set:")
+    quick_eval(model, train_loader, device, phase_name="Phase1-Start")
+
     # On s'assure que tout est entraînable
     for param in model.parameters():
         param.requires_grad = True
-        
+
     optimizer_phase1 = optim.Adam(model.parameters(), lr=lr)
     criterion_id = nn.CrossEntropyLoss()
     # criterion_attr = nn.BCEWithLogitsLoss() # Use if attributes are available
-    
+
     num_batches = len(train_loader)
     # Import Mode12Loss et config attributs
     Mode12Loss = None
@@ -329,6 +333,10 @@ def train_model(
     # --- PHASE 2 : Entraînement du bloc de fusion ---
     print(f">>> Phase 2 : Entraînement exclusif du bloc de Fusion et FC pendant {num_epochs_fusion} époques...")
     
+    # Évaluation rapide AVANT entraînement phase 2
+    print(f"[Phase 2][Avant entraînement] Quick evaluation on train set:")
+    quick_eval(model, train_loader, device, phase_name="Phase2-Start")
+
     for epoch in range(num_epochs_fusion):
         model.train()
         running_loss = 0.0
