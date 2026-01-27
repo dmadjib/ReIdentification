@@ -169,7 +169,7 @@ def noise_perturbations(img: Image.Image) -> list[Image.Image]:
     return perturbed_images
 
 
-def compute_iqa_scores(dataset, cache_file="datasets/iqa_cache.npy"):
+def compute_iqa_scores(dataset, cache_file="iqa_cache.npy"):
     if isinstance(dataset, torch.utils.data.Subset):
         base_dataset = dataset.dataset
         indices = dataset.indices
