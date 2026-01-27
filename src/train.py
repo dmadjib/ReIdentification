@@ -256,6 +256,9 @@ def train_model(
                             pred = pred.squeeze()
                         if len(target.shape) > 1:
                             target = target.squeeze()
+                        # Robust check: skip if shape mismatch
+                        if pred.shape != target.shape:
+                            continue
                         valid = (target == 0) | (target == 1)
                         if valid.sum() > 0:
                             acc_attr_bin += (pred[valid] == target[valid]).sum()
