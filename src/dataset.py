@@ -1,43 +1,45 @@
 import scipy.io
+import numpy as np
+
+_MAT_COLS = [
+    "image_index", "gender", "hair", "up", "down", "clothes",
+    "hat", "backpack", "bag", "handbag", "age",
+    "upblack","upwhite","upred","uppurple","upyellow","upgray","upblue","upgreen",
+    "downblack","downwhite","downpink","downpurple","downyellow","downgray","downblue","downgreen","downbrown",
+]
+_UP_COLOR = _MAT_COLS[11:19]
+_DOWN_COLOR = _MAT_COLS[19:28]
+
 def load_market1501_attributes(attr_mat_path, split="train"):
-    """
-    Charge les attributs Market-1501 depuis le .mat officiel.
-    Retourne un dict: pid (int) -> dict attributs (clé: nom, valeur: int/float)
-    """
-    mat = scipy.io.loadmat(attr_mat_path)
-    # Les attributs sont dans 'train' et 'test', shape (num_id, 27)
-    if split == "train":
-        arr = mat['train']
-    else:
-        arr = mat['test']
-    # Les pids sont dans 'train_id' ou 'test_id'
-    pids = mat[f'{split}_id'].squeeze()
-    # Attributs binaires et multi-classes (voir doc officielle)
-    attr_names = [
-        'gender', 'hair', 'sleeve', 'down_length', 'lower_type',
-        'hat', 'backpack', 'bag', 'handbag',
-        'age', 'upper_color', 'lower_color'
-    ]
-    # Mapping: pid -> dict attributs
-    pid_to_attrs = {}
-    for i, pid in enumerate(pids):
-        # Les 9 premiers sont binaires (0/1), les 3 derniers sont multi-classes
-        attrs = {
-            'gender': arr[i, 0],
-            'hair': arr[i, 1],
-            'sleeve': arr[i, 2],
-            'down_length': arr[i, 3],
-            'lower_type': arr[i, 4],
-            'hat': arr[i, 5],
-            'backpack': arr[i, 6],
-            'bag': arr[i, 7],
-            'handbag': arr[i, 8],
-            'age': arr[i, 9],
-            'upper_color': arr[i, 10],
-            'lower_color': arr[i, 11],
+    """Charge les attributs Market-1501 depuis le .mat officiel. Retourne {pid: {attributs}}."""
+    def _s1d(a):
+        a = np.array(a).squeeze()
+        if a.dtype == object:
+            return np.array([int(np.squeeze(np.array(v))) for v in a.reshape(-1)], dtype=np.int64)
+        if a.ndim == 0: return np.array([int(a)], dtype=np.int64)
+        return a.astype(np.int64).reshape(-1)
+    def _bin(x): return 0 if x == 1 else 1 if x == 2 else 0
+    def _cls(x, k): return 0 if x < 1 else k-1 if x > k else x-1
+    def _onehot(flags): return int(np.argmax([_bin(int(v)) for v in flags]))
+
+    d = scipy.io.loadmat(attr_mat_path)["market_attribute"].reshape(-1)[0][split].reshape(-1)[0]
+    N = _s1d(d["image_index"]).shape[0]
+    mat = np.stack([_s1d(d[c]) for c in _MAT_COLS], axis=1)
+    if mat.shape[1] != len(_MAT_COLS):
+        raise ValueError(f"Expected {len(_MAT_COLS)} columns, got {mat.shape[1]}. Shape={mat.shape}")
+    id2t = {}
+    for row in mat:
+        rec = dict(zip(_MAT_COLS, [int(x) for x in row]))
+        pid = int(rec["image_index"])
+        id2t[pid] = {
+            "gender":_bin(rec["gender"]), "hair":_bin(rec["hair"]), "sleeve":_bin(rec["up"]),
+            "down_length":_bin(rec["down"]), "lower_type":_bin(rec["clothes"]), "hat":_bin(rec["hat"]),
+            "backpack":_bin(rec["backpack"]), "bag":_bin(rec["bag"]), "handbag":_bin(rec["handbag"]),
+            "age":_cls(rec["age"],4),
+            "upper_color":_onehot([rec[c] for c in _UP_COLOR]),
+            "lower_color":_onehot([rec[c] for c in _DOWN_COLOR]),
         }
-        pid_to_attrs[int(pid)] = attrs
-    return pid_to_attrs
+    return id2t
 """
 Dataset utilities for loading and transforming images
 """
@@ -259,39 +261,38 @@ def download_datasets():
         gdown.cached_download(url=duke_attr_url, path=duke_attr_path)
 
 
-def load_dataset(dataset_name, data_dir, train_transform=None, test_transform=None):
+def load_dataset(dataset_name, data_dir, train_transform=None, test_transform=None, **kwargs):
+    """
+    Charge et split le dataset. kwargs sont passés au constructeur du dataset (ex: attr_mat_path, attr_split).
+    """
     if not os.path.exists(data_dir):
         raise FileNotFoundError(f"Dataset directory not found: {data_dir}")
-    
+
     # Select dataset class
     if dataset_name == "Market-1501":
         dataset_cls = Market1501Dataset
-    elif dataset_name == "DukeMTMC-reID": 
+    elif dataset_name == "DukeMTMC-reID":
         dataset_cls = DukeMTMCDataset
     else:
         raise ValueError(f"Unknown dataset: {dataset_name}. Must be 'Market-1501' or 'DukeMTMC-reID'")
-     
-    # Load full datasets
-    full_train_dataset = dataset_cls(root=data_dir, subset='train', transform=train_transform)
-    # We create a separate instance for validation to have different transforms
-    full_val_dataset = dataset_cls(root=data_dir, subset='train', transform=test_transform)
-    
-    gallery_dataset = dataset_cls(root=data_dir, subset='gallery', transform=test_transform)
-    query_dataset = dataset_cls(root=data_dir, subset='query', transform=test_transform)
-    
+
+    # Pass kwargs to dataset constructors (for attributes, etc)
+    full_train_dataset = dataset_cls(root=data_dir, subset='train', transform=train_transform, **kwargs)
+    full_val_dataset = dataset_cls(root=data_dir, subset='train', transform=test_transform, **kwargs)
+    gallery_dataset = dataset_cls(root=data_dir, subset='gallery', transform=test_transform, **kwargs)
+    query_dataset = dataset_cls(root=data_dir, subset='query', transform=test_transform, **kwargs)
+
     # Create validation split from training set (10% of training)
     num_train = len(full_train_dataset)
     num_val = int(0.1 * num_train)
-    
-    # Random split indices (use a fixed seed for consistency if needed, but here we just ensure same indices)
+
     torch.manual_seed(42)
     indices = torch.randperm(num_train).tolist()
     train_indices = indices[num_val:]
     val_indices = indices[:num_val]
-    
-    # Create subsets
+
     train_dataset = torch.utils.data.Subset(full_train_dataset, train_indices)
     val_dataset = torch.utils.data.Subset(full_val_dataset, val_indices)
-    
+
     return train_dataset, val_dataset, gallery_dataset, query_dataset
 

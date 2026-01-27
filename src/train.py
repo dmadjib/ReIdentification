@@ -66,31 +66,71 @@ def train_model(
             loss_apn = sum([criterion_id(l, pids) for l in logits_apn]) / len(logits_apn)
             # Si attributs présents, loss attributs
             if attrs is not None and criterion_attr is not None:
-                # Conversion attrs (list de dict) -> dict de tensors
-                batch_attrs: Dict[str, list] = {k: [] for k in BINARY_KEYS}
-                for k in MULTI_KEYS: batch_attrs[k] = []
-                for a in attrs:
-                    for k in batch_attrs:
-                        batch_attrs[k].append(a[k] if a is not None else 0)
-                # Stack et type
-                attr_tensors = {}
-                for k in BINARY_KEYS:
-                    attr_tensors[k] = torch.tensor(batch_attrs[k], dtype=torch.float32, device=device)
-                for k in MULTI_KEYS:
-                    attr_tensors[k] = torch.tensor(batch_attrs[k], dtype=torch.long, device=device)
-                # logits_apan doit être un dict (clé: nom attribut)
-                outputs_attr = logits_apan if isinstance(logits_apan, dict) else {}
-                if not outputs_attr:
-                    # fallback: mapping à l'ancienne (si logits_apan est un tensor)
-                    idx = 0
+                # Correction : s'assurer que attrs est une liste de dicts
+                if isinstance(attrs, dict):
+                    attrs = [attrs]
+                elif isinstance(attrs, (list, tuple)):
+                    # Si attrs est une liste de str (erreur), on ignore les attributs
+                    if len(attrs) > 0 and isinstance(attrs[0], str):
+                        attrs = None
+                else:
+                    attrs = None
+                if attrs is not None:
+                    batch_attrs: Dict[str, list] = {k: [] for k in BINARY_KEYS}
+                    for k in MULTI_KEYS: batch_attrs[k] = []
+                    for a in attrs:
+                        if not isinstance(a, dict):
+                            continue  # Ignore tout ce qui n'est pas un dict
+                        for k in batch_attrs:
+                            v = a.get(k, 0)
+                            # Si v est déjà un tensor, on extrait le scalaire si possible
+                            if isinstance(v, torch.Tensor):
+                                if v.numel() == 1:
+                                    v = v.item()
+                                else:
+                                    v = 0
+                            # Si v est une séquence ou string, on prend 0
+                            if isinstance(v, (list, tuple, dict, str)):
+                                v = 0
+                            batch_attrs[k].append(v)
+                    # Stack et type
+                    attr_tensors = {}
+                    # Initialisation outputs_attr pour accès à la shape
+                    outputs_attr = logits_apan if isinstance(logits_apan, dict) else {}
+                    batch_size = len(attrs)
                     for k in BINARY_KEYS:
-                        outputs_attr[k] = logits_apan[:, idx]
-                        idx += 1
-                    for k, ncls in MULTI_KEYS.items():
-                        outputs_attr[k] = logits_apan[:, idx:idx+ncls]
-                        idx += ncls
-                loss_attr, _ = criterion_attr(outputs_attr, attr_tensors)
-                loss = loss_apn + loss_attr
+                        out_shape = None
+                        if outputs_attr and k in outputs_attr:
+                            out_shape = outputs_attr[k].shape[0]
+                        else:
+                            out_shape = batch_size
+                        t = torch.tensor(batch_attrs[k], dtype=torch.float32, device=device)
+                        # Si batch_attrs[k] est de longueur 1 et batch réel > 1, on duplique
+                        if t.numel() == 1 and out_shape > 1:
+                            t = t.repeat(out_shape)
+                        if t.ndim > 1:
+                            t = t.squeeze()
+                        attr_tensors[k] = t
+                    for k in MULTI_KEYS:
+                        t = torch.tensor(batch_attrs[k], dtype=torch.long, device=device)
+                        if t.ndim > 1:
+                            t = t.squeeze()
+                        attr_tensors[k] = t
+                    # logits_apan doit être un dict (clé: nom attribut)
+                    outputs_attr = logits_apan if isinstance(logits_apan, dict) else {}
+                    if not outputs_attr:
+                        # fallback: mapping à l'ancienne (si logits_apan est un tensor)
+                        idx = 0
+                        for k in BINARY_KEYS:
+                            outputs_attr[k] = logits_apan[:, idx]
+                            idx += 1
+                        for k, ncls in MULTI_KEYS.items():
+                            outputs_attr[k] = logits_apan[:, idx:idx+ncls]
+                            idx += ncls
+                    loss_attr, _ = criterion_attr(outputs_attr, attr_tensors)
+                    loss = loss_apn + loss_attr
+                else:
+                    loss = loss_apn
             else:
                 loss = loss_apn
             loss.backward()

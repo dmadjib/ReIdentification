@@ -40,7 +40,9 @@ def main():
         dataset_name="Market-1501",
         data_dir="datasets/Market-1501-v15.09.15",
         train_transform=train_transform,
-        test_transform=test_transform
+        test_transform=test_transform,
+        attr_mat_path="datasets/market_attribute.mat",
+        attr_split="train"
     )
     print("  Transformations applied via dataset loading\n")
     
