@@ -146,14 +146,13 @@ class ReIDDataset(Dataset):
     def __getitem__(self, idx):
         img_path = self.img_paths[idx]
         camid = self.camids[idx]
-        
-        img = Image.open(img_path).convert('RGB')
-        
+        try:
+            img = Image.open(img_path).convert('RGB')
+        except Exception as e:
+            raise RuntimeError(f"Erreur lors de la lecture de l'image: {img_path} ({e})")
         if self.transform:
             img = self.transform(img)
-        
         label = self.pid_to_label[self.pids[idx]]
-        
         return img, label, camid, img_path
 
 
