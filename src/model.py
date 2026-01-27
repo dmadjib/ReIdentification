@@ -41,15 +41,9 @@ class APNBranch(nn.Module):
             f = self.gap(p, i)
             features.append(f)
             logits.append(self.classifier[i](f))
-        
-        # In training, we might want the sum of logits or a list
-        # For evaluation, we return concatenated features
-        if self.training:
-            return logits, features
-        
-        # Inference: concat normalized features
-        feats_norm = [F.normalize(f, dim=1) for f in features]
-        return torch.cat(feats_norm, dim=1)
+
+        # Toujours retourner (logits, features) pour compatibilité
+        return logits, features
 
 class APANBranch(nn.Module):
     def __init__(self, in_channels, num_attributes=27): # Market-1501 has 27 attrs
