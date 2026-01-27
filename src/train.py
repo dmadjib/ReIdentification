@@ -35,7 +35,8 @@ def quick_eval(model, data_loader, device, phase_name="Eval"):
                 images, pids, _, _ = batch
                 attrs = None
             images, pids = images.to(device), pids.to(device)
-            logits_apn, logits_apan, logits_global, _ = model(images)
+            iqa_scores = torch.full((images.size(0),), 0.7).to(device)
+            logits_apn, logits_apan, logits_global, _ = model(images, iqa_score=iqa_scores)
             # APN accuracy (moyenne sur les branches)
             preds_apn = [l.argmax(dim=1) for l in logits_apn]
             correct_apn += sum([(pred == pids).sum().item() for pred in preds_apn]) / len(preds_apn)
@@ -160,7 +161,8 @@ def train_model(
                 attrs = None
             images, pids = images.to(device), pids.to(device)
             optimizer_phase1.zero_grad()
-            logits_apn, logits_apan, _, _ = model(images)
+            iqa_scores = torch.full((images.size(0),), 0.7).to(device)
+            logits_apn, logits_apan, _, _ = model(images, iqa_score=iqa_scores)
             # Loss APN (ID)
             loss_apn = sum([criterion_id(l, pids) for l in logits_apn]) / len(logits_apn)
             loss_attr = torch.tensor(0.0, device=device)
