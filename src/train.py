@@ -10,6 +10,28 @@ import os
 from .model import GlobalReIDNetwork
 from .iqa import get_iqa
 
+
+def _validate_targets_for_logits(logits: torch.Tensor, targets: torch.Tensor, name: str = "logits"):
+    """Validate that `targets` are within [0, C-1] for logits with C classes.
+    Raises a ValueError with diagnostics if an out-of-range index is found.
+    Runs on CPU (inspects .cpu() copies) to avoid CUDA device-side asserts.
+    """
+    if targets.numel() == 0:
+        return
+    if logits.dim() < 2:
+        return
+    C = logits.size(1)
+    t_cpu = targets.detach().cpu()
+    if t_cpu.min() < 0 or t_cpu.max() >= C:
+        # Collect a few offending examples for debugging
+        bad_idx = ((t_cpu < 0) | (t_cpu >= C)).nonzero(as_tuple=False).squeeze().tolist()
+        if isinstance(bad_idx, int):
+            bad_idx = [bad_idx]
+        bad_examples = [(int(i), int(t_cpu[i].item())) for i in bad_idx[:10]]
+        raise ValueError(f"Target index out of range for {name}: num_classes={C}, "
+                         f"target_min={int(t_cpu.min())}, target_max={int(t_cpu.max())}, "
+                         f"bad_examples={bad_examples}")
+
 def quick_eval(model, data_loader, device, phase_name="Eval"):
     model.eval()
     correct_apn = 0
@@ -90,8 +112,13 @@ def quick_eval(model, data_loader, device, phase_name="Eval"):
             # Pour mAP/rank1, on stocke features et labels
             all_features.append(logits_global.detach().cpu())
             all_labels.append(pids.detach().cpu())
-            # Loss
-            all_losses.append(criterion_id(logits_global, pids).item())
+            # Loss (validate targets on CPU to avoid CUDA device-side asserts)
+            try:
+                _validate_targets_for_logits(logits_global, pids, name="logits_global in quick_eval")
+                all_losses.append(criterion_id(logits_global, pids).item())
+            except Exception as e:
+                print("[quick_eval] Failed to compute loss on batch:", e)
+                raise
     # mAP/rank1 (sur logits, pas features, donc proxy)
     features = torch.cat(all_features, dim=0)
     labels = torch.cat(all_labels, dim=0)
@@ -121,16 +148,18 @@ def train_model(
     num_epochs_fusion=50,
     lr=0.0003,
     save_dir="checkpoints",
-    device="cuda"
+    device="cuda",
+    run_quick_eval: bool = False,
 ):
     os.makedirs(save_dir, exist_ok=True)
     
     # --- PHASE 1 : Entraînement des branches (Apparence + Attributs) ---
     print(f">>> Phase 1 : Entraînement des branches APN et APAN pendant {num_epochs_branches} époques...")
 
-    # Évaluation rapide AVANT entraînement
-    print(f"[Phase 1][Avant entraînement] Quick evaluation on train set:")
-    quick_eval(model, train_loader, device, phase_name="Phase1-Start")
+    # Évaluation rapide AVANT entraînement (désactivée par défaut pour debug rapide)
+    if run_quick_eval:
+        print(f"[Phase 1][Avant entraînement] Quick evaluation on train set:")
+        quick_eval(model, train_loader, device, phase_name="Phase1-Start")
 
     # On s'assure que tout est entraînable
     for param in model.parameters():
@@ -168,8 +197,15 @@ def train_model(
             iqa_scores = torch.full((images.size(0),), 0.7).to(device)
             optimizer_phase1.zero_grad()
             logits_apn, logits_apan, _, _ = model(images, iqa_score=iqa_scores)
-            # Loss APN (ID)
-            loss_apn = sum([criterion_id(l, pids) for l in logits_apn]) / len(logits_apn)
+            # Loss APN (ID) -- validate targets against each branch logits
+            loss_apn = 0.0
+            try:
+                for l in logits_apn:
+                    _validate_targets_for_logits(l, pids, name="apn branch")
+                loss_apn = sum([criterion_id(l, pids) for l in logits_apn]) / len(logits_apn)
+            except Exception as e:
+                print(f"[Phase 1] Error computing APN loss at batch {batch_idx} (shapes logits_apn: {[l.shape for l in logits_apn]}, pids: {pids.shape}): {e}")
+                raise
             loss_attr = torch.tensor(0.0, device=device)
             # Si attributs présents, loss attributs
             if attrs is not None:
@@ -191,11 +227,17 @@ def train_model(
                         target = batch_attrs[k].to(device=device, dtype=torch.long)
                         if pred.shape[0] != target.shape[0]:
                             continue
-                        if (target < 0).any() or (target >= ncls).any():
-                            continue
+                    # we already checked shapes; additionally validate on CPU
+                    t_cpu = target.detach().cpu()
+                    if (t_cpu < 0).any() or (t_cpu >= ncls).any():
+                        continue
+                    try:
+                        _validate_targets_for_logits(pred, target, name=f"apan {k}")
                         loss_m = criterion_ce(pred, target)
                         if torch.isfinite(loss_m):
                             loss_attr = loss_attr + loss_m
+                    except Exception as e:
+                        print(f"[Phase 1] Skipping attribute loss for {k} due to: {e}")
             # Total loss
             loss = loss_apn + loss_attr
             loss.backward()
@@ -281,8 +323,9 @@ def train_model(
     print(f">>> Phase 2 : Entraînement exclusif du bloc de Fusion et FC pendant {num_epochs_fusion} époques...")
     
     # Évaluation rapide AVANT entraînement phase 2
-    print(f"[Phase 2][Avant entraînement] Quick evaluation on train set:")
-    quick_eval(model, train_loader, device, phase_name="Phase2-Start")
+    if run_quick_eval:
+        print(f"[Phase 2][Avant entraînement] Quick evaluation on train set:")
+        quick_eval(model, train_loader, device, phase_name="Phase2-Start")
 
     for epoch in range(num_epochs_fusion):
         model.train()
@@ -297,7 +340,12 @@ def train_model(
             optimizer_phase2.zero_grad()
             # Phase 2 forward
             _, _, logits_global, _ = model(images, iqa_score=iqa_scores)
-            loss_final = criterion_id(logits_global, pids) 
+            try:
+                _validate_targets_for_logits(logits_global, pids, name="logits_global in phase2")
+                loss_final = criterion_id(logits_global, pids)
+            except Exception as e:
+                print(f"[Phase 2] Error computing global loss at batch {i} (logits_global.shape={logits_global.shape}, pids.shape={pids.shape}): {e}")
+                raise
             loss_final.backward()
             optimizer_phase2.step()
             running_loss += loss_final.item()
