@@ -178,7 +178,7 @@ def train_model(
                 for k in BINARY_KEYS:
                     if k in logits_apan:
                         pred = logits_apan[k]
-                        target = torch.tensor(batch_attrs[k], dtype=torch.float32, device=device)
+                        target = batch_attrs[k].to(device=device, dtype=torch.float32)
                         if pred.shape != target.shape:
                             continue
                         loss_b = criterion_bce(pred, target)
@@ -188,8 +188,10 @@ def train_model(
                 for k, ncls in MULTI_KEYS.items():
                     if k in logits_apan:
                         pred = logits_apan[k]
-                        target = torch.tensor(batch_attrs[k], dtype=torch.long, device=device)
+                        target = batch_attrs[k].to(device=device, dtype=torch.long)
                         if pred.shape[0] != target.shape[0]:
+                            continue
+                        if (target < 0).any() or (target >= ncls).any():
                             continue
                         loss_m = criterion_ce(pred, target)
                         if torch.isfinite(loss_m):
