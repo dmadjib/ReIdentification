@@ -46,7 +46,7 @@ class APNBranch(nn.Module):
         return logits, features
 
 class APANBranch(nn.Module):
-    def __init__(self, in_channels, num_attributes=27): # Market-1501 has 27 attrs
+    def __init__(self, in_channels, num_attributes=30): # sum of attribute dims (9 binary + 4 + 8 + 9 = 30)
         super().__init__()
         self.pafm = PAFM(in_channels)
         self.lstm = LSTM(in_channels, 256)
@@ -104,7 +104,7 @@ class GlobalReIDNetwork(nn.Module):
         apn_feature_dim=256,
         apan_feature_dim=256,
         pretrained_backbone=True,
-        num_attributes=27
+        num_attributes=30
     ):
         super().__init__()
         self.backbone = ResNet50Backbone(pretrained=pretrained_backbone)
@@ -158,7 +158,8 @@ def initialize_model(num_classes, device="cuda"):
         num_parts=6,
         apn_feature_dim=256,
         apan_feature_dim=256,
-        pretrained_backbone=True
+        pretrained_backbone=True,
+        num_attributes=30
     )
     model = model.to(device)
     
