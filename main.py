@@ -64,10 +64,10 @@ def main():
     # Step 5: Préparer les DataLoader et entraîner le modèle
     # ============================================================
     print("Step 5: Training model...")
-    train_loader = DataLoader(train_dataset, batch_size=32, shuffle=True, num_workers=0)
-    val_loader = DataLoader(val_dataset, batch_size=32, shuffle=False, num_workers=0)
-    test_loader = DataLoader(test_dataset, batch_size=32, shuffle=False, num_workers=0)
-    query_loader = DataLoader(query_dataset, batch_size=32, shuffle=False, num_workers=0)
+    train_loader = DataLoader(train_dataset, batch_size=8, shuffle=True, num_workers=0)
+    val_loader = DataLoader(val_dataset, batch_size=8, shuffle=False, num_workers=0)
+    test_loader = DataLoader(test_dataset, batch_size=8, shuffle=False, num_workers=0)
+    query_loader = DataLoader(query_dataset, batch_size=8, shuffle=False, num_workers=0)
     train_model(
         model=model,
         train_loader=train_loader,

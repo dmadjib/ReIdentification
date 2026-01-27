@@ -40,22 +40,20 @@ def train_model(
         running_loss = 0.0
         for i, (images, pids, _, _) in enumerate(train_loader): # Assuming img, label, camid, path
             images, pids = images.to(device), pids.to(device)
-            
+            # Contrôle des labels
+            if (pids.min() < 0) or (pids.max() >= model.apn.classifier[0].out_features):
+                print(f"[ERREUR LABEL] min={pids.min().item()}, max={pids.max().item()}, n_classes={model.apn.classifier[0].out_features}")
             optimizer_phase1.zero_grad()
             # On ne s'intéresse qu'aux sorties des branches (Phase 1 return 4 values when iqa is None)
             logits_apn, logits_apan, _, _ = model(images) 
-            
             # Loss APN (ID)
             loss_apn = sum([criterion_id(l, pids) for l in logits_apn]) / len(logits_apn)
-            
             # Loss APAN (Placeholder ID if no attrs, otherwise attr loss)
             loss_apan = criterion_id(logits_apan, pids) 
-            
             loss = loss_apn + loss_apan
             loss.backward()
             optimizer_phase1.step()
             running_loss += loss.item()
-
             if (i + 1) % 50 == 0:
                 print(f"  [Phase 1] Epoch {epoch+1}, Batch {i+1}/{num_batches}, Loss: {loss.item():.4f}")
 
