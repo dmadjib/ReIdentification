@@ -1,3 +1,43 @@
+import scipy.io
+def load_market1501_attributes(attr_mat_path, split="train"):
+    """
+    Charge les attributs Market-1501 depuis le .mat officiel.
+    Retourne un dict: pid (int) -> dict attributs (clé: nom, valeur: int/float)
+    """
+    mat = scipy.io.loadmat(attr_mat_path)
+    # Les attributs sont dans 'train' et 'test', shape (num_id, 27)
+    if split == "train":
+        arr = mat['train']
+    else:
+        arr = mat['test']
+    # Les pids sont dans 'train_id' ou 'test_id'
+    pids = mat[f'{split}_id'].squeeze()
+    # Attributs binaires et multi-classes (voir doc officielle)
+    attr_names = [
+        'gender', 'hair', 'sleeve', 'down_length', 'lower_type',
+        'hat', 'backpack', 'bag', 'handbag',
+        'age', 'upper_color', 'lower_color'
+    ]
+    # Mapping: pid -> dict attributs
+    pid_to_attrs = {}
+    for i, pid in enumerate(pids):
+        # Les 9 premiers sont binaires (0/1), les 3 derniers sont multi-classes
+        attrs = {
+            'gender': arr[i, 0],
+            'hair': arr[i, 1],
+            'sleeve': arr[i, 2],
+            'down_length': arr[i, 3],
+            'lower_type': arr[i, 4],
+            'hat': arr[i, 5],
+            'backpack': arr[i, 6],
+            'bag': arr[i, 7],
+            'handbag': arr[i, 8],
+            'age': arr[i, 9],
+            'upper_color': arr[i, 10],
+            'lower_color': arr[i, 11],
+        }
+        pid_to_attrs[int(pid)] = attrs
+    return pid_to_attrs
 """
 Dataset utilities for loading and transforming images
 """
@@ -119,6 +159,21 @@ class ReIDDataset(Dataset):
 
 class Market1501Dataset(ReIDDataset):
     dataset_name = "Market-1501"
+    def __init__(self, root, subset="train", transform=None, attr_mat_path=None, attr_split="train"):
+        super().__init__(root, subset, transform)
+        self.attr_mat_path = attr_mat_path
+        self.attr_split = attr_split
+        self.pid_to_attrs = None
+        if attr_mat_path is not None and os.path.exists(attr_mat_path):
+            self.pid_to_attrs = load_market1501_attributes(attr_mat_path, split=attr_split)
+
+    def __getitem__(self, idx):
+        img, label, camid, img_path = super().__getitem__(idx)
+        pid = self.pids[idx]
+        attrs = None
+        if self.pid_to_attrs is not None and pid in self.pid_to_attrs:
+            attrs = self.pid_to_attrs[pid]
+        return img, label, camid, img_path, attrs
 
 
 class DukeMTMCDataset(ReIDDataset):
@@ -152,8 +207,17 @@ def download_datasets():
         gdown.cached_download(url=f"https://drive.google.com/uc?id={peta_lbl_id}", 
                              path="datasets/peta_labels.mat")
 
-    # TODO : Importer labels attributs DukeMTMC-reID
-    # TODO : Importer labels attributs Market-1501
+    # Market-1501 Attribute annotations
+    market_attr_url = "https://github.com/vana77/Market-1501_Attribute/raw/master/market_attribute.mat"
+    market_attr_path = "datasets/market_attribute.mat"
+    if not os.path.exists(market_attr_path):
+        gdown.cached_download(url=market_attr_url, path=market_attr_path)
+
+    # DukeMTMC Attribute annotations
+    duke_attr_url = "https://github.com/vana77/DukeMTMC-attribute/raw/master/duke_attribute.mat"
+    duke_attr_path = "datasets/duke_attribute.mat"
+    if not os.path.exists(duke_attr_path):
+        gdown.cached_download(url=duke_attr_url, path=duke_attr_path)
 
 
 def load_dataset(dataset_name, data_dir, train_transform=None, test_transform=None):

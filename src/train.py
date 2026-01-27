@@ -1,3 +1,4 @@
+from typing import Dict
 """
 Training functions for Global ReID Network (MSPA implementation)
 """
@@ -35,37 +36,67 @@ def train_model(
     # criterion_attr = nn.BCEWithLogitsLoss() # Use if attributes are available
     
     num_batches = len(train_loader)
+    # Import Mode12Loss et config attributs
+    try:
+        from src.APAN.APAN_Final import Mode12Loss, BINARY_KEYS, MULTI_KEYS
+    except ImportError:
+        Mode12Loss = None
+        BINARY_KEYS = [
+            "gender", "hair", "sleeve", "down_length", "lower_type",
+            "hat", "backpack", "bag", "handbag"
+        ]
+        MULTI_KEYS = {"age": 4, "upper_color": 8, "lower_color": 9}
+
+    criterion_attr = Mode12Loss() if Mode12Loss else None
+
     for epoch in range(num_epochs_branches):
         model.train()
         running_loss = 0.0
-        for i, (images, pids, _, _) in enumerate(train_loader): # Assuming img, label, camid, path
+        for batch in train_loader:
+            # Support (img, pid, camid, img_path, attrs) ou (img, pid, ...)
+            if len(batch) == 5:
+                images, pids, _, _, attrs = batch
+            else:
+                images, pids, _, _ = batch
+                attrs = None
             images, pids = images.to(device), pids.to(device)
-            # Contrôle des labels
-            if (pids.min() < 0) or (pids.max() >= model.apn.classifier[0].out_features):
-                print(f"[ERREUR LABEL] min={pids.min().item()}, max={pids.max().item()}, n_classes={model.apn.classifier[0].out_features}")
-                print(f"[ERREUR LABEL] pids tensor: {pids.cpu().numpy()} shape: {pids.shape}")
             optimizer_phase1.zero_grad()
-            # On ne s'intéresse qu'aux sorties des branches (Phase 1 return 4 values when iqa is None)
             logits_apn, logits_apan, _, _ = model(images)
-            # Debug shapes
-            import sys
-            print(f"[DEBUG] logits_apn shapes: {[l.shape for l in logits_apn]}", flush=True)
-            print(f"[DEBUG] logits_apan shape: {logits_apan.shape}", flush=True)
-            print(f"[DEBUG] pids shape: {pids.shape}, max pid: {pids.max().item()}, min pid: {pids.min().item()}", flush=True)
-            sys.stdout.flush()
-            sys.stderr.flush()
-            # CONSEIL DEBUG : Pour obtenir un traceback précis, relancez avec :
-            # CUDA_LAUNCH_BLOCKING=1 python main.py
             # Loss APN (ID)
             loss_apn = sum([criterion_id(l, pids) for l in logits_apn]) / len(logits_apn)
-            # Loss APAN (Placeholder ID if no attrs, otherwise attr loss)
-            loss_apan = criterion_id(logits_apan, pids)
-            loss = loss_apn + loss_apan
+            # Si attributs présents, loss attributs
+            if attrs is not None and criterion_attr is not None:
+                # Conversion attrs (list of dict) -> dict of tensors
+                batch_attrs: Dict[str, list] = {k: [] for k in BINARY_KEYS}
+                for k in MULTI_KEYS: batch_attrs[k] = []
+                for a in attrs:
+                    for k in batch_attrs:
+                        batch_attrs[k].append(a[k] if a is not None else 0)
+                # Stack et type
+                attr_tensors = {}
+                for k in BINARY_KEYS:
+                    attr_tensors[k] = torch.tensor(batch_attrs[k], dtype=torch.float32, device=device)
+                for k in MULTI_KEYS:
+                    attr_tensors[k] = torch.tensor(batch_attrs[k], dtype=torch.long, device=device)
+                # Forward attributs (adapter la sortie du modèle si besoin)
+                outputs_attr = {}  # À adapter selon la sortie APAN
+                # Ici, on suppose que logits_apan shape [B, 27] : split en heads
+                # (adapter selon ton modèle exact)
+                idx = 0
+                for k in BINARY_KEYS:
+                    outputs_attr[k] = logits_apan[:, idx]
+                    idx += 1
+                for k, ncls in MULTI_KEYS.items():
+                    outputs_attr[k] = logits_apan[:, idx:idx+ncls]
+                    idx += ncls
+                loss_attr, _ = criterion_attr(outputs_attr, attr_tensors)
+                loss = loss_apn + loss_attr
+            else:
+                loss = loss_apn
             loss.backward()
             optimizer_phase1.step()
             running_loss += loss.item()
-            if (i + 1) % 50 == 0:
-                print(f"  [Phase 1] Epoch {epoch+1}, Batch {i+1}/{num_batches}, Loss: {loss.item():.4f}")
+        print(f"Epoch {epoch+1}/{num_epochs_branches} Finished, Avg Loss: {running_loss/num_batches:.4f}")
 
         print(f"Epoch {epoch+1}/{num_epochs_branches} Finished, Avg Loss: {running_loss/num_batches:.4f}")
         
