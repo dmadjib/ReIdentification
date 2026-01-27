@@ -138,32 +138,23 @@ class GlobalReIDNetwork(nn.Module):
     
     def forward(self, x, iqa_score=None):
         features = self.backbone(x)
-        
+
         # Phase 1: On demande les logits aux branches
         logits_apn, feat_apn = self.apn(features['layer3'])
         logits_apan, feat_apan = self.apan(features['layer4'])
-        
-        # If we are in Phase 1 training, we might want to return these
-        if self.training and iqa_score is None:
-            return logits_apn, logits_apan, feat_apn, feat_apan
-        
+
         # Phase 2: Calcul de la fusion
-        # Note: feat_apn is a list in training, but a tensor in eval? 
-        # Let's ensure consistency. In eval, APN returns a single tensor.
         if isinstance(feat_apn, list):
             feat_apn_cat = torch.cat(feat_apn, dim=1)
         else:
             feat_apn_cat = feat_apn
-            
-        # Fusion logic
+
         fused = self.fusion(feat_apn_cat, feat_apan, iqa_score)
         char_vec = self.part_fc(fused)
         logits_global = self.classifier_global(char_vec)
-        
-        if self.training:
-            return logits_apn, logits_apan, logits_global, char_vec
-        
-        return char_vec
+
+        # Toujours retourner 4 valeurs pour compatibilité quick_eval
+        return logits_apn, logits_apan, logits_global, char_vec
 
 
 def initialize_model(num_classes, device="cuda"):
