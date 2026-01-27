@@ -144,16 +144,23 @@ class ReIDDataset(Dataset):
         return len(self.img_paths)
     
     def __getitem__(self, idx):
-        img_path = self.img_paths[idx]
-        camid = self.camids[idx]
-        try:
-            img = Image.open(img_path).convert('RGB')
-        except Exception as e:
-            raise RuntimeError(f"Erreur lors de la lecture de l'image: {img_path} ({e})")
-        if self.transform:
-            img = self.transform(img)
-        label = self.pid_to_label[self.pids[idx]]
-        return img, label, camid, img_path
+        # On tente de lire l'image, sinon on saute à l'exemple suivant valide
+        max_attempts = len(self.img_paths)
+        attempts = 0
+        while attempts < max_attempts:
+            img_path = self.img_paths[idx]
+            camid = self.camids[idx]
+            try:
+                img = Image.open(img_path).convert('RGB')
+                if self.transform:
+                    img = self.transform(img)
+                label = self.pid_to_label[self.pids[idx]]
+                return img, label, camid, img_path
+            except Exception as e:
+                print(f"[Dataset Warning] Impossible de lire {img_path}: {e}. On saute à l'exemple suivant.")
+                idx = (idx + 1) % len(self.img_paths)
+                attempts += 1
+        raise RuntimeError("Aucune image valide trouvée dans le dataset.")
 
 
 class Market1501Dataset(ReIDDataset):
