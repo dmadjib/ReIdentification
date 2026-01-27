@@ -138,7 +138,8 @@ def train_model(
 
     optimizer_phase1 = optim.Adam(model.parameters(), lr=lr)
     criterion_id = nn.CrossEntropyLoss()
-    # criterion_attr = nn.BCEWithLogitsLoss() # Use if attributes are available
+    criterion_bce = nn.BCEWithLogitsLoss()
+    criterion_ce = nn.CrossEntropyLoss()
 
     num_batches = len(train_loader)
     # Import Mode12Loss et config attributs
@@ -158,27 +159,16 @@ def train_model(
         start_time = time.time()
         for batch_idx, batch in enumerate(train_loader):
             # Support (img, pid, camid, img_path, attrs) ou (img, pid, ...)
-            if len(batch) == 5:
-                images, pids, _, _, attrs = batch
-            else:
-                images, pids, _, _ = batch
-                attrs = None
-            images, pids = images.to(device), pids.to(device)
-            optimizer_phase1.zero_grad()
-            iqa_scores = torch.full((images.size(0),), 0.7).to(device)
-            logits_apn, logits_apan, _, _ = model(images, iqa_score=iqa_scores)
             # Loss APN (ID)
             loss_apn = sum([criterion_id(l, pids) for l in logits_apn]) / len(logits_apn)
             loss_attr = torch.tensor(0.0, device=device)
             # Si attributs présents, loss attributs
-            if attrs is not None and criterion_attr is not None:
+            if attrs is not None:
                 # Correction : s'assurer que attrs est une liste de dicts
                 if isinstance(attrs, dict):
                     attrs = [attrs]
                 elif isinstance(attrs, (list, tuple)):
-                    # Si attrs est une liste de str (erreur), on ignore les attributs
-                    if len(attrs) > 0 and isinstance(attrs[0], str):
-                        attrs = None
+                    pass
                 else:
                     attrs = None
                 if attrs is not None:
@@ -186,28 +176,39 @@ def train_model(
                     for k in MULTI_KEYS: batch_attrs[k] = []
                     for a in attrs:
                         if not isinstance(a, dict):
-                            continue  # Ignore tout ce qui n'est pas un dict
+                            continue
                         for k in batch_attrs:
                             v = a.get(k, 0)
-                            # Si v est déjà un tensor, on extrait le scalaire si possible
                             if isinstance(v, torch.Tensor):
                                 if v.numel() == 1:
                                     v = v.item()
                                 else:
                                     v = 0
-                            # Si v est une séquence ou string, on prend 0
                             if isinstance(v, (list, tuple, dict, str)):
                                 v = 0
                             batch_attrs[k].append(v)
-                    # Stack et type
-                    attr_tensors = {}
-                    # Initialisation outputs_attr pour accès à la shape
-                    outputs_attr = logits_apan if isinstance(logits_apan, dict) else {}
-                    batch_size = len(attrs)
+                    # Binaires (BCE)
                     for k in BINARY_KEYS:
-                        out_shape = None
-                        if outputs_attr and k in outputs_attr:
-                            out_shape = outputs_attr[k].shape[0]
+                        if k in logits_apan:
+                            pred = logits_apan[k]
+                            target = torch.tensor(batch_attrs[k], dtype=torch.float32, device=device)
+                            if pred.shape != target.shape:
+                                continue
+                            loss_b = criterion_bce(pred, target)
+                            if torch.isfinite(loss_b):
+                                loss_attr = loss_attr + loss_b
+                    # Multi-classes (CrossEntropy)
+                    for k, ncls in MULTI_KEYS.items():
+                        if k in logits_apan:
+                            pred = logits_apan[k]
+                            target = torch.tensor(batch_attrs[k], dtype=torch.long, device=device)
+                            if pred.shape[0] != target.shape[0]:
+                                continue
+                            loss_m = criterion_ce(pred, target)
+                            if torch.isfinite(loss_m):
+                                loss_attr = loss_attr + loss_m
+            # Total loss
+            loss = loss_apn + loss_attr
                         else:
                             out_shape = batch_size
                         t = torch.tensor(batch_attrs[k], dtype=torch.float32, device=device)
