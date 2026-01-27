@@ -173,49 +173,27 @@ def train_model(
             loss_attr = torch.tensor(0.0, device=device)
             # Si attributs présents, loss attributs
             if attrs is not None:
-                # Correction : s'assurer que attrs est une liste de dicts
-                if isinstance(attrs, dict):
-                    attrs = [attrs]
-                elif isinstance(attrs, (list, tuple)):
-                    pass
-                else:
-                    attrs = None
-                if attrs is not None:
-                    batch_attrs: Dict[str, list] = {k: [] for k in BINARY_KEYS}
-                    for k in MULTI_KEYS: batch_attrs[k] = []
-                    for a in attrs:
-                        if not isinstance(a, dict):
+                batch_attrs = attrs  # attrs is dict of lists from DataLoader collation
+                # Binaires (BCE)
+                for k in BINARY_KEYS:
+                    if k in logits_apan:
+                        pred = logits_apan[k]
+                        target = torch.tensor(batch_attrs[k], dtype=torch.float32, device=device)
+                        if pred.shape != target.shape:
                             continue
-                        for k in batch_attrs:
-                            v = a.get(k, 0)
-                            if isinstance(v, torch.Tensor):
-                                if v.numel() == 1:
-                                    v = v.item()
-                                else:
-                                    v = 0
-                            if isinstance(v, (list, tuple, dict, str)):
-                                v = 0
-                            batch_attrs[k].append(v)
-                    # Binaires (BCE)
-                    for k in BINARY_KEYS:
-                        if k in logits_apan:
-                            pred = logits_apan[k]
-                            target = torch.tensor(batch_attrs[k], dtype=torch.float32, device=device)
-                            if pred.shape != target.shape:
-                                continue
-                            loss_b = criterion_bce(pred, target)
-                            if torch.isfinite(loss_b):
-                                loss_attr = loss_attr + loss_b
-                    # Multi-classes (CrossEntropy)
-                    for k, ncls in MULTI_KEYS.items():
-                        if k in logits_apan:
-                            pred = logits_apan[k]
-                            target = torch.tensor(batch_attrs[k], dtype=torch.long, device=device)
-                            if pred.shape[0] != target.shape[0]:
-                                continue
-                            loss_m = criterion_ce(pred, target)
-                            if torch.isfinite(loss_m):
-                                loss_attr = loss_attr + loss_m
+                        loss_b = criterion_bce(pred, target)
+                        if torch.isfinite(loss_b):
+                            loss_attr = loss_attr + loss_b
+                # Multi-classes (CrossEntropy)
+                for k, ncls in MULTI_KEYS.items():
+                    if k in logits_apan:
+                        pred = logits_apan[k]
+                        target = torch.tensor(batch_attrs[k], dtype=torch.long, device=device)
+                        if pred.shape[0] != target.shape[0]:
+                            continue
+                        loss_m = criterion_ce(pred, target)
+                        if torch.isfinite(loss_m):
+                            loss_attr = loss_attr + loss_m
             # Total loss
             loss = loss_apn + loss_attr
             loss.backward()
@@ -231,22 +209,7 @@ def train_model(
             acc_attr_multi = 0.0
             n_bin = 0
             n_multi = 0
-            if isinstance(logits_apan, dict) and attrs is not None:
-                batch_attrs = {k: [] for k in BINARY_KEYS}
-                for k in MULTI_KEYS: batch_attrs[k] = []
-                for a in attrs:
-                    if not isinstance(a, dict):
-                        continue
-                    for k in batch_attrs:
-                        v = a.get(k, 0)
-                        if isinstance(v, torch.Tensor):
-                            if v.numel() == 1:
-                                v = v.item()
-                            else:
-                                v = 0
-                        if isinstance(v, (list, tuple, dict, str)):
-                            v = 0
-                        batch_attrs[k].append(v)
+            if isinstance(logits_apan, dict) and batch_attrs is not None:
                 # Binaires
                 for k in BINARY_KEYS:
                     if k in logits_apan:
