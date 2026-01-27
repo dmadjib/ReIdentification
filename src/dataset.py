@@ -198,6 +198,30 @@ class DukeMTMCDataset(ReIDDataset):
 def download_datasets():
     """Download and extract required datasets"""
     os.makedirs("datasets", exist_ok=True)
+    # Téléchargement automatique des fichiers .mat demandés
+    import urllib.request
+    def download_if_missing(url, dest):
+        if not os.path.exists(dest):
+            print(f"Téléchargement de {url} vers {dest}...")
+            urllib.request.urlretrieve(url, dest)
+        else:
+            print(f"Fichier déjà présent : {dest}")
+
+    # Market-1501
+    download_if_missing(
+        "https://github.com/vana77/Market-1501_Attribute/raw/master/gallery_market.mat",
+        "datasets/gallery_market.mat"
+    )
+    download_if_missing(
+        "https://github.com/vana77/Market-1501_Attribute/raw/master/market_attribute.mat",
+        "datasets/market_attribute.mat"
+    )
+
+    # DukeMTMC
+    download_if_missing(
+        "https://github.com/vana77/DukeMTMC-attribute/raw/master/duke_attribute.mat",
+        "datasets/duke_attribute.mat"
+    )
 
     # Market-1501
     market_id = "0B8-rUzbwVRk0c054eEozWG9COHM"
