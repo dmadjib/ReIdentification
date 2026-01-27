@@ -170,9 +170,18 @@ class Market1501Dataset(ReIDDataset):
     def __getitem__(self, idx):
         img, label, camid, img_path = super().__getitem__(idx)
         pid = self.pids[idx]
-        attrs = None
+        # Attributs par défaut (zéros) si absents
         if self.pid_to_attrs is not None and pid in self.pid_to_attrs:
             attrs = self.pid_to_attrs[pid]
+        elif self.pid_to_attrs is not None:
+            # 9 binaires + 3 multi-classes (valeurs 0)
+            attrs = {
+                'gender': 0, 'hair': 0, 'sleeve': 0, 'down_length': 0, 'lower_type': 0,
+                'hat': 0, 'backpack': 0, 'bag': 0, 'handbag': 0,
+                'age': 0, 'upper_color': 0, 'lower_color': 0
+            }
+        else:
+            attrs = None
         return img, label, camid, img_path, attrs
 
 
