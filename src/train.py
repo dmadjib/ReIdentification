@@ -43,13 +43,18 @@ def train_model(
             # Contrôle des labels
             if (pids.min() < 0) or (pids.max() >= model.apn.classifier[0].out_features):
                 print(f"[ERREUR LABEL] min={pids.min().item()}, max={pids.max().item()}, n_classes={model.apn.classifier[0].out_features}")
+                print(f"[ERREUR LABEL] pids tensor: {pids.cpu().numpy()} shape: {pids.shape}")
             optimizer_phase1.zero_grad()
             # On ne s'intéresse qu'aux sorties des branches (Phase 1 return 4 values when iqa is None)
-            logits_apn, logits_apan, _, _ = model(images) 
+            logits_apn, logits_apan, _, _ = model(images)
+            # Debug shapes
+            print(f"[DEBUG] logits_apn shapes: {[l.shape for l in logits_apn]}")
+            print(f"[DEBUG] logits_apan shape: {logits_apan.shape}")
+            print(f"[DEBUG] pids shape: {pids.shape}, max pid: {pids.max().item()}, min pid: {pids.min().item()}")
             # Loss APN (ID)
             loss_apn = sum([criterion_id(l, pids) for l in logits_apn]) / len(logits_apn)
             # Loss APAN (Placeholder ID if no attrs, otherwise attr loss)
-            loss_apan = criterion_id(logits_apan, pids) 
+            loss_apan = criterion_id(logits_apan, pids)
             loss = loss_apn + loss_apan
             loss.backward()
             optimizer_phase1.step()
