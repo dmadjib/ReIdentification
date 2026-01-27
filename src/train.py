@@ -48,9 +48,14 @@ def train_model(
             # On ne s'intéresse qu'aux sorties des branches (Phase 1 return 4 values when iqa is None)
             logits_apn, logits_apan, _, _ = model(images)
             # Debug shapes
-            print(f"[DEBUG] logits_apn shapes: {[l.shape for l in logits_apn]}")
-            print(f"[DEBUG] logits_apan shape: {logits_apan.shape}")
-            print(f"[DEBUG] pids shape: {pids.shape}, max pid: {pids.max().item()}, min pid: {pids.min().item()}")
+            import sys
+            print(f"[DEBUG] logits_apn shapes: {[l.shape for l in logits_apn]}", flush=True)
+            print(f"[DEBUG] logits_apan shape: {logits_apan.shape}", flush=True)
+            print(f"[DEBUG] pids shape: {pids.shape}, max pid: {pids.max().item()}, min pid: {pids.min().item()}", flush=True)
+            sys.stdout.flush()
+            sys.stderr.flush()
+            # CONSEIL DEBUG : Pour obtenir un traceback précis, relancez avec :
+            # CUDA_LAUNCH_BLOCKING=1 python main.py
             # Loss APN (ID)
             loss_apn = sum([criterion_id(l, pids) for l in logits_apn]) / len(logits_apn)
             # Loss APAN (Placeholder ID if no attrs, otherwise attr loss)
