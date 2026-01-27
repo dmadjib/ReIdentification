@@ -66,8 +66,30 @@ class APANBranch(nn.Module):
         state = self.lstm.init_state(B, (H, W), x.device, x.dtype)
         x, _ = self.lstm(x, state) # x devient h_next (dim 256)
         feat = self.gap(x)
-        logits = self.classifier(feat)
-        return logits, feat
+        logits = self.classifier(feat)  # [B, 27]
+
+        # Mapping logits -> dict attributs (pour Mode12Loss)
+        # Importer BINARY_KEYS et MULTI_KEYS si possible
+        try:
+            from .APAN.APAN_Final import BINARY_KEYS, MULTI_KEYS
+        except Exception:
+            BINARY_KEYS = [
+                "gender", "hair", "sleeve", "down_length", "lower_type",
+                "hat", "backpack", "bag", "handbag"
+            ]
+            MULTI_KEYS = {"age": 4, "upper_color": 8, "lower_color": 9}
+
+        outputs_attr = {}
+        idx = 0
+        for k in BINARY_KEYS:
+            outputs_attr[k] = logits[:, idx]
+            idx += 1
+        for k, ncls in MULTI_KEYS.items():
+            outputs_attr[k] = logits[:, idx:idx+ncls]
+            idx += ncls
+
+        # Pour compatibilité, retourner aussi le tensor original
+        return outputs_attr, feat
 
 
 # ============================================================

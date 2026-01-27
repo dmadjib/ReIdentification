@@ -38,8 +38,8 @@ def train_model(
     num_batches = len(train_loader)
     # Import Mode12Loss et config attributs
     try:
-        from src.APAN.APAN_Final import Mode12Loss, BINARY_KEYS, MULTI_KEYS
-    except ImportError:
+        from .APAN.APAN_Final import Mode12Loss, BINARY_KEYS, MULTI_KEYS
+    except Exception:
         Mode12Loss = None
         BINARY_KEYS = [
             "gender", "hair", "sleeve", "down_length", "lower_type",
@@ -66,7 +66,7 @@ def train_model(
             loss_apn = sum([criterion_id(l, pids) for l in logits_apn]) / len(logits_apn)
             # Si attributs présents, loss attributs
             if attrs is not None and criterion_attr is not None:
-                # Conversion attrs (list of dict) -> dict of tensors
+                # Conversion attrs (list de dict) -> dict de tensors
                 batch_attrs: Dict[str, list] = {k: [] for k in BINARY_KEYS}
                 for k in MULTI_KEYS: batch_attrs[k] = []
                 for a in attrs:
@@ -78,17 +78,17 @@ def train_model(
                     attr_tensors[k] = torch.tensor(batch_attrs[k], dtype=torch.float32, device=device)
                 for k in MULTI_KEYS:
                     attr_tensors[k] = torch.tensor(batch_attrs[k], dtype=torch.long, device=device)
-                # Forward attributs (adapter la sortie du modèle si besoin)
-                outputs_attr = {}  # À adapter selon la sortie APAN
-                # Ici, on suppose que logits_apan shape [B, 27] : split en heads
-                # (adapter selon ton modèle exact)
-                idx = 0
-                for k in BINARY_KEYS:
-                    outputs_attr[k] = logits_apan[:, idx]
-                    idx += 1
-                for k, ncls in MULTI_KEYS.items():
-                    outputs_attr[k] = logits_apan[:, idx:idx+ncls]
-                    idx += ncls
+                # logits_apan doit être un dict (clé: nom attribut)
+                outputs_attr = logits_apan if isinstance(logits_apan, dict) else {}
+                if not outputs_attr:
+                    # fallback: mapping à l'ancienne (si logits_apan est un tensor)
+                    idx = 0
+                    for k in BINARY_KEYS:
+                        outputs_attr[k] = logits_apan[:, idx]
+                        idx += 1
+                    for k, ncls in MULTI_KEYS.items():
+                        outputs_attr[k] = logits_apan[:, idx:idx+ncls]
+                        idx += ncls
                 loss_attr, _ = criterion_attr(outputs_attr, attr_tensors)
                 loss = loss_apn + loss_attr
             else:
