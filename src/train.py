@@ -159,6 +159,15 @@ def train_model(
         start_time = time.time()
         for batch_idx, batch in enumerate(train_loader):
             # Support (img, pid, camid, img_path, attrs) ou (img, pid, ...)
+            if len(batch) == 5:
+                images, pids, _, _, attrs = batch
+            else:
+                images, pids, _, _ = batch
+                attrs = None
+            images, pids = images.to(device), pids.to(device)
+            iqa_scores = torch.full((images.size(0),), 0.7).to(device)
+            optimizer_phase1.zero_grad()
+            logits_apn, logits_apan, _, _ = model(images, iqa_score=iqa_scores)
             # Loss APN (ID)
             loss_apn = sum([criterion_id(l, pids) for l in logits_apn]) / len(logits_apn)
             loss_attr = torch.tensor(0.0, device=device)
@@ -209,37 +218,6 @@ def train_model(
                                 loss_attr = loss_attr + loss_m
             # Total loss
             loss = loss_apn + loss_attr
-                        else:
-                            out_shape = batch_size
-                        t = torch.tensor(batch_attrs[k], dtype=torch.float32, device=device)
-                        # Si batch_attrs[k] est de longueur 1 et batch réel > 1, on duplique
-                        if t.numel() == 1 and out_shape > 1:
-                            t = t.repeat(out_shape)
-                        if t.ndim > 1:
-                            t = t.squeeze()
-                        attr_tensors[k] = t
-                    for k in MULTI_KEYS:
-                        t = torch.tensor(batch_attrs[k], dtype=torch.long, device=device)
-                        if t.ndim > 1:
-                            t = t.squeeze()
-                        attr_tensors[k] = t
-                    # logits_apan doit être un dict (clé: nom attribut)
-                    outputs_attr = logits_apan if isinstance(logits_apan, dict) else {}
-                    if not outputs_attr:
-                        # fallback: mapping à l'ancienne (si logits_apan est un tensor)
-                        idx = 0
-                        for k in BINARY_KEYS:
-                            outputs_attr[k] = logits_apan[:, idx]
-                            idx += 1
-                        for k, ncls in MULTI_KEYS.items():
-                            outputs_attr[k] = logits_apan[:, idx:idx+ncls]
-                            idx += ncls
-                    loss_attr, _ = criterion_attr(outputs_attr, attr_tensors)
-                    loss = loss_apn + loss_attr
-                else:
-                    loss = loss_apn
-            else:
-                loss = loss_apn
             loss.backward()
             optimizer_phase1.step()
             running_loss += loss.item()
