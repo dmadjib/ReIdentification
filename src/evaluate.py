@@ -21,18 +21,38 @@ def evaluate_model(
     print("Evaluating Global ReID Network (APN-inspired evaluation)")
     print("=" * 60)
 
-    # Load model
+    # Load checkpoint and infer num_classes from saved classifier weights
     print(f"\nLoading checkpoint: {checkpoint_path}")
+    checkpoint = torch.load(checkpoint_path, map_location=device)
+    state_dict = checkpoint.get('model_state_dict', checkpoint)
+
+    # Try to locate the classifier weight key to infer number of classes
+    cls_key = None
+    for k in state_dict.keys():
+        if k.endswith('classifier_global.weight') or k.endswith('.classifier_global.weight'):
+            cls_key = k
+            break
+    if cls_key is None:
+        # Fallback: look for any key containing 'classifier_global' and 'weight'
+        for k in state_dict.keys():
+            if 'classifier_global' in k and k.endswith('weight'):
+                cls_key = k
+                break
+    if cls_key is None:
+        raise RuntimeError('Failed to infer num_classes from checkpoint: classifier_global.weight not found')
+
+    num_classes = state_dict[cls_key].shape[0]
+
     model = GlobalReIDNetwork(
+        num_classes=num_classes,
         num_parts=6,
         apn_feature_dim=256,
         apan_feature_dim=256,
         pretrained_backbone=False
     ).to(device)
-    checkpoint = torch.load(checkpoint_path, map_location=device)
-    model.load_state_dict(checkpoint['model_state_dict'])
+    model.load_state_dict(state_dict)
     model.eval()
-    print("Model loaded successfully!")
+    print(f"Model loaded successfully! Inferred num_classes={num_classes}")
 
     def extract_features_with_iqa(model, dataloader, device):
         model.eval()
@@ -60,11 +80,13 @@ def evaluate_model(
                             iqa = 0.7
                         iqa_scores.append(iqa)
                     iqa_scores = torch.tensor(iqa_scores, dtype=torch.float32).to(device)
-                    features = model(imgs, iqa_score=iqa_scores)
+                    logits_apn, logits_apan, logits_global, char_vec = model(imgs, iqa_score=iqa_scores)
+                    features = char_vec
                 else:
                     # fallback: use 0.7 for all
                     iqa_scores = torch.full((imgs.size(0),), 0.7, dtype=torch.float32, device=device)
-                    features = model(imgs, iqa_score=iqa_scores)
+                    logits_apn, logits_apan, logits_global, char_vec = model(imgs, iqa_score=iqa_scores)
+                    features = char_vec
                 all_features.append(features.cpu().contiguous())
                 all_labels.append(labels.cpu())
                 if cams is not None:
