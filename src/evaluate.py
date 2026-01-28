@@ -2,6 +2,7 @@
 Evaluation functions for Global ReID Network
 """
 
+import time
 import torch
 import numpy as np
 from sklearn.metrics import average_precision_score
