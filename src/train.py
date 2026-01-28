@@ -153,6 +153,21 @@ def train_model(
     skip_phase1: bool = False
 ):
     os.makedirs(save_dir, exist_ok=True)
+    # Variables partagées par les deux phases (définies ici pour éviter UnboundLocalError
+    # si on saute la phase 1)
+    num_batches = len(train_loader)
+    criterion_id = nn.CrossEntropyLoss()
+    criterion_bce = nn.BCEWithLogitsLoss()
+    criterion_ce = nn.CrossEntropyLoss()
+    # Mode12Loss placeholder et criterion_attr (peuvent être configurés plus loin)
+    Mode12Loss = None
+    criterion_attr = None
+    # Clés d'attributs utilisées dans l'entraînement et l'évaluation
+    BINARY_KEYS = [
+        "gender", "hair", "sleeve", "down_length", "lower_type",
+        "hat", "backpack", "bag", "handbag"
+    ]
+    MULTI_KEYS = {"age": 4, "upper_color": 8, "lower_color": 9}
     
     if not skip_phase1:
         # --- PHASE 1 : Entraînement des branches (Apparence + Attributs) ---
