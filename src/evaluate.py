@@ -97,12 +97,33 @@ def evaluate_model(
     print(f"  Query size: {len(query_features)}")
 
     # 4. Compute Metrics
-    _compute_metrics(query_features, gallery_features, query_labels, gallery_labels, query_cams, gallery_cams)
+    mAP, cmc = _compute_metrics(query_features, gallery_features, query_labels, gallery_labels, query_cams, gallery_cams)
 
     return {
         'query_features': query_features,
-        'gallery_features': gallery_features
+        'gallery_features': gallery_features,
+        'mAP': mAP,
+        'cmc': cmc
     }
+
+
+def select_best_model(save_dir='checkpoints'):
+    """
+    Select the best checkpoint from the directory.
+    For now, defaults to the final model or the latest epoch available.
+    """
+    final_path = os.path.join(save_dir, "global_reid_final.pth")
+    if os.path.exists(final_path):
+        return final_path
+    
+    # Check for other checkpoints
+    checkpoints = [f for f in os.listdir(save_dir) if f.endswith('.pth')]
+    if not checkpoints:
+        raise FileNotFoundError(f"No checkpoints found in {save_dir}")
+        
+    # Sort by modification time or name (naive)
+    checkpoints.sort(key=lambda x: os.path.getmtime(os.path.join(save_dir, x)))
+    return os.path.join(save_dir, checkpoints[-1])
 
 
 def _extract_loop(model, dataloader, device, iqa_cache=None):
@@ -216,3 +237,5 @@ def _compute_metrics(q_feats, g_feats, q_labels, g_labels, q_cams, g_cams, max_r
     print(f"mAP: {mAP:.2%}")
     print(f"CMC Rank-1: {cmc[0]:.2%}")
     print(f"CMC Rank-5: {cmc[4]:.2%}")
+    
+    return mAP, cmc
