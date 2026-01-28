@@ -74,12 +74,12 @@ def main():
         model=model,
         train_loader=train_loader,
         # val_loader=val_loader,
-        num_epochs_branches=10,
-        num_epochs_fusion=10,
+        num_epochs_branches=50,
+        num_epochs_fusion=50,
         lr=0.0003,
         save_dir="checkpoints",
         device=device,
-        skip_phase1=True
+        skip_phase1=False
     )
     
     # ============================================================
