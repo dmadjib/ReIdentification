@@ -78,7 +78,8 @@ def main():
         num_epochs_fusion=10,
         lr=0.0003,
         save_dir="checkpoints",
-        device=device
+        device=device,
+        skip_phase1=True
     )
     
     # ============================================================
