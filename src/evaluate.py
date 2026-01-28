@@ -14,7 +14,8 @@ def evaluate_model(
     test_loader,
     query_loader,
     checkpoint_path,
-    device="cuda"
+    device="cuda",
+    verbose: bool = False
 ):
     """Evaluate the global ReID model"""
     print("\n" + "=" * 60)
@@ -54,9 +55,17 @@ def evaluate_model(
     model.eval()
     print(f"Model loaded successfully! Inferred num_classes={num_classes}")
 
-    def extract_features_with_iqa(model, dataloader, device):
+    def extract_features_with_iqa(model, dataloader, device, verbose: bool = False, prefix: str = ""):
         model.eval()
         all_features, all_labels, all_cams = [], [], []
+        start_time = time.time()
+        try:
+            total_batches = len(dataloader)
+        except Exception:
+            total_batches = None
+        batches_done = 0
+        samples_done = 0
+        print_interval = max(1, total_batches // 10) if total_batches else 50
         with torch.no_grad():
             for batch in dataloader:
                 # Support variable batch structures:
@@ -79,6 +88,16 @@ def evaluate_model(
                     img_paths = batch[3]
                 imgs = imgs.to(device)
                 labels = labels.to(device)
+                batches_done += 1
+                samples_done += imgs.size(0)
+                # Progress logging
+                if verbose or (total_batches and (batches_done % print_interval == 0)):
+                    elapsed = time.time() - start_time
+                    if total_batches:
+                        eta = elapsed * (total_batches - batches_done) / max(1, batches_done)
+                        print(f"[{prefix}] Extracting features: batch {batches_done}/{total_batches} ({samples_done} samples) - elapsed {elapsed:.1f}s ETA {eta:.1f}s", flush=True)
+                    else:
+                        print(f"[{prefix}] Extracting features: batch {batches_done} (processed {samples_done} samples) - elapsed {elapsed:.1f}s", flush=True)
                 # IQA scores
                 if img_paths is not None:
                     iqa_scores = []
@@ -100,17 +119,17 @@ def evaluate_model(
                 all_labels.append(labels.cpu())
                 if cams is not None:
                     all_cams.append(cams.cpu())
-        all_features = torch.cat(all_features, dim=0)
+            all_features = torch.cat(all_features, dim=0)
         all_labels = torch.cat(all_labels, dim=0)
         all_cams = torch.cat(all_cams, dim=0) if all_cams else None
         return all_features, all_labels, all_cams
 
     print("\nExtracting gallery features...")
-    gallery_features, gallery_labels, gallery_cams = extract_features_with_iqa(model, test_loader, device)
+    gallery_features, gallery_labels, gallery_cams = extract_features_with_iqa(model, test_loader, device, verbose=verbose, prefix="Gallery")
     print(f"  Gallery size: {len(gallery_features)}")
 
     print("\nExtracting query features...")
-    query_features, query_labels, query_cams = extract_features_with_iqa(model, query_loader, device)
+    query_features, query_labels, query_cams = extract_features_with_iqa(model, query_loader, device, verbose=verbose, prefix="Query")
     print(f"  Query size: {len(query_features)}")
 
     # Normalisation des features (cosine distance)
