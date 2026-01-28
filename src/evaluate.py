@@ -212,28 +212,9 @@ def evaluate_model(
         max_rank = 50
     num_q, num_g = distmat.shape
     max_rank = min(max_rank, num_g)
-    # Ensure labels and camera arrays are NumPy arrays so NumPy operations
-    # do not dispatch to torch and cause signature mismatches.
-    if isinstance(gallery_labels, torch.Tensor):
-        gallery_labels_np = gallery_labels.cpu().numpy()
-    else:
-        gallery_labels_np = np.array(gallery_labels)
-    if isinstance(query_labels, torch.Tensor):
-        query_labels_np = query_labels.cpu().numpy()
-    else:
-        query_labels_np = np.array(query_labels)
-    if gallery_cams is not None:
-        gallery_cams_np = gallery_cams.cpu().numpy() if isinstance(gallery_cams, torch.Tensor) else np.array(gallery_cams)
-    else:
-        gallery_cams_np = None
-    if query_cams is not None:
-        query_cams_np = query_cams.cpu().numpy() if isinstance(query_cams, torch.Tensor) else np.array(query_cams)
-    else:
-        query_cams_np = None
-
     indices = np.argsort(distmat, axis=1)
-    matches = (gallery_labels_np[indices] == query_labels_np[:, np.newaxis])
-    same_cam = (gallery_cams_np[indices] == query_cams_np[:, np.newaxis]) if (query_cams_np is not None and gallery_cams_np is not None) else np.zeros_like(matches, dtype=bool)
+    matches = (gallery_labels[indices] == query_labels[:, np.newaxis])
+    same_cam = (gallery_cams[indices] == query_cams[:, np.newaxis]) if (query_cams is not None and gallery_cams is not None) else np.zeros_like(matches, dtype=bool)
     same_id = matches
     invalid = same_cam & same_id
     cmc = np.zeros(max_rank)
