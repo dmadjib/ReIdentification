@@ -212,6 +212,17 @@ def evaluate_model(
         max_rank = 50
     num_q, num_g = distmat.shape
     max_rank = min(max_rank, num_g)
+    
+    # Put tensors on CPU and convert to numpy for metric calculation
+    if isinstance(gallery_labels, torch.Tensor):
+        gallery_labels = gallery_labels.cpu().numpy()
+    if isinstance(query_labels, torch.Tensor):
+        query_labels = query_labels.cpu().numpy()
+    if gallery_cams is not None and isinstance(gallery_cams, torch.Tensor):
+        gallery_cams = gallery_cams.cpu().numpy()
+    if query_cams is not None and isinstance(query_cams, torch.Tensor):
+        query_cams = query_cams.cpu().numpy()
+        
     indices = np.argsort(distmat, axis=1)
     matches = (gallery_labels[indices] == query_labels[:, np.newaxis])
     same_cam = (gallery_cams[indices] == query_cams[:, np.newaxis]) if (query_cams is not None and gallery_cams is not None) else np.zeros_like(matches, dtype=bool)

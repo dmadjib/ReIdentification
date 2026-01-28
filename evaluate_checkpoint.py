@@ -18,7 +18,7 @@ def main():
     BATCH_SIZE = 8
     DEVICE = 'cuda' if torch.cuda.is_available() else 'cpu'
     VERBOSE = False
-    USE_CACHE = False
+    USE_CACHE = True
     CACHE_DIR = 'cache'
     CACHE_FORMAT = 'npy'  # options: 'npz', 'npy', 'pt'
 
