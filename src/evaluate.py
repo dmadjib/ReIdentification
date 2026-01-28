@@ -16,7 +16,10 @@ def evaluate_model(
     query_loader,
     checkpoint_path,
     device="cuda",
-    verbose: bool = False
+    verbose: bool = False,
+    use_cache: bool = False,
+    cache_dir: str = "cache",
+    cache_format: str = "npz"
 ):
     """Evaluate the global ReID model"""
     print("\n" + "=" * 60)
@@ -126,11 +129,66 @@ def evaluate_model(
         return all_features, all_labels, all_cams
 
     print("\nExtracting gallery features...")
-    gallery_features, gallery_labels, gallery_cams = extract_features_with_iqa(model, test_loader, device, verbose=verbose, prefix="Gallery")
+    # Cache file naming based on checkpoint basename
+    import os
+    ckpt_name = os.path.splitext(os.path.basename(checkpoint_path))[0]
+    os.makedirs(cache_dir, exist_ok=True)
+    gallery_cache = os.path.join(cache_dir, f"{ckpt_name}_gallery.{cache_format}")
+    query_cache = os.path.join(cache_dir, f"{ckpt_name}_query.{cache_format}")
+
+    if use_cache and os.path.exists(gallery_cache):
+        if verbose:
+            print(f"Loading gallery features from cache: {gallery_cache}")
+        # load
+        if cache_format == 'npz' or cache_format == 'npy':
+            data = np.load(gallery_cache)
+            gallery_features = torch.from_numpy(data['features'])
+            gallery_labels = torch.from_numpy(data['labels'])
+            gallery_cams = torch.from_numpy(data['cams']) if 'cams' in data.files else None
+        elif cache_format == 'pt':
+            loaded = torch.load(gallery_cache, map_location='cpu')
+            gallery_features = loaded['features']
+            gallery_labels = loaded['labels']
+            gallery_cams = loaded.get('cams', None)
+        else:
+            raise ValueError(f"Unsupported cache_format: {cache_format}")
+    else:
+        gallery_features, gallery_labels, gallery_cams = extract_features_with_iqa(model, test_loader, device, verbose=verbose, prefix="Gallery")
+        # save cache
+        if use_cache:
+            if verbose:
+                print(f"Saving gallery features to cache: {gallery_cache}")
+            if cache_format == 'npz' or cache_format == 'npy':
+                np.savez_compressed(gallery_cache, features=gallery_features.numpy(), labels=gallery_labels.numpy(), cams=gallery_cams.numpy() if gallery_cams is not None else np.array([]))
+            else:
+                torch.save({'features': gallery_features, 'labels': gallery_labels, 'cams': gallery_cams}, gallery_cache)
     print(f"  Gallery size: {len(gallery_features)}")
 
     print("\nExtracting query features...")
-    query_features, query_labels, query_cams = extract_features_with_iqa(model, query_loader, device, verbose=verbose, prefix="Query")
+    if use_cache and os.path.exists(query_cache):
+        if verbose:
+            print(f"Loading query features from cache: {query_cache}")
+        if cache_format == 'npz' or cache_format == 'npy':
+            data = np.load(query_cache)
+            query_features = torch.from_numpy(data['features'])
+            query_labels = torch.from_numpy(data['labels'])
+            query_cams = torch.from_numpy(data['cams']) if 'cams' in data.files else None
+        elif cache_format == 'pt':
+            loaded = torch.load(query_cache, map_location='cpu')
+            query_features = loaded['features']
+            query_labels = loaded['labels']
+            query_cams = loaded.get('cams', None)
+        else:
+            raise ValueError(f"Unsupported cache_format: {cache_format}")
+    else:
+        query_features, query_labels, query_cams = extract_features_with_iqa(model, query_loader, device, verbose=verbose, prefix="Query")
+        if use_cache:
+            if verbose:
+                print(f"Saving query features to cache: {query_cache}")
+            if cache_format == 'npz' or cache_format == 'npy':
+                np.savez_compressed(query_cache, features=query_features.numpy(), labels=query_labels.numpy(), cams=query_cams.numpy() if query_cams is not None else np.array([]))
+            else:
+                torch.save({'features': query_features, 'labels': query_labels, 'cams': query_cams}, query_cache)
     print(f"  Query size: {len(query_features)}")
 
     # Normalisation des features (cosine distance)
@@ -145,8 +203,13 @@ def evaluate_model(
     # Évaluation CMC/mAP (Market-1501 protocol)
     print("\nComputing CMC and mAP (Market-1501 protocol)...")
     # On retire les mêmes caméras et IDs (protocole Market-1501)
-    from src.APN.models.config import APNConfig
-    max_rank = getattr(APNConfig, 'EVAL_MAX_RANK', 50)
+    # Try to import APNConfig to get evaluation settings; fall back to defaults if unavailable
+    try:
+        from src.APN.models.config import APNConfig
+        max_rank = getattr(APNConfig, 'EVAL_MAX_RANK', 50)
+    except Exception:
+        print("[evaluate_model] Warning: src.APN config not found, using default EVAL_MAX_RANK=50", flush=True)
+        max_rank = 50
     num_q, num_g = distmat.shape
     max_rank = min(max_rank, num_g)
     indices = np.argsort(distmat, axis=1)

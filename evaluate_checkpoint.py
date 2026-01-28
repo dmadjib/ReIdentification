@@ -19,6 +19,9 @@ def main():
     parser.add_argument('--batch-size', type=int, default=8)
     parser.add_argument('--device', default='cuda' if torch.cuda.is_available() else 'cpu')
     parser.add_argument('--verbose', '-v', action='store_true', help='Print extra debug info')
+        parser.add_argument('--use-cache', action='store_true', help='Use cached features if available / save caches')
+        parser.add_argument('--cache-dir', default='cache', help='Directory to store/load feature caches')
+        parser.add_argument('--cache-format', choices=['npz','pt'], default='npz', help='Cache file format')
     args = parser.parse_args()
 
     print(f"Device: {args.device}")
@@ -55,6 +58,10 @@ def main():
         query_loader=query_loader,
         checkpoint_path=args.checkpoint,
         device=args.device
+            verbose=args.verbose,
+            use_cache=args.use_cache,
+            cache_dir=args.cache_dir,
+            cache_format=args.cache_format
     )
 
     if args.verbose:
