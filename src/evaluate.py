@@ -59,6 +59,11 @@ def evaluate_model(
         all_features, all_labels, all_cams = [], [], []
         with torch.no_grad():
             for batch in dataloader:
+                # Support variable batch structures:
+                #  - (imgs, labels)
+                #  - (imgs, labels, cams)
+                #  - (imgs, labels, cams, img_paths)
+                #  - (imgs, labels, cams, img_paths, ...attrs)
                 if len(batch) == 2:
                     imgs, labels = batch
                     cams = None
@@ -66,8 +71,12 @@ def evaluate_model(
                 elif len(batch) == 3:
                     imgs, labels, cams = batch
                     img_paths = None
-                else:
-                    imgs, labels, cams, img_paths = batch
+                elif len(batch) >= 4:
+                    # Take first four entries and ignore extras (e.g., attrs)
+                    imgs = batch[0]
+                    labels = batch[1]
+                    cams = batch[2]
+                    img_paths = batch[3]
                 imgs = imgs.to(device)
                 labels = labels.to(device)
                 # IQA scores
