@@ -53,6 +53,15 @@ def evaluate_model(
     gallery_cache = os.path.join(cache_dir, f"{ckpt_name}_gallery.npz")
     query_cache = os.path.join(cache_dir, f"{ckpt_name}_query.npz")
 
+    # Load IQA cache
+    iqa_cache_path = "iqa_cache.npy"
+    if os.path.exists(iqa_cache_path):
+        print(f"Loading IQA cache from {iqa_cache_path}...")
+        iqa_cache = np.load(iqa_cache_path, allow_pickle=True).item()
+    else:
+        print(f"WARNING: IQA cache not found at {iqa_cache_path}. Using default score 0.7.")
+        iqa_cache = {}
+
     # Helper function for extraction
     def get_features(loader, cache_path, name):
         if use_cache and os.path.exists(cache_path):
@@ -68,7 +77,7 @@ def evaluate_model(
             raise ValueError(f"Cache file {cache_path} not found, but {name} loader is None. Cannot extract features.")
 
         print(f"\nExtracting {name} features...")
-        features, labels, cams = _extract_loop(model, loader, device)
+        features, labels, cams = _extract_loop(model, loader, device, iqa_cache)
         
         # Immediate save
         if verbose: print(f"Saving {name} features to cache: {cache_path}")
@@ -96,7 +105,9 @@ def evaluate_model(
     }
 
 
-def _extract_loop(model, dataloader, device):
+def _extract_loop(model, dataloader, device, iqa_cache=None):
+    if iqa_cache is None:
+        iqa_cache = {}
     model.eval()
     all_features, all_labels, all_cams = [], [], []
     
@@ -114,13 +125,13 @@ def _extract_loop(model, dataloader, device):
 
             # IQA scores handling
             if img_paths:
-                iqa_scores = []
+                batch_scores = []
                 for p in img_paths:
-                    try:
-                        iqa_scores.append(get_iqa(p))
-                    except:
-                        iqa_scores.append(0.7) # Fallback
-                iqa_tensor = torch.tensor(iqa_scores, dtype=torch.float32).to(device)
+                    if p in iqa_cache:
+                        batch_scores.append(iqa_cache[p])
+                    else:
+                        batch_scores.append(0.7)
+                iqa_tensor = torch.tensor(batch_scores, dtype=torch.float32).to(device)
             else:
                 iqa_tensor = torch.full((imgs.size(0),), 0.7, device=device)
 

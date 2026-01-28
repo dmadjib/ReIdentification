@@ -159,9 +159,20 @@ def train_model(
     criterion_id = nn.CrossEntropyLoss()
     criterion_bce = nn.BCEWithLogitsLoss()
     criterion_ce = nn.CrossEntropyLoss()
+    criterion_ce = nn.CrossEntropyLoss()
     # Mode12Loss placeholder et criterion_attr (peuvent être configurés plus loin)
     Mode12Loss = None
     criterion_attr = None
+    
+    # Load IQA cache
+    iqa_cache_path = "iqa_cache.npy"
+    if os.path.exists(iqa_cache_path):
+        print(f"Loading IQA cache from {iqa_cache_path}...")
+        iqa_cache = np.load(iqa_cache_path, allow_pickle=True).item()
+    else:
+        print(f"WARNING: IQA cache not found at {iqa_cache_path}. Using default score 0.7.")
+        iqa_cache = {}
+
     # Clés d'attributs utilisées dans l'entraînement et l'évaluation
     BINARY_KEYS = [
         "gender", "hair", "sleeve", "down_length", "lower_type",
@@ -206,12 +217,21 @@ def train_model(
             for batch_idx, batch in enumerate(train_loader):
                 # Support (img, pid, camid, img_path, attrs) ou (img, pid, ...)
                 if len(batch) == 5:
-                    images, pids, _, _, attrs = batch
+                    images, pids, _, img_paths, attrs = batch
                 else:
-                    images, pids, _, _ = batch
+                    images, pids, _, img_paths = batch
                     attrs = None
                 images, pids = images.to(device), pids.to(device)
-                iqa_scores = torch.full((images.size(0),), 0.7).to(device)
+                
+                # Retrieve IQA scores from cache
+                batch_scores = []
+                for p in img_paths:
+                    if p in iqa_cache:
+                        batch_scores.append(iqa_cache[p])
+                    else:
+                        # Fallback if path not in cache (e.g. slight path mismatch or missing)
+                        batch_scores.append(0.7) 
+                iqa_scores = torch.tensor(batch_scores, dtype=torch.float32).to(device)
                 optimizer_phase1.zero_grad()
                 logits_apn, logits_apan, _, _ = model(images, iqa_score=iqa_scores)
                 # Loss APN (ID) -- validate targets against each branch logits
@@ -369,15 +389,19 @@ def train_model(
         for i, batch in enumerate(train_loader):
             # Support both (img, pid, camid, img_path, attrs) and (img, pid, camid, img_path)
             if len(batch) == 5:
-                images, pids, _, _, attrs = batch
+                images, pids, _, img_paths, attrs = batch
             else:
-                images, pids, _, _ = batch
+                images, pids, _, img_paths = batch
                 attrs = None
             images, pids = images.to(device), pids.to(device)
             # Calcul IQA (ton score pour alpha)
-            # Normalement on le calculerait par image
-            # Ici on utilise un placeholder ou le score calculé précédemment
-            iqa_scores = torch.full((images.size(0),), 0.7).to(device) # Simplified for demonstration
+            batch_scores = []
+            for p in img_paths:
+                if p in iqa_cache:
+                    batch_scores.append(iqa_cache[p])
+                else:
+                    batch_scores.append(0.7)
+            iqa_scores = torch.tensor(batch_scores, dtype=torch.float32).to(device)
             optimizer_phase2.zero_grad()
             # Phase 2 forward
             _, _, logits_global, _ = model(images, iqa_score=iqa_scores)
