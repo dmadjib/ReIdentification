@@ -189,11 +189,35 @@ def train_model(
             print(f"[Phase 1][Avant entraînement] Quick evaluation on train set:", flush=True)
             quick_eval(model, train_loader, device, phase_name="Phase1-Start")
 
-        # On s'assure que tout est entraînable
-        for param in model.parameters():
+        # Phase 1 : Entraînement des deux backbones + branches (selon papier MSPA)
+        print(">>> Phase 1 : Configuration des paramètres entraînables...", flush=True)
+        print("    - Entraînement des DEUX backbones ResNet50 (fine-tuning pour ReID)", flush=True)
+        print("      * backbone_apn (4 blocks) pour APN", flush=True)
+        print("      * backbone_apan (5 blocks) pour APAN", flush=True)
+        print("    - Entraînement des branches APN et APAN", flush=True)
+        print("    - Gel de la fusion et des FC finaux (pas encore utilisés)", flush=True)
+        
+        # Les DEUX backbones sont entraînables (fine-tuning indépendant)
+        for param in model.backbone_apn.parameters():
             param.requires_grad = True
+        for param in model.backbone_apan.parameters():
+            param.requires_grad = True
+        
+        # Les branches APN et APAN sont entraînables
+        for param in model.apn.parameters():
+            param.requires_grad = True
+        for param in model.apan.parameters():
+            param.requires_grad = True
+        
+        # On freeze la fusion et les FC finaux (pas encore utilisés en Phase 1)
+        for param in model.fusion.parameters():
+            param.requires_grad = False
+        for param in model.part_fc.parameters():
+            param.requires_grad = False
+        for param in model.classifier_global.parameters():
+            param.requires_grad = False
 
-        optimizer_phase1 = optim.Adam(model.parameters(), lr=lr)
+        optimizer_phase1 = optim.Adam(filter(lambda p: p.requires_grad, model.parameters()), lr=lr)
         criterion_id = nn.CrossEntropyLoss()
         criterion_bce = nn.BCEWithLogitsLoss()
         criterion_ce = nn.CrossEntropyLoss()
@@ -356,10 +380,10 @@ def train_model(
             print(f"[Phase 1][Skip] Failed to load branch checkpoints: {e}", flush=True)
             raise
 
-    # --- TRANSITION : On freeze les branches ---
-    print(">>> Transition : Gel des branches et dégel du bloc de fusion...", flush=True)
+    # --- TRANSITION : On freeze les branches et les backbones ---
+    print(">>> Transition : Gel des backbones et branches, dégel du bloc de fusion...", flush=True)
     
-    # On freeze tout le modèle...
+    # On freeze tout le modèle (y compris les DEUX backbones)
     for param in model.parameters():
         param.requires_grad = False
         

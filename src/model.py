@@ -48,7 +48,7 @@ class APNBranch(nn.Module):
 class APANBranch(nn.Module):
     def __init__(self, in_channels, num_attributes=30): # sum of attribute dims (9 binary + 4 + 8 + 9 = 30)
         super().__init__()
-        self.pafm = PAFM(in_channels)
+        self.pafm = PAFM(in_channels, reduced_channels=512)  # Channel reduction to fix parameter imbalance
         self.lstm = LSTM(in_channels, 256)
         self.gap = APANGAP()
         self.classifier = nn.Linear(256, num_attributes)
@@ -93,9 +93,10 @@ class APANBranch(nn.Module):
 
 class GlobalReIDNetwork(nn.Module):
     """
-    Global Person Re-Identification Network utilisant uniquement les blocs factorisés.
-    - APN: layer3 -> MFPM -> LTN -> GAP
-    - APAN: layer4 -> PAFM -> LSTM -> GAP
+    Global Person Re-Identification Network with dual-stream architecture (MSPA paper).
+    Uses TWO separate ResNet-50 backbones:
+    - APN: backbone_apn (4 blocks) -> layer3 -> MFPM -> LTN -> GAP
+    - APAN: backbone_apan (5 blocks) -> layer4 -> PAFM -> LSTM -> GAP
     """
     def __init__(
         self,
@@ -107,7 +108,13 @@ class GlobalReIDNetwork(nn.Module):
         num_attributes=30
     ):
         super().__init__()
-        self.backbone = ResNet50Backbone(pretrained=pretrained_backbone)
+        
+        # TWO separate backbones as per MSPA paper
+        # APN backbone: 4 blocks (outputs layer3 only)
+        self.backbone_apn = ResNet50Backbone(pretrained=pretrained_backbone, max_blocks=4)
+        
+        # APAN backbone: 5 blocks (outputs layer3 and layer4)
+        self.backbone_apan = ResNet50Backbone(pretrained=pretrained_backbone, max_blocks=5)
         
         # Branches
         self.apn = APNBranch(1024, apn_feature_dim, num_classes, num_parts)
@@ -131,11 +138,13 @@ class GlobalReIDNetwork(nn.Module):
 
     
     def forward(self, x, iqa_score=None):
-        features = self.backbone(x)
+        # TWO separate forward passes (as per MSPA paper)
+        features_apn = self.backbone_apn(x)    # 4 blocks -> layer3
+        features_apan = self.backbone_apan(x)  # 5 blocks -> layer4
 
         # Phase 1: On demande les logits aux branches
-        logits_apn, feat_apn = self.apn(features['layer3'])
-        logits_apan, feat_apan = self.apan(features['layer4'])
+        logits_apn, feat_apn = self.apn(features_apn['layer3'])
+        logits_apan, feat_apan = self.apan(features_apan['layer4'])
 
         # Phase 2: Calcul de la fusion
         if isinstance(feat_apn, list):
