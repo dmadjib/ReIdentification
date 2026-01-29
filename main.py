@@ -66,17 +66,17 @@ def main():
     # Step 5: Préparer les DataLoader et entraîner le modèle
     # ============================================================
     print("Step 5: Training model...")
-    train_loader = DataLoader(train_dataset, batch_size=8, shuffle=True, num_workers=0)
-    val_loader = DataLoader(val_dataset, batch_size=8, shuffle=False, num_workers=0)
-    test_loader = DataLoader(test_dataset, batch_size=8, shuffle=False, num_workers=0)
-    query_loader = DataLoader(query_dataset, batch_size=8, shuffle=False, num_workers=0)
+    train_loader = DataLoader(train_dataset, batch_size=32, shuffle=True, num_workers=0)
+    val_loader = DataLoader(val_dataset, batch_size=32, shuffle=False, num_workers=0)
+    test_loader = DataLoader(test_dataset, batch_size=32, shuffle=False, num_workers=0)
+    query_loader = DataLoader(query_dataset, batch_size=32, shuffle=False, num_workers=0)
     train_model(
         model=model,
         train_loader=train_loader,
         # val_loader=val_loader,
-        num_epochs_branches=10,
-        num_epochs_fusion=10,
-        lr=0.0003,
+        num_epochs_branches=50,
+        num_epochs_fusion=50,
+        lr=0.001,
         save_dir="checkpoints",
         device=device,
         skip_phase1=False

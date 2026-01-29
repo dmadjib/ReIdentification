@@ -217,7 +217,7 @@ def train_model(
         for param in model.classifier_global.parameters():
             param.requires_grad = False
 
-        optimizer_phase1 = optim.Adam(filter(lambda p: p.requires_grad, model.parameters()), lr=lr)
+        optimizer_phase1 = optim.SGD(filter(lambda p: p.requires_grad, model.parameters()), lr=lr, momentum=0.9, weight_decay=5e-4)
         criterion_id = nn.CrossEntropyLoss()
         criterion_bce = nn.BCEWithLogitsLoss()
         criterion_ce = nn.CrossEntropyLoss()
@@ -299,8 +299,8 @@ def train_model(
                                 loss_attr = loss_attr + loss_m
                         except Exception as e:
                             print(f"[Phase 1] Skipping attribute loss for {k} due to: {e}", flush=True)
-                # Total loss
-                loss = loss_apn + loss_attr
+                # Total loss with Lambda = 1.9 (Paper Protocol)
+                loss = loss_apn + 1.9 * loss_attr
                 loss.backward()
                 optimizer_phase1.step()
                 running_loss += loss.item()
@@ -396,7 +396,7 @@ def train_model(
         param.requires_grad = True
 
     # Nouvel optimizer qui ne gère QUE les paramètres dégelés
-    optimizer_phase2 = optim.Adam(filter(lambda p: p.requires_grad, model.parameters()), lr=lr)
+    optimizer_phase2 = optim.SGD(filter(lambda p: p.requires_grad, model.parameters()), lr=lr, momentum=0.9, weight_decay=5e-4)
 
     # --- PHASE 2 : Entraînement du bloc de fusion ---
     print(f">>> Phase 2 : Entraînement exclusif du bloc de Fusion et FC pendant {num_epochs_fusion} époques...", flush=True)
