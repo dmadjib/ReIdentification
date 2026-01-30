@@ -6,7 +6,7 @@ Train and evaluate the complete architecture: ResNet-50 + APN + APAN + IQA Fusio
 import torch
 from torch.utils.data import DataLoader
 
-from src.dataset import load_dataset, get_transforms, download_datasets
+from data_treatment.dataset import load_dataset, get_transforms, download_datasets
 from src.model import initialize_model
 from src.train import train_model
 from src.evaluate import evaluate_model, select_best_model

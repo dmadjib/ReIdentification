@@ -32,12 +32,14 @@ class ResNet50Backbone(nn.Module):
         x = self.maxpool(x)
         
         # Residual layers
-        x = self.layer1(x)
-        x = self.layer2(x)
-        layer3_out = self.layer3(x)
+        layer1_out = self.layer1(x)
+        layer2_out = self.layer2(layer1_out)
+        layer3_out = self.layer3(layer2_out)
         layer4_out = self.layer4(layer3_out)
         
         return {
+            'layer1': layer1_out,
+            'layer2': layer2_out,
             'layer3': layer3_out,  # For APN branch
             'layer4': layer4_out   # For APAN branch
         }

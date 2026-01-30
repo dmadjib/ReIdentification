@@ -20,6 +20,10 @@ class PAFM(nn.Module):
         self.conv3 = nn.Conv2d(proj_channels, proj_channels, kernel_size=3, padding=1, bias=False)
         self.conv5 = nn.Conv2d(proj_channels, proj_channels, kernel_size=5, padding=2, bias=False)
         self.conv7 = nn.Conv2d(proj_channels, proj_channels, kernel_size=7, padding=3, bias=False)
+        # Additional 7x7 conv after each pyramid branch (as described in MSPA PAFM)
+        self.post7_3 = nn.Conv2d(proj_channels, proj_channels, kernel_size=7, padding=3, bias=False)
+        self.post7_5 = nn.Conv2d(proj_channels, proj_channels, kernel_size=7, padding=3, bias=False)
+        self.post7_7 = nn.Conv2d(proj_channels, proj_channels, kernel_size=7, padding=3, bias=False)
         self.bn_pyr = nn.BatchNorm2d(proj_channels)
 
         self.gc = nn.Sequential(
@@ -38,7 +42,10 @@ class PAFM(nn.Module):
 
         # pyramid path
         p = self.proj(x)
-        p_sum = self.conv3(p) + self.conv5(p) + self.conv7(p)
+        p3 = self.post7_3(self.conv3(p))
+        p5 = self.post7_5(self.conv5(p))
+        p7 = self.post7_7(self.conv7(p))
+        p_sum = p3 + p5 + p7
         p_sum = F.relu(self.bn_pyr(p_sum), inplace=True)
 
         # global context path
