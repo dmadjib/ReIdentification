@@ -1,115 +1,176 @@
 """
-Main script for Global ReID Network
-Train and evaluate the complete architecture: ResNet-50 + APN + APAN + IQA Fusion
+Orchestrate the complete training/evaluation pipeline.
 """
 
-import torch
-from torch.utils.data import DataLoader
+from __future__ import annotations
 
-from data_treatment.dataset import load_dataset, get_transforms, download_datasets
-from src.model import initialize_model
-from src.train import train_model
-from src.evaluate import evaluate_model, select_best_model
-from src.iqa import compute_iqa_scores
+import json
+import os
+import time
+from dataclasses import asdict
+
+import torch
+
+from src.Training_evaluation.train import (
+    APNBranchModel,
+    APANBranchModel,
+    BranchTrainConfig,
+    build_branch_dataloaders,
+    train_apn_branch,
+    train_apan_branch,
+)
+from src.Training_evaluation.train_2 import (
+    FullTrainConfig,
+    build_full_dataloaders,
+    train_full_model,
+)
+from src.Model.model import GlobalReIDNetwork
+
+
+def _count_params(module: torch.nn.Module) -> int:
+    return sum(p.numel() for p in module.parameters())
+
+
+def _save_summary(path: str, payload: dict):
+    os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(payload, f, indent=2, ensure_ascii=True)
+
+
+def _load_best_metrics(log_path: str) -> dict:
+    if not log_path or not os.path.exists(log_path):
+        return {}
+    best = {}
+    with open(log_path, "r", encoding="utf-8") as f:
+        for line in f:
+            try:
+                rec = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            scope = rec.get("scope")
+            if scope == "apn":
+                best.setdefault(scope, {})
+                best[scope]["rank1"] = max(best[scope].get("rank1", 0.0), rec.get("rank1", 0.0))
+                best[scope]["mAP"] = max(best[scope].get("mAP", 0.0), rec.get("mAP", 0.0))
+            elif scope == "global":
+                best.setdefault(scope, {})
+                best[scope]["rank1"] = max(best[scope].get("rank1", 0.0), rec.get("rank1", 0.0))
+                best[scope]["mAP"] = max(best[scope].get("mAP", 0.0), rec.get("mAP", 0.0))
+            elif scope == "apan":
+                best.setdefault(scope, {})
+                best[scope]["acc_bin"] = max(best[scope].get("acc_bin", 0.0), rec.get("acc_bin", 0.0))
+                best[scope]["acc_multi"] = max(best[scope].get("acc_multi", 0.0), rec.get("acc_multi", 0.0))
+    return best
 
 
 def main():
-    """Main training and evaluation pipeline"""
-    
-    print("\n" + "=" * 60)
-    print("GLOBAL REID NETWORK - TRAINING & EVALUATION PIPELINE")
-    print("=" * 60 + "\n")
-    
+    start = time.time()
     device = "cuda" if torch.cuda.is_available() else "cpu"
-    print(f"Device: {device}\n")
-    
-    # ============================================================
-    # Step 1: Load datasets
-    # ============================================================
-    print("Step 1: Loading datasets...")
-    download_datasets()
 
-    # ============================================================
-    # Step 2: Apply data transformations
-    # ============================================================
-    print("Step 2: Preparing data transformations...")
-    train_transform = get_transforms(training=True)
-    test_transform = get_transforms(training=False)
-    
-    train_dataset, val_dataset, test_dataset, query_dataset = load_dataset(
-        dataset_name="Market-1501",
-        data_dir="datasets/Market-1501-v15.09.15",
-        train_transform=train_transform,
-        test_transform=test_transform,
-        attr_mat_path="datasets/market_attribute.mat",
-        attr_split="train"
-    )
-    print("  Transformations applied via dataset loading\n")
-    
-    # ============================================================
-    # Step 3: Initialize model
-    # ============================================================
-    print("Step 3: Initializing model...")
-    # Get num_classes from the training dataset
-    # train_dataset is a Subset of a ReIDDataset
-    num_classes = len(train_dataset.dataset.unique_pids)
-    print(f"  Number of classes: {num_classes}")
-    model = initialize_model(num_classes, device)
-    
-    # ============================================================
-    # Step 4: Compute IQA scores for all images
-    # ============================================================
-    print("Step 4: Computing IQA scores for all images...")
-    train_iqa_scores = compute_iqa_scores(train_dataset)
-    print(f"  IQA scores computed for all datasets\n")
-    # ============================================================
-    # Step 5: Préparer les DataLoader et entraîner le modèle
-    # ============================================================
-    print("Step 5: Training model...")
-    train_loader = DataLoader(train_dataset, batch_size=8, shuffle=True, num_workers=0)
-    val_loader = DataLoader(val_dataset, batch_size=8, shuffle=False, num_workers=0)
-    test_loader = DataLoader(test_dataset, batch_size=8, shuffle=False, num_workers=0)
-    query_loader = DataLoader(query_dataset, batch_size=8, shuffle=False, num_workers=0)
-    train_model(
-        model=model,
-        train_loader=train_loader,
-        # val_loader=val_loader,
-        num_epochs_branches=50,
-        num_epochs_fusion=50,
-        lr=0.0003,
+    # Dataset config (edit as needed)
+    dataset_name = "Market-1501"
+    data_dir = "datasets/Market-1501-v15.09.15"
+    attr_mat_path = "datasets/market_attribute.mat"
+    attr_split = "train"
+
+    # Logging
+    metrics_dir = "runs/metrics"
+    os.makedirs(metrics_dir, exist_ok=True)
+
+    # Branch training config
+    branch_cfg = BranchTrainConfig(
+        epochs=50,
+        lr=3e-4,
         save_dir="checkpoints",
-        device=device,
-        skip_phase1=False
+        eval_interval=10,
+        metrics_log_dir=metrics_dir,
     )
-    
-    # ============================================================
-    # Step 6: Select best model
-    # ============================================================
-    print("Step 6: Selecting best model...")
-    best_checkpoint = select_best_model(save_dir="checkpoints")
-    print(f"  Best model: {best_checkpoint}\n")
-    
-    # ============================================================
-    # Step 7: Evaluate on test set
-    # ============================================================
-    print("Step 7: Evaluating on test set...")
-    results = evaluate_model(
-        test_loader=test_loader,
+
+    # Global training config
+    full_cfg = FullTrainConfig(
+        epochs=50,
+        lr=1e-3,
+        save_dir="checkpoints",
+        eval_interval=10,
+        use_iqa_cache=True,
+        iqa_cache_path="iqa_cache.npy",
+        load_pretrained_branches=True,
+        apn_checkpoint_path="checkpoints/apn_branch_final.pth",
+        apan_checkpoint_path="checkpoints/apan_branch_final.pth",
+        freeze_epochs=5,
+        branch_lr_scale=0.1,
+        metrics_log_dir=metrics_dir,
+    )
+
+    # --- APN/APAN branch training ---
+    train_loader, val_loader, gallery_loader, query_loader = build_branch_dataloaders(
+        dataset_name=dataset_name,
+        data_dir=data_dir,
+        attr_mat_path=attr_mat_path,
+        attr_split=attr_split,
+    )
+    num_classes = len(train_loader.dataset.dataset.unique_pids)
+
+    apn_model = APNBranchModel(num_classes=num_classes).to(device)
+    apan_model = APANBranchModel().to(device)
+
+    train_apn_branch(
+        apn_model,
+        train_loader,
+        branch_cfg,
         query_loader=query_loader,
-        checkpoint_path=best_checkpoint,
-        device=device
+        gallery_loader=gallery_loader,
     )
-    
-    print("\n" + "=" * 60)
-    print("FINAL RESULTS")
-    print("=" * 60)
-    print(f"mAP: {results['mAP']:.2%}")
-    print(f"Rank-1: {results['cmc'][0]:.2%}")
-    print(f"Rank-5: {results['cmc'][4]:.2%}")
-    print(f"Rank-10: {results['cmc'][9]:.2%}")
-    print("=" * 60 + "\n")
+    train_apan_branch(
+        apan_model,
+        train_loader,
+        branch_cfg,
+        val_loader=val_loader,
+    )
+
+    # --- Global training ---
+    train_loader_full, gallery_loader_full, query_loader_full = build_full_dataloaders(
+        dataset_name=dataset_name,
+        data_dir=data_dir,
+        attr_mat_path=attr_mat_path,
+        attr_split=attr_split,
+    )
+    num_classes_full = len(train_loader_full.dataset.dataset.unique_pids)
+    global_model = GlobalReIDNetwork(num_classes=num_classes_full, shared_backbone=full_cfg.shared_backbone)
+    train_full_model(
+        global_model,
+        train_loader_full,
+        full_cfg,
+        query_loader=query_loader_full,
+        gallery_loader=gallery_loader_full,
+    )
+
+    # --- Stats summary ---
+    duration = time.time() - start
+    stats = {
+        "duration_sec": duration,
+        "params": {
+            "apn_branch": _count_params(apn_model),
+            "apan_branch": _count_params(apan_model),
+            "global_model": _count_params(global_model),
+            "global_backbone_apn": _count_params(global_model.backbone_apn),
+            "global_backbone_apan": _count_params(global_model.backbone_apan),
+        },
+        "configs": {
+            "branch": asdict(branch_cfg),
+            "global": asdict(full_cfg),
+        },
+        "best_metrics": {
+            "apn": _load_best_metrics(os.path.join(metrics_dir, "apn.jsonl")).get("apn", {}),
+            "apan": _load_best_metrics(os.path.join(metrics_dir, "apan.jsonl")).get("apan", {}),
+            "global": _load_best_metrics(os.path.join(metrics_dir, "global.jsonl")).get("global", {}),
+        },
+    }
+
+    print("\n=== FINAL SUMMARY ===")
+    print(json.dumps(stats, indent=2))
+    _save_summary(os.path.join(metrics_dir, "summary.json"), stats)
 
 
 if __name__ == "__main__":
     main()
-

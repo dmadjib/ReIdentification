@@ -7,7 +7,7 @@ import torch.nn as nn
 
 from src.blocks.APN.APN import APN
 from src.blocks.APAN.APAN import APAN
-from blocks.APN.resnet import ResNet50Backbone
+from src.blocks.APN.resnet import ResNet50Backbone
 
 
 class GlobalReIDNetwork(nn.Module):
@@ -30,10 +30,14 @@ class GlobalReIDNetwork(nn.Module):
         apan_in_channels: int = 2048,
         num_attributes: int = 30,
         pretrained_backbone: bool = True,
+        shared_backbone: bool = False,
+        iqa_mean: float = 11.109615,
+        iqa_std: float = 0.658360,
     ):
         super().__init__()
         self.num_classes = num_classes
         self.num_parts = num_parts
+        self.shared_backbone = shared_backbone
       
         self.backbone_apn = ResNet50Backbone(pretrained=pretrained_backbone)
         self.backbone_apan = ResNet50Backbone(pretrained=pretrained_backbone)
@@ -45,6 +49,8 @@ class GlobalReIDNetwork(nn.Module):
             nn.Linear(1, 1),
             nn.Sigmoid(),
         )
+        self.register_buffer("iqa_mean", torch.tensor(float(iqa_mean)))
+        self.register_buffer("iqa_std", torch.tensor(float(iqa_std)))
 
         if fusion_dim is None:
             fusion_dim = max(apn_feature_dim, apan_feature_dim)
@@ -52,13 +58,8 @@ class GlobalReIDNetwork(nn.Module):
         self.apn_proj = nn.Identity() if apn_feature_dim == fusion_dim else nn.Linear(apn_feature_dim, fusion_dim)
         self.apan_proj = nn.Identity() if apan_feature_dim == fusion_dim else nn.Linear(apan_feature_dim, fusion_dim)
 
-        self.fusion = nn.Sequential(
-            nn.Linear(fusion_dim, fusion_dim),
-            nn.BatchNorm1d(fusion_dim),
-            nn.ReLU(inplace=True),
-        )
         self.part_fc = nn.Sequential(
-            nn.Linear(fusion_dim, fusion_dim),
+            nn.Linear(fusion_dim * 2, fusion_dim),
             nn.BatchNorm1d(fusion_dim),
             nn.ReLU(inplace=True),
         )
@@ -92,7 +93,7 @@ class GlobalReIDNetwork(nn.Module):
                 raise ValueError(
                     f"iqa_score batch mismatch: got {iqa_score.size(0)} expected {batch_size}"
                 )
-        return iqa_score
+        return (iqa_score - self.iqa_mean) / (self.iqa_std + 1e-8)
 
     def _compute_iqa_from_paths(self, img_paths: list[str]) -> list[float]:
         # Lazy import to avoid heavy initialization when IQA is unused.
@@ -148,9 +149,8 @@ class GlobalReIDNetwork(nn.Module):
 
         v = self.apn_proj(visual_feat)
         a = self.apan_proj(attr_feat)
-        fused = (1.0 - alpha) * v + alpha * a
+        fused = torch.cat([(1.0 - alpha) * v, alpha * a], dim=1)
 
-        fused = self.fusion(fused)
         char_vec = self.part_fc(fused)
         logits_global = self.classifier_global(char_vec)
 

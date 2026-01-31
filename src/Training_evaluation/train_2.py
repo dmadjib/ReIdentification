@@ -10,20 +10,19 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 import os
-from typing import Any
-
 import torch
 import torch.nn as nn
-import torch.nn.functional as F
 import torch.optim as optim
 from torch.utils.data import DataLoader
 
 from src.Model.model import GlobalReIDNetwork
 from src.data_treatment.dataset import get_transforms, load_dataset
+from src.Training_evaluation.evaluate import evaluate_reid
 from src.Training_evaluation.utils import (
     _compute_apan_loss,
+    _get_iqa_scores_from_cache,
     _infer_num_classes,
-    _to_tensor,
+    _load_iqa_cache,
     _unpack_batch,
 )
 
@@ -31,19 +30,26 @@ from src.Training_evaluation.utils import (
 @dataclass
 class FullTrainConfig:
     epochs: int = 50
-    lr_apn: float = 3e-4
-    lr_apan: float = 3e-4
-    lr_global: float = 3e-4
-    lr_fusion: float = 3e-4
+    lr: float = 0.001
     weight_decay: float = 0.0
     log_interval: int = 100
+    eval_interval: int = 10
     save_dir: str = "checkpoints"
     save_every: int = 5
     device: str = "cuda" if torch.cuda.is_available() else "cpu"
     default_iqa_score: float = 0.7
-    use_iqa_from_paths: bool = False
+    use_iqa_cache: bool = True
+    iqa_cache_path: str = "iqa_cache.npy"
     train_apn_backbone: bool = True
     train_apan_backbone: bool = True
+    shared_backbone: bool = False
+    load_pretrained_branches: bool = False
+    apn_checkpoint_path: str = "checkpoints/apn_branch_final.pth"
+    apan_checkpoint_path: str = "checkpoints/apan_branch_final.pth"
+    freeze_epochs: int = 5
+    branch_lr_scale: float = 0.1
+    metrics_log_path: str | None = None
+    metrics_log_dir: str | None = None
 
 
 def _save_checkpoint(
@@ -95,8 +101,7 @@ def _forward_full(
 
     v = model.apn_proj(visual_for_fusion)
     a = model.apan_proj(attr_for_fusion)
-    fused = (1.0 - alpha) * v + alpha * a
-    fused = model.fusion(fused)
+    fused = torch.cat([(1.0 - alpha) * v, alpha * a], dim=1)
 
     fused_detached = fused.detach()
     char_vec = model.part_fc(fused_detached)
@@ -107,7 +112,6 @@ def _forward_full(
         "logits_apan": logits_apan,
         "logits_global": logits_global,
         "char_vec": char_vec,
-        "fused": fused,
         "alpha": alpha,
     }
 
@@ -116,9 +120,27 @@ def train_full_model(
     model: GlobalReIDNetwork,
     train_loader: DataLoader,
     config: FullTrainConfig,
+    query_loader: DataLoader | None = None,
+    gallery_loader: DataLoader | None = None,
 ):
     device = torch.device(config.device)
     model.to(device)
+    iqa_cache = _load_iqa_cache(config.iqa_cache_path) if config.use_iqa_cache else {}
+
+    if config.load_pretrained_branches:
+        apn_state = torch.load(config.apn_checkpoint_path, map_location=device)
+        apan_state = torch.load(config.apan_checkpoint_path, map_location=device)
+        model.apn.load_state_dict(apn_state.get("model_state_dict", apn_state))
+        model.apan.load_state_dict(apan_state.get("model_state_dict", apan_state))
+        if config.freeze_epochs > 0:
+            for p in model.backbone_apn.parameters():
+                p.requires_grad = False
+            for p in model.apn.parameters():
+                p.requires_grad = False
+            for p in model.backbone_apan.parameters():
+                p.requires_grad = False
+            for p in model.apan.parameters():
+                p.requires_grad = False
 
     if not config.train_apn_backbone:
         for p in model.backbone_apn.parameters():
@@ -134,43 +156,71 @@ def train_full_model(
         shared_ids = {id(p) for p in model.backbone_apn.parameters()}
         apan_params = [p for p in apan_params if id(p) not in shared_ids]
 
-    optim_apn = optim.Adam(
+    optim_apn = optim.SGD(
         filter(lambda p: p.requires_grad, apn_params),
-        lr=config.lr_apn,
+        lr=config.lr,
+        momentum=0.9,
         weight_decay=config.weight_decay,
+        nesterov=True,
     )
-    optim_apan = optim.Adam(
+    optim_apan = optim.SGD(
         filter(lambda p: p.requires_grad, apan_params),
-        lr=config.lr_apan,
+        lr=config.lr,
+        momentum=0.9,
         weight_decay=config.weight_decay,
+        nesterov=True,
     )
-    optim_global = optim.Adam(
-        list(model.part_fc.parameters()) + list(model.classifier_global.parameters()),
-        lr=config.lr_global,
+    optim_global =optim.SGD(
+        filter(
+            lambda p: p.requires_grad,
+            list(model.part_fc.parameters()) + list(model.classifier_global.parameters()),
+        ),
+        lr=config.lr,
+        momentum=0.9,
         weight_decay=config.weight_decay,
+        nesterov=True,
     )
-    optim_fusion = optim.Adam(
-        list(model.alpha_head.parameters())
-        + list(model.apn_proj.parameters())
-        + list(model.apan_proj.parameters())
-        + list(model.fusion.parameters()),
-        lr=config.lr_fusion,
+    optim_fusion = optim.SGD(
+        filter(
+            lambda p: p.requires_grad,
+            list(model.alpha_head.parameters())
+            + list(model.apn_proj.parameters())
+            + list(model.apan_proj.parameters()),
+        ),
+        lr=config.lr,
+        momentum=0.9,
         weight_decay=config.weight_decay,
+        nesterov=True,
     )
 
     criterion_id = nn.CrossEntropyLoss()
-    criterion_bce = nn.BCEWithLogitsLoss()
-    criterion_ce = nn.CrossEntropyLoss()
+    criterion_id_none = nn.CrossEntropyLoss(reduction="none")
+    criterion_bce_none = nn.BCEWithLogitsLoss(reduction="none")
+    criterion_ce_none = nn.CrossEntropyLoss(reduction="none")
 
     binary_keys = list(model.apan.binary_keys)
     multi_keys = dict(model.apan.multi_keys)
 
     for epoch in range(1, config.epochs + 1):
+        if config.load_pretrained_branches and config.freeze_epochs > 0 and epoch == config.freeze_epochs + 1:
+            for p in model.backbone_apn.parameters():
+                p.requires_grad = True
+            for p in model.apn.parameters():
+                p.requires_grad = True
+            for p in model.backbone_apan.parameters():
+                p.requires_grad = True
+            for p in model.apan.parameters():
+                p.requires_grad = True
+            for group in optim_apn.param_groups:
+                group["lr"] = config.lr * config.branch_lr_scale
+            for group in optim_apan.param_groups:
+                group["lr"] = config.lr * config.branch_lr_scale
+
         model.train()
         running = {
             "loss_apn": 0.0,
             "loss_apan": 0.0,
-            "loss_fusion": 0.0,
+            "loss_mix": 0.0,
             "loss_global": 0.0,
             "acc_apn": 0.0,
             "acc_global": 0.0,
@@ -184,14 +234,13 @@ def train_full_model(
             images = images.to(device)
             labels = labels.to(device)
 
-            if config.use_iqa_from_paths and img_paths is not None:
-                from src.blocks.SCORE.iqa import get_iqa
-
-                iqa_scores = [get_iqa(p) for p in img_paths]
-            else:
-                iqa_scores = torch.full(
-                    (images.size(0),), config.default_iqa_score, device=device, dtype=images.dtype
-                )
+            iqa_scores = _get_iqa_scores_from_cache(
+                img_paths=img_paths,
+                cache=iqa_cache,
+                default_score=config.default_iqa_score,
+                device=device,
+                dtype=images.dtype,
+            )
 
             outputs = _forward_full(
                 model,
@@ -199,58 +248,63 @@ def train_full_model(
                 iqa_score=iqa_scores,
                 detach_branch_features_for_fusion=True,
             )
-
+            
+            alpha = outputs["alpha"]
             logits_apn = outputs["logits_apn"]
             logits_apan = outputs["logits_apan"]
             logits_global = outputs["logits_global"]
-            fused = outputs["fused"]
-
             if isinstance(logits_apn, (list, tuple)):
                 apn_logits_list = list(logits_apn)
             else:
                 apn_logits_list = [logits_apn]
 
-            loss_apn = sum(criterion_id(l, labels) for l in apn_logits_list) / len(apn_logits_list)
+            apn_losses_ps = [criterion_id_none(l, labels) for l in apn_logits_list]
+            apn_loss_per_sample = sum(apn_losses_ps) / len(apn_losses_ps)
+            loss_apn = apn_loss_per_sample.mean()
             pred_apn = apn_logits_list[0].argmax(dim=1)
             acc_apn = (pred_apn == labels).float().mean().item()
 
-            loss_apan, acc_apan_bin, acc_apan_multi = _compute_apan_loss(
+            loss_apan, acc_apan_bin, acc_apan_multi, apan_loss_per_sample = _compute_apan_loss(
                 logits_dict=logits_apan,
                 attrs=attrs,
                 device=device,
-                criterion_bce=criterion_bce,
-                criterion_ce=criterion_ce,
+                criterion_bce=criterion_bce_none,
+                criterion_ce=criterion_ce_none,
                 binary_keys=binary_keys,
                 multi_keys=multi_keys,
+                return_per_sample=True,
             )
 
-            logits_fusion = F.linear(
-                fused,
-                model.classifier_global.weight.detach(),
-                model.classifier_global.bias.detach(),
-            )
-            loss_fusion = criterion_id(logits_fusion, labels)
+            alpha_flat = alpha.view(-1)
+            # Normalize per-sample losses and detach them so alpha_head is the only target.
+            apn_ps = apn_loss_per_sample.detach()
+            apn_ps = (apn_ps - apn_ps.mean()) / (apn_ps.std() + 1e-6)
+            loss_mix = (1.0 - alpha_flat) * apn_ps
+            if apan_loss_per_sample is not None:
+                apan_ps = apan_loss_per_sample.detach()
+                apan_ps = (apan_ps - apan_ps.mean()) / (apan_ps.std() + 1e-6)
+                loss_mix = loss_mix + alpha_flat * apan_ps
+            loss_mix = loss_mix.mean()
 
             loss_global = criterion_id(logits_global, labels)
-            loss_diff = loss_global - loss_fusion.detach()
 
             optim_apn.zero_grad(set_to_none=True)
             optim_apan.zero_grad(set_to_none=True)
             optim_global.zero_grad(set_to_none=True)
             optim_fusion.zero_grad(set_to_none=True)
 
-            # 1) APN backward: only APN branch params.
+            # 1) APN backward: only APN branch params (unweighted baseline).
             loss_apn.backward(retain_graph=True)
 
-            # 2) APAN backward: only APAN branch params.
+            # 2) APAN backward: only APAN branch params (unweighted baseline).
             if loss_apan is not None:
                 loss_apan.backward(retain_graph=True)
 
-            # 3) Global FC backward: loss difference (fusion vs final global).
-            loss_diff.backward(retain_graph=True)
+            # 3) Global FC backward: only global loss.
+            loss_global.backward(retain_graph=True)
 
-            # 4) Alpha perceptron / fusion module backward.
-            loss_fusion.backward()
+            # 4) Alpha perceptron / fusion module backward (use fusion loss to update alpha_head).
+            loss_mix.backward()
 
             optim_apn.step()
             if loss_apan is not None:
@@ -260,7 +314,7 @@ def train_full_model(
 
             steps += 1
             running["loss_apn"] += loss_apn.item()
-            running["loss_fusion"] += loss_fusion.item()
+            running["loss_mix"] += loss_mix.item()
             running["loss_global"] += loss_global.item()
             running["acc_apn"] += acc_apn
             running["acc_global"] += (logits_global.argmax(dim=1) == labels).float().mean().item()
@@ -275,7 +329,7 @@ def train_full_model(
                     f"[Full][Epoch {epoch}/{config.epochs}][Step {step}] "
                     f"loss_apn={running['loss_apn']/denom:.4f} "
                     f"loss_apan={running['loss_apan']/denom:.4f} "
-                    f"loss_fusion={running['loss_fusion']/denom:.4f} "
+                    f"loss_mix={running['loss_mix']/denom:.4f} "
                     f"loss_global={running['loss_global']/denom:.4f} "
                     f"acc_apn={running['acc_apn']/denom:.2%} "
                     f"acc_global={running['acc_global']/denom:.2%} "
@@ -283,6 +337,23 @@ def train_full_model(
                     f"acc_apan_multi={running['acc_apan_multi']/denom:.2%}",
                     flush=True,
                 )
+
+        if (
+            config.eval_interval
+            and query_loader is not None
+            and gallery_loader is not None
+            and epoch % config.eval_interval == 0
+        ):
+            evaluate_reid(
+                model=model,
+                query_loader=query_loader,
+                gallery_loader=gallery_loader,
+                device=device,
+                iqa_cache=iqa_cache,
+                default_score=config.default_iqa_score,
+                log_path=config.metrics_log_path,
+                log_dir=config.metrics_log_dir,
+            )
 
         if config.save_every and epoch % config.save_every == 0:
             _save_checkpoint(
@@ -324,7 +395,7 @@ def build_full_dataloaders(
 ):
     train_transform = get_transforms(training=True, height=height, width=width)
     test_transform = get_transforms(training=False, height=height, width=width)
-    train_dataset, val_dataset, _, _ = load_dataset(
+    train_dataset, _, gallery_dataset, query_dataset = load_dataset(
         dataset_name=dataset_name,
         data_dir=data_dir,
         train_transform=train_transform,
@@ -332,8 +403,9 @@ def build_full_dataloaders(
         **dataset_kwargs,
     )
     train_loader = DataLoader(train_dataset, batch_size=batch_size, shuffle=True, num_workers=num_workers)
-    val_loader = DataLoader(val_dataset, batch_size=batch_size, shuffle=False, num_workers=num_workers)
-    return train_loader, val_loader
+    gallery_loader = DataLoader(gallery_dataset, batch_size=batch_size, shuffle=False, num_workers=num_workers)
+    query_loader = DataLoader(query_dataset, batch_size=batch_size, shuffle=False, num_workers=num_workers)
+    return train_loader, gallery_loader, query_loader
 
 
 def train_full_workflow(
@@ -342,7 +414,17 @@ def train_full_workflow(
     config: FullTrainConfig,
     **dataset_kwargs,
 ):
-    train_loader, _ = build_full_dataloaders(dataset_name, data_dir, **dataset_kwargs)
+    train_loader, gallery_loader, query_loader = build_full_dataloaders(
+        dataset_name,
+        data_dir,
+        **dataset_kwargs,
+    )
     num_classes = _infer_num_classes(train_loader.dataset)
-    model = GlobalReIDNetwork(num_classes=num_classes)
-    return train_full_model(model, train_loader, config)
+    model = GlobalReIDNetwork(num_classes=num_classes, shared_backbone=config.shared_backbone)
+    return train_full_model(
+        model,
+        train_loader,
+        config,
+        query_loader=query_loader,
+        gallery_loader=gallery_loader,
+    )

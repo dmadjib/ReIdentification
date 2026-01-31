@@ -7,7 +7,7 @@ from scipy.spatial.distance import pdist
 import torchvision.transforms.functional as F
 from PIL import Image, ImageFilter, ImageDraw
 
-from src.dataset import get_transforms
+from data_treatment.dataset import get_transforms
 
 # Select device once for all IQA computation.
 device = torch.device("cuda") if torch.cuda.is_available() else torch.device("cpu")

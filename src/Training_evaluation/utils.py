@@ -6,6 +6,11 @@ from __future__ import annotations
 
 from typing import Any
 
+import os
+import json
+from datetime import datetime, timezone
+import numpy as np
+
 import torch
 from torch.utils.data import Subset
 
@@ -30,10 +35,48 @@ def _to_tensor(x: Any, device: torch.device, dtype: torch.dtype) -> torch.Tensor
 
 
 def _infer_num_classes(dataset) -> int:
-    base = dataset.dataset if isinstance(dataset, Subset) else dataset
+    base = dataset
+    while isinstance(base, Subset):
+        base = base.dataset
     if not hasattr(base, "unique_pids"):
         raise ValueError("Dataset does not expose unique_pids for class count inference.")
     return len(base.unique_pids)
+
+
+def _load_iqa_cache(cache_path: str) -> dict[str, float]:
+    if not cache_path or not os.path.exists(cache_path):
+        raise FileNotFoundError(f"IQA cache not found at: {cache_path}")
+    cache = np.load(cache_path, allow_pickle=True)
+    if isinstance(cache, np.ndarray):
+        try:
+            cache = cache.item()
+        except Exception:
+            raise ValueError("IQA cache format not recognized (expected dict-like object).")
+    if isinstance(cache, dict):
+        return {str(k): float(v) for k, v in cache.items()}
+    raise ValueError("IQA cache format not recognized (expected dict-like object).")
+
+
+def _get_iqa_scores_from_cache(
+    img_paths: list[str] | None,
+    cache: dict[str, float],
+    default_score: float,
+    device: torch.device,
+    dtype: torch.dtype,
+) -> torch.Tensor:
+    if not img_paths:
+        raise ValueError("img_paths required to fetch IQA scores from cache.")
+    scores = []
+    missing = []
+    for p in img_paths:
+        key = str(p)
+        if key not in cache:
+            missing.append(key)
+        else:
+            scores.append(cache[key])
+    if missing:
+        raise KeyError(f"Missing IQA scores for {len(missing)} image paths in cache.")
+    return torch.tensor(scores, device=device, dtype=dtype)
 
 
 def _compute_apan_loss(
@@ -44,11 +87,13 @@ def _compute_apan_loss(
     criterion_ce: torch.nn.Module,
     binary_keys: list[str],
     multi_keys: dict[str, int],
+    return_per_sample: bool = False,
 ):
     if attrs is None:
-        return None, 0.0, 0.0
+        return (None, 0.0, 0.0, None) if return_per_sample else (None, 0.0, 0.0)
 
     losses = []
+    losses_per_sample = []
     bin_correct = 0
     bin_total = 0
     multi_correct = 0
@@ -61,7 +106,10 @@ def _compute_apan_loss(
         target = _to_tensor(attrs[key], device=device, dtype=torch.float32)
         if pred.shape != target.shape:
             target = target.view_as(pred)
-        losses.append(criterion_bce(pred, target))
+        loss_ps = criterion_bce(pred, target)
+        losses.append(loss_ps.mean())
+        if return_per_sample:
+            losses_per_sample.append(loss_ps.view(loss_ps.size(0), -1).mean(dim=1))
         with torch.no_grad():
             bin_correct += ((pred > 0).float() == target).sum().item()
             bin_total += target.numel()
@@ -75,14 +123,27 @@ def _compute_apan_loss(
             continue
         if (target < 0).any() or (target >= ncls).any():
             continue
-        losses.append(criterion_ce(pred, target))
+        loss_ps = criterion_ce(pred, target)
+        losses.append(loss_ps.mean())
+        if return_per_sample:
+            losses_per_sample.append(loss_ps)
         with torch.no_grad():
             multi_correct += (pred.argmax(dim=1) == target).sum().item()
             multi_total += target.numel()
 
     if not losses:
-        return None, 0.0, 0.0
+        return (None, 0.0, 0.0, None) if return_per_sample else (None, 0.0, 0.0)
     loss = sum(losses) / len(losses)
     bin_acc = bin_correct / bin_total if bin_total > 0 else 0.0
     multi_acc = multi_correct / multi_total if multi_total > 0 else 0.0
-    return loss, bin_acc, multi_acc
+    if not return_per_sample:
+        return loss, bin_acc, multi_acc
+    loss_per_sample = torch.stack(losses_per_sample).mean(dim=0) if losses_per_sample else None
+    return loss, bin_acc, multi_acc, loss_per_sample
+
+
+def _append_metrics_log(log_path: str, payload: dict):
+    os.makedirs(os.path.dirname(log_path) or ".", exist_ok=True)
+    record = {"ts": datetime.now(timezone.utc).isoformat(), **payload}
+    with open(log_path, "a", encoding="utf-8") as f:
+        f.write(json.dumps(record, ensure_ascii=True) + "\n")
