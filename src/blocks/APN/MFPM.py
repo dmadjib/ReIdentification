@@ -85,7 +85,11 @@ class MFPM(nn.Module):
                 feat = F.interpolate(feat, size=(target_h, target_w), mode="bilinear", align_corners=False)
             if i >= len(self.in_proj) or self.in_proj[i].in_channels != feat.shape[1]:
                 proj = nn.Conv2d(feat.shape[1], self.in_channels, kernel_size=1, bias=False)
+                proj = proj.to(device=feat.device, dtype=feat.dtype)
                 self.in_proj.append(proj)
+            else:
+                # Ensure projection matches current device/dtype
+                self.in_proj[i] = self.in_proj[i].to(device=feat.device, dtype=feat.dtype)
             feat = self.in_proj[i](feat)
             fused = feat if fused is None else fused + feat
         return fused
