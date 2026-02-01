@@ -1,0 +1,1630 @@
+/home/pred_biometrie_2025/reid-soft-attributes/.venv/lib/python3.12/site-packages/torchreid/reid/metrics/rank.py:11: UserWarning: Cython evaluation (very fast so highly recommended) is unavailable, now use python evaluation.
+  warnings.warn(
+Device used: cuda
+
+============================================================
+GLOBAL REID NETWORK - TRAINING & EVALUATION PIPELINE
+============================================================
+
+Device: cuda
+
+Step 1: Loading datasets...
+Fichier déjà présent : datasets/gallery_market.mat
+Fichier déjà présent : datasets/market_attribute.mat
+Fichier déjà présent : datasets/duke_attribute.mat
+Step 2: Preparing data transformations...
+Market-1501 train: 12936 images, 751 identities
+Market-1501 train: 12936 images, 751 identities
+Market-1501 gallery: 13115 images, 750 identities
+Market-1501 query: 3368 images, 750 identities
+  Transformations applied via dataset loading
+
+Step 3: Initializing model...
+  Number of classes: 751
+  Total parameters: 460,598,877
+  Trainable parameters: 460,598,877
+Step 4: Computing IQA scores for all images...
+  Computing IQA scores for 11643 images...
+    Loading cache from iqa_cache.npy
+    Progress: 500/11643 (cached: 499, computed: 0)
+    Progress: 1000/11643 (cached: 999, computed: 0)
+    Progress: 1500/11643 (cached: 1499, computed: 0)
+    Progress: 2000/11643 (cached: 1999, computed: 0)
+    Progress: 2500/11643 (cached: 2499, computed: 0)
+    Progress: 3000/11643 (cached: 2999, computed: 0)
+    Progress: 3500/11643 (cached: 3499, computed: 0)
+    Progress: 4000/11643 (cached: 3999, computed: 0)
+    Progress: 4500/11643 (cached: 4499, computed: 0)
+    Progress: 5000/11643 (cached: 4999, computed: 0)
+    Progress: 5500/11643 (cached: 5499, computed: 0)
+    Progress: 6000/11643 (cached: 5999, computed: 0)
+    Progress: 6500/11643 (cached: 6499, computed: 0)
+    Progress: 7000/11643 (cached: 6999, computed: 0)
+    Progress: 7500/11643 (cached: 7499, computed: 0)
+    Progress: 8000/11643 (cached: 7999, computed: 0)
+    Progress: 8500/11643 (cached: 8499, computed: 0)
+    Progress: 9000/11643 (cached: 8999, computed: 0)
+    Progress: 9500/11643 (cached: 9499, computed: 0)
+    Progress: 10000/11643 (cached: 9999, computed: 0)
+    Progress: 10500/11643 (cached: 10499, computed: 0)
+    Progress: 11000/11643 (cached: 10999, computed: 0)
+    Progress: 11500/11643 (cached: 11499, computed: 0)
+    Progress: 11643/11643 (cached: 11642, computed: 0)
+    Saving cache to iqa_cache.npy (total entries: 12936)
+  IQA scores computed for all datasets
+
+Step 5: Training model...
+>>> Phase 1 : Entraînement des branches APN et APAN pendant 50 époques...
+[Phase 1][Epoch 1/50][Batch 100/1456] Loss APN: 6.5065 | Loss Attr: 7.2238 | Loss Total: 13.7304 | Acc APN: 0.00% | Acc APAN Bin: 81.94% | Acc APAN Multi: 66.67%
+[Phase 1][Epoch 1/50][Batch 200/1456] Loss APN: 6.4938 | Loss Attr: 7.4570 | Loss Total: 13.9508 | Acc APN: 0.00% | Acc APAN Bin: 81.94% | Acc APAN Multi: 58.33%
+[Phase 1][Epoch 1/50][Batch 300/1456] Loss APN: 6.1727 | Loss Attr: 9.0778 | Loss Total: 15.2506 | Acc APN: 4.17% | Acc APAN Bin: 76.39% | Acc APAN Multi: 54.17%
+[Phase 1][Epoch 1/50][Batch 400/1456] Loss APN: 5.5761 | Loss Attr: 6.2985 | Loss Total: 11.8746 | Acc APN: 0.00% | Acc APAN Bin: 87.50% | Acc APAN Multi: 54.17%
+[Phase 1][Epoch 1/50][Batch 500/1456] Loss APN: 6.1140 | Loss Attr: 6.1717 | Loss Total: 12.2857 | Acc APN: 0.00% | Acc APAN Bin: 87.50% | Acc APAN Multi: 58.33%
+[Phase 1][Epoch 1/50][Batch 600/1456] Loss APN: 5.2876 | Loss Attr: 4.6812 | Loss Total: 9.9687 | Acc APN: 8.33% | Acc APAN Bin: 91.67% | Acc APAN Multi: 83.33%
+[Phase 1][Epoch 1/50][Batch 700/1456] Loss APN: 5.2691 | Loss Attr: 4.8392 | Loss Total: 10.1083 | Acc APN: 0.00% | Acc APAN Bin: 87.50% | Acc APAN Multi: 75.00%
+[Phase 1][Epoch 1/50][Batch 800/1456] Loss APN: 4.9674 | Loss Attr: 4.0912 | Loss Total: 9.0586 | Acc APN: 2.08% | Acc APAN Bin: 95.83% | Acc APAN Multi: 79.17%
+[Phase 1][Epoch 1/50][Batch 900/1456] Loss APN: 5.1445 | Loss Attr: 5.0348 | Loss Total: 10.1793 | Acc APN: 8.33% | Acc APAN Bin: 86.11% | Acc APAN Multi: 83.33%
+[Phase 1][Epoch 1/50][Batch 1000/1456] Loss APN: 5.0084 | Loss Attr: 6.4571 | Loss Total: 11.4655 | Acc APN: 0.00% | Acc APAN Bin: 88.89% | Acc APAN Multi: 70.83%
+[Phase 1][Epoch 1/50][Batch 1100/1456] Loss APN: 4.8764 | Loss Attr: 6.3635 | Loss Total: 11.2399 | Acc APN: 6.25% | Acc APAN Bin: 86.11% | Acc APAN Multi: 58.33%
+[Phase 1][Epoch 1/50][Batch 1200/1456] Loss APN: 5.2539 | Loss Attr: 5.5414 | Loss Total: 10.7953 | Acc APN: 2.08% | Acc APAN Bin: 88.89% | Acc APAN Multi: 58.33%
+[Phase 1][Epoch 1/50][Batch 1300/1456] Loss APN: 4.1922 | Loss Attr: 2.9751 | Loss Total: 7.1674 | Acc APN: 12.50% | Acc APAN Bin: 93.06% | Acc APAN Multi: 87.50%
+[Phase 1][Epoch 1/50][Batch 1400/1456] Loss APN: 3.3201 | Loss Attr: 3.5545 | Loss Total: 6.8745 | Acc APN: 33.33% | Acc APAN Bin: 91.67% | Acc APAN Multi: 83.33%
+[Phase 1][Epoch 1/50] Avg Loss: 10.8563 | Avg APN: 5.2579 | Avg Attr: 5.5983 | Time: 318.3s
+[Phase 1][Epoch 2/50][Batch 100/1456] Loss APN: 4.3676 | Loss Attr: 4.9341 | Loss Total: 9.3016 | Acc APN: 8.33% | Acc APAN Bin: 93.06% | Acc APAN Multi: 58.33%
+[Phase 1][Epoch 2/50][Batch 200/1456] Loss APN: 2.6355 | Loss Attr: 3.9629 | Loss Total: 6.5984 | Acc APN: 66.67% | Acc APAN Bin: 87.50% | Acc APAN Multi: 87.50%
+[Phase 1][Epoch 2/50][Batch 300/1456] Loss APN: 2.4654 | Loss Attr: 4.3918 | Loss Total: 6.8573 | Acc APN: 58.33% | Acc APAN Bin: 88.89% | Acc APAN Multi: 91.67%
+[Phase 1][Epoch 2/50][Batch 400/1456] Loss APN: 3.5753 | Loss Attr: 4.3709 | Loss Total: 7.9462 | Acc APN: 27.08% | Acc APAN Bin: 88.89% | Acc APAN Multi: 75.00%
+[Phase 1][Epoch 2/50][Batch 500/1456] Loss APN: 1.9397 | Loss Attr: 3.3987 | Loss Total: 5.3384 | Acc APN: 79.17% | Acc APAN Bin: 90.28% | Acc APAN Multi: 83.33%
+[Phase 1][Epoch 2/50][Batch 600/1456] Loss APN: 2.9110 | Loss Attr: 3.7054 | Loss Total: 6.6164 | Acc APN: 45.83% | Acc APAN Bin: 87.50% | Acc APAN Multi: 83.33%
+[Phase 1][Epoch 2/50][Batch 700/1456] Loss APN: 2.8667 | Loss Attr: 4.1726 | Loss Total: 7.0392 | Acc APN: 54.17% | Acc APAN Bin: 90.28% | Acc APAN Multi: 83.33%
+[Phase 1][Epoch 2/50][Batch 800/1456] Loss APN: 2.4650 | Loss Attr: 2.6438 | Loss Total: 5.1088 | Acc APN: 54.17% | Acc APAN Bin: 95.83% | Acc APAN Multi: 79.17%
+[Phase 1][Epoch 2/50][Batch 900/1456] Loss APN: 2.1535 | Loss Attr: 2.9813 | Loss Total: 5.1347 | Acc APN: 60.42% | Acc APAN Bin: 95.83% | Acc APAN Multi: 87.50%
+[Phase 1][Epoch 2/50][Batch 1000/1456] Loss APN: 3.3826 | Loss Attr: 3.8342 | Loss Total: 7.2168 | Acc APN: 35.42% | Acc APAN Bin: 88.89% | Acc APAN Multi: 87.50%
+[Phase 1][Epoch 2/50][Batch 1100/1456] Loss APN: 2.6109 | Loss Attr: 3.8621 | Loss Total: 6.4730 | Acc APN: 41.67% | Acc APAN Bin: 90.28% | Acc APAN Multi: 83.33%
+[Phase 1][Epoch 2/50][Batch 1200/1456] Loss APN: 2.6732 | Loss Attr: 3.0442 | Loss Total: 5.7175 | Acc APN: 39.58% | Acc APAN Bin: 97.22% | Acc APAN Multi: 79.17%
+[Phase 1][Epoch 2/50][Batch 1300/1456] Loss APN: 2.8678 | Loss Attr: 3.2271 | Loss Total: 6.0949 | Acc APN: 25.00% | Acc APAN Bin: 94.44% | Acc APAN Multi: 79.17%
+[Phase 1][Epoch 2/50][Batch 1400/1456] Loss APN: 1.7421 | Loss Attr: 4.0573 | Loss Total: 5.7995 | Acc APN: 64.58% | Acc APAN Bin: 91.67% | Acc APAN Multi: 83.33%
+[Phase 1][Epoch 2/50] Avg Loss: 6.8781 | Avg APN: 3.1064 | Avg Attr: 3.7717 | Time: 317.4s
+[Phase 1][Epoch 3/50][Batch 100/1456] Loss APN: 2.1474 | Loss Attr: 2.2707 | Loss Total: 4.4180 | Acc APN: 52.08% | Acc APAN Bin: 95.83% | Acc APAN Multi: 87.50%
+[Phase 1][Epoch 3/50][Batch 200/1456] Loss APN: 1.7103 | Loss Attr: 2.2668 | Loss Total: 3.9770 | Acc APN: 68.75% | Acc APAN Bin: 95.83% | Acc APAN Multi: 91.67%
+[Phase 1][Epoch 3/50][Batch 300/1456] Loss APN: 1.8321 | Loss Attr: 2.9144 | Loss Total: 4.7464 | Acc APN: 58.33% | Acc APAN Bin: 88.89% | Acc APAN Multi: 95.83%
+[Phase 1][Epoch 3/50][Batch 400/1456] Loss APN: 1.2199 | Loss Attr: 1.9656 | Loss Total: 3.1855 | Acc APN: 72.92% | Acc APAN Bin: 95.83% | Acc APAN Multi: 91.67%
+[Phase 1][Epoch 3/50][Batch 500/1456] Loss APN: 1.9043 | Loss Attr: 2.3373 | Loss Total: 4.2415 | Acc APN: 50.00% | Acc APAN Bin: 93.06% | Acc APAN Multi: 95.83%
+[Phase 1][Epoch 3/50][Batch 600/1456] Loss APN: 1.3702 | Loss Attr: 4.0722 | Loss Total: 5.4424 | Acc APN: 79.17% | Acc APAN Bin: 91.67% | Acc APAN Multi: 75.00%
+[Phase 1][Epoch 3/50][Batch 700/1456] Loss APN: 2.3527 | Loss Attr: 1.7321 | Loss Total: 4.0848 | Acc APN: 58.33% | Acc APAN Bin: 94.44% | Acc APAN Multi: 91.67%
+[Phase 1][Epoch 3/50][Batch 800/1456] Loss APN: 1.3466 | Loss Attr: 1.8070 | Loss Total: 3.1536 | Acc APN: 75.00% | Acc APAN Bin: 95.83% | Acc APAN Multi: 95.83%
+[Phase 1][Epoch 3/50][Batch 900/1456] Loss APN: 1.7040 | Loss Attr: 2.6591 | Loss Total: 4.3631 | Acc APN: 62.50% | Acc APAN Bin: 91.67% | Acc APAN Multi: 79.17%
+[Phase 1][Epoch 3/50][Batch 1000/1456] Loss APN: 1.6930 | Loss Attr: 2.3798 | Loss Total: 4.0728 | Acc APN: 50.00% | Acc APAN Bin: 94.44% | Acc APAN Multi: 91.67%
+[Phase 1][Epoch 3/50][Batch 1100/1456] Loss APN: 1.4132 | Loss Attr: 1.5849 | Loss Total: 2.9981 | Acc APN: 64.58% | Acc APAN Bin: 95.83% | Acc APAN Multi: 95.83%
+[Phase 1][Epoch 3/50][Batch 1200/1456] Loss APN: 1.9452 | Loss Attr: 2.6776 | Loss Total: 4.6228 | Acc APN: 60.42% | Acc APAN Bin: 95.83% | Acc APAN Multi: 83.33%
+[Phase 1][Epoch 3/50][Batch 1300/1456] Loss APN: 1.3325 | Loss Attr: 2.2948 | Loss Total: 3.6273 | Acc APN: 70.83% | Acc APAN Bin: 93.06% | Acc APAN Multi: 87.50%
+[Phase 1][Epoch 3/50][Batch 1400/1456] Loss APN: 1.2984 | Loss Attr: 2.2975 | Loss Total: 3.5959 | Acc APN: 72.92% | Acc APAN Bin: 91.67% | Acc APAN Multi: 87.50%
+[Phase 1][Epoch 3/50] Avg Loss: 4.4488 | Avg APN: 1.7644 | Avg Attr: 2.6844 | Time: 316.9s
+[Phase 1][Epoch 4/50][Batch 100/1456] Loss APN: 1.5149 | Loss Attr: 1.5663 | Loss Total: 3.0811 | Acc APN: 60.42% | Acc APAN Bin: 97.22% | Acc APAN Multi: 95.83%
+[Phase 1][Epoch 4/50][Batch 200/1456] Loss APN: 1.1805 | Loss Attr: 2.4705 | Loss Total: 3.6510 | Acc APN: 87.50% | Acc APAN Bin: 95.83% | Acc APAN Multi: 91.67%
+[Phase 1][Epoch 4/50][Batch 300/1456] Loss APN: 0.9536 | Loss Attr: 3.2577 | Loss Total: 4.2113 | Acc APN: 72.92% | Acc APAN Bin: 91.67% | Acc APAN Multi: 87.50%
+[Phase 1][Epoch 4/50][Batch 400/1456] Loss APN: 1.0224 | Loss Attr: 1.9379 | Loss Total: 2.9603 | Acc APN: 68.75% | Acc APAN Bin: 95.83% | Acc APAN Multi: 79.17%
+[Phase 1][Epoch 4/50][Batch 500/1456] Loss APN: 0.6407 | Loss Attr: 1.7727 | Loss Total: 2.4133 | Acc APN: 95.83% | Acc APAN Bin: 100.00% | Acc APAN Multi: 83.33%
+[Phase 1][Epoch 4/50][Batch 600/1456] Loss APN: 1.5324 | Loss Attr: 1.1884 | Loss Total: 2.7208 | Acc APN: 79.17% | Acc APAN Bin: 98.61% | Acc APAN Multi: 91.67%
+[Phase 1][Epoch 4/50][Batch 700/1456] Loss APN: 1.3420 | Loss Attr: 1.6380 | Loss Total: 2.9800 | Acc APN: 62.50% | Acc APAN Bin: 98.61% | Acc APAN Multi: 91.67%
+[Phase 1][Epoch 4/50][Batch 800/1456] Loss APN: 0.9499 | Loss Attr: 1.5711 | Loss Total: 2.5209 | Acc APN: 75.00% | Acc APAN Bin: 97.22% | Acc APAN Multi: 91.67%
+[Phase 1][Epoch 4/50][Batch 900/1456] Loss APN: 1.3249 | Loss Attr: 2.7086 | Loss Total: 4.0335 | Acc APN: 75.00% | Acc APAN Bin: 98.61% | Acc APAN Multi: 79.17%
+[Phase 1][Epoch 4/50][Batch 1000/1456] Loss APN: 0.5698 | Loss Attr: 1.6724 | Loss Total: 2.2422 | Acc APN: 85.42% | Acc APAN Bin: 94.44% | Acc APAN Multi: 91.67%
+[Phase 1][Epoch 4/50][Batch 1100/1456] Loss APN: 0.5694 | Loss Attr: 1.6433 | Loss Total: 2.2128 | Acc APN: 91.67% | Acc APAN Bin: 93.06% | Acc APAN Multi: 95.83%
+[Phase 1][Epoch 4/50][Batch 1200/1456] Loss APN: 1.5405 | Loss Attr: 1.5780 | Loss Total: 3.1184 | Acc APN: 72.92% | Acc APAN Bin: 98.61% | Acc APAN Multi: 91.67%
+[Phase 1][Epoch 4/50][Batch 1300/1456] Loss APN: 0.8164 | Loss Attr: 1.5421 | Loss Total: 2.3584 | Acc APN: 70.83% | Acc APAN Bin: 98.61% | Acc APAN Multi: 87.50%
+[Phase 1][Epoch 4/50][Batch 1400/1456] Loss APN: 0.3995 | Loss Attr: 2.0066 | Loss Total: 2.4060 | Acc APN: 91.67% | Acc APAN Bin: 88.89% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 4/50] Avg Loss: 2.8454 | Avg APN: 0.9915 | Avg Attr: 1.8540 | Time: 317.0s
+[Phase 1][Epoch 5/50][Batch 100/1456] Loss APN: 0.4795 | Loss Attr: 1.2731 | Loss Total: 1.7526 | Acc APN: 87.50% | Acc APAN Bin: 95.83% | Acc APAN Multi: 95.83%
+[Phase 1][Epoch 5/50][Batch 200/1456] Loss APN: 0.5752 | Loss Attr: 1.3825 | Loss Total: 1.9577 | Acc APN: 89.58% | Acc APAN Bin: 95.83% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 5/50][Batch 300/1456] Loss APN: 1.2197 | Loss Attr: 1.1093 | Loss Total: 2.3290 | Acc APN: 60.42% | Acc APAN Bin: 97.22% | Acc APAN Multi: 95.83%
+[Phase 1][Epoch 5/50][Batch 400/1456] Loss APN: 0.6969 | Loss Attr: 0.6415 | Loss Total: 1.3384 | Acc APN: 87.50% | Acc APAN Bin: 100.00% | Acc APAN Multi: 95.83%
+[Phase 1][Epoch 5/50][Batch 500/1456] Loss APN: 0.6437 | Loss Attr: 1.6649 | Loss Total: 2.3086 | Acc APN: 83.33% | Acc APAN Bin: 97.22% | Acc APAN Multi: 91.67%
+[Phase 1][Epoch 5/50][Batch 600/1456] Loss APN: 0.3860 | Loss Attr: 1.1143 | Loss Total: 1.5003 | Acc APN: 91.67% | Acc APAN Bin: 100.00% | Acc APAN Multi: 95.83%
+[Phase 1][Epoch 5/50][Batch 700/1456] Loss APN: 0.3639 | Loss Attr: 1.3330 | Loss Total: 1.6969 | Acc APN: 97.92% | Acc APAN Bin: 97.22% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 5/50][Batch 800/1456] Loss APN: 0.4218 | Loss Attr: 0.6806 | Loss Total: 1.1023 | Acc APN: 93.75% | Acc APAN Bin: 98.61% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 5/50][Batch 900/1456] Loss APN: 0.4821 | Loss Attr: 1.5248 | Loss Total: 2.0069 | Acc APN: 85.42% | Acc APAN Bin: 97.22% | Acc APAN Multi: 91.67%
+[Phase 1][Epoch 5/50][Batch 1000/1456] Loss APN: 0.5281 | Loss Attr: 0.7153 | Loss Total: 1.2434 | Acc APN: 83.33% | Acc APAN Bin: 100.00% | Acc APAN Multi: 95.83%
+[Phase 1][Epoch 5/50][Batch 1100/1456] Loss APN: 0.9043 | Loss Attr: 1.1319 | Loss Total: 2.0362 | Acc APN: 75.00% | Acc APAN Bin: 98.61% | Acc APAN Multi: 95.83%
+[Phase 1][Epoch 5/50][Batch 1200/1456] Loss APN: 1.0263 | Loss Attr: 1.5018 | Loss Total: 2.5281 | Acc APN: 64.58% | Acc APAN Bin: 97.22% | Acc APAN Multi: 95.83%
+[Phase 1][Epoch 5/50][Batch 1300/1456] Loss APN: 0.2629 | Loss Attr: 0.5092 | Loss Total: 0.7721 | Acc APN: 87.50% | Acc APAN Bin: 97.22% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 5/50][Batch 1400/1456] Loss APN: 0.1885 | Loss Attr: 0.8046 | Loss Total: 0.9931 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 95.83%
+[Phase 1][Epoch 5/50] Avg Loss: 1.8894 | Avg APN: 0.5972 | Avg Attr: 1.2922 | Time: 317.0s
+Saving branches to checkpoints/apn_epoch_5.pth and checkpoints/apan_epoch_5.pth...
+[Phase 1][Epoch 5] Quick evaluation on train set:
+[Phase1-Epoch5] Rank-1: 0.05% | mAP: 0.29% | APN Acc: 95.68% | Global Acc: 0.05% | APAN Bin Acc: 0.00% | APAN Multi Acc: 0.00% | Loss: 6.6960
+[Phase 1][Epoch 6/50][Batch 100/1456] Loss APN: 0.4878 | Loss Attr: 0.7046 | Loss Total: 1.1925 | Acc APN: 87.50% | Acc APAN Bin: 98.61% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 6/50][Batch 200/1456] Loss APN: 0.3939 | Loss Attr: 1.1123 | Loss Total: 1.5062 | Acc APN: 93.75% | Acc APAN Bin: 97.22% | Acc APAN Multi: 95.83%
+[Phase 1][Epoch 6/50][Batch 300/1456] Loss APN: 0.6467 | Loss Attr: 0.7718 | Loss Total: 1.4184 | Acc APN: 81.25% | Acc APAN Bin: 98.61% | Acc APAN Multi: 95.83%
+[Phase 1][Epoch 6/50][Batch 400/1456] Loss APN: 0.3855 | Loss Attr: 1.0922 | Loss Total: 1.4777 | Acc APN: 91.67% | Acc APAN Bin: 100.00% | Acc APAN Multi: 87.50%
+[Phase 1][Epoch 6/50][Batch 500/1456] Loss APN: 0.2753 | Loss Attr: 0.7607 | Loss Total: 1.0360 | Acc APN: 97.92% | Acc APAN Bin: 100.00% | Acc APAN Multi: 95.83%
+[Phase 1][Epoch 6/50][Batch 600/1456] Loss APN: 0.1920 | Loss Attr: 0.5112 | Loss Total: 0.7032 | Acc APN: 97.92% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 6/50][Batch 700/1456] Loss APN: 0.2032 | Loss Attr: 0.7781 | Loss Total: 0.9813 | Acc APN: 95.83% | Acc APAN Bin: 98.61% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 6/50][Batch 800/1456] Loss APN: 0.4374 | Loss Attr: 1.1144 | Loss Total: 1.5518 | Acc APN: 87.50% | Acc APAN Bin: 98.61% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 6/50][Batch 900/1456] Loss APN: 0.1491 | Loss Attr: 1.3292 | Loss Total: 1.4783 | Acc APN: 97.92% | Acc APAN Bin: 95.83% | Acc APAN Multi: 95.83%
+[Phase 1][Epoch 6/50][Batch 1000/1456] Loss APN: 0.2519 | Loss Attr: 0.4576 | Loss Total: 0.7095 | Acc APN: 95.83% | Acc APAN Bin: 98.61% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 6/50][Batch 1100/1456] Loss APN: 0.6567 | Loss Attr: 0.8851 | Loss Total: 1.5418 | Acc APN: 85.42% | Acc APAN Bin: 97.22% | Acc APAN Multi: 95.83%
+[Phase 1][Epoch 6/50][Batch 1200/1456] Loss APN: 0.5191 | Loss Attr: 0.2789 | Loss Total: 0.7980 | Acc APN: 85.42% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 6/50][Batch 1300/1456] Loss APN: 0.4364 | Loss Attr: 0.5729 | Loss Total: 1.0094 | Acc APN: 85.42% | Acc APAN Bin: 98.61% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 6/50][Batch 1400/1456] Loss APN: 0.3656 | Loss Attr: 1.7631 | Loss Total: 2.1286 | Acc APN: 87.50% | Acc APAN Bin: 95.83% | Acc APAN Multi: 87.50%
+[Phase 1][Epoch 6/50] Avg Loss: 1.2715 | Avg APN: 0.3831 | Avg Attr: 0.8884 | Time: 317.5s
+[Phase 1][Epoch 7/50][Batch 100/1456] Loss APN: 0.2663 | Loss Attr: 0.2552 | Loss Total: 0.5215 | Acc APN: 91.67% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 7/50][Batch 200/1456] Loss APN: 0.0811 | Loss Attr: 0.2132 | Loss Total: 0.2943 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 7/50][Batch 300/1456] Loss APN: 0.3799 | Loss Attr: 0.4411 | Loss Total: 0.8211 | Acc APN: 91.67% | Acc APAN Bin: 100.00% | Acc APAN Multi: 95.83%
+[Phase 1][Epoch 7/50][Batch 400/1456] Loss APN: 0.2816 | Loss Attr: 0.3254 | Loss Total: 0.6070 | Acc APN: 87.50% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 7/50][Batch 500/1456] Loss APN: 0.1359 | Loss Attr: 0.6573 | Loss Total: 0.7931 | Acc APN: 100.00% | Acc APAN Bin: 98.61% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 7/50][Batch 600/1456] Loss APN: 0.2139 | Loss Attr: 0.2597 | Loss Total: 0.4736 | Acc APN: 100.00% | Acc APAN Bin: 98.61% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 7/50][Batch 700/1456] Loss APN: 0.2284 | Loss Attr: 0.6606 | Loss Total: 0.8890 | Acc APN: 95.83% | Acc APAN Bin: 98.61% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 7/50][Batch 800/1456] Loss APN: 0.5918 | Loss Attr: 1.3285 | Loss Total: 1.9203 | Acc APN: 87.50% | Acc APAN Bin: 97.22% | Acc APAN Multi: 91.67%
+[Phase 1][Epoch 7/50][Batch 900/1456] Loss APN: 0.5608 | Loss Attr: 0.4350 | Loss Total: 0.9958 | Acc APN: 81.25% | Acc APAN Bin: 97.22% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 7/50][Batch 1000/1456] Loss APN: 0.2895 | Loss Attr: 0.4083 | Loss Total: 0.6978 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 95.83%
+[Phase 1][Epoch 7/50][Batch 1100/1456] Loss APN: 0.5152 | Loss Attr: 0.4163 | Loss Total: 0.9315 | Acc APN: 83.33% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 7/50][Batch 1200/1456] Loss APN: 0.3543 | Loss Attr: 0.4300 | Loss Total: 0.7843 | Acc APN: 87.50% | Acc APAN Bin: 98.61% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 7/50][Batch 1300/1456] Loss APN: 0.1585 | Loss Attr: 0.6467 | Loss Total: 0.8052 | Acc APN: 95.83% | Acc APAN Bin: 100.00% | Acc APAN Multi: 95.83%
+[Phase 1][Epoch 7/50][Batch 1400/1456] Loss APN: 0.2365 | Loss Attr: 0.4002 | Loss Total: 0.6367 | Acc APN: 97.92% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 7/50] Avg Loss: 0.9326 | Avg APN: 0.2741 | Avg Attr: 0.6585 | Time: 319.4s
+[Phase 1][Epoch 8/50][Batch 100/1456] Loss APN: 0.0485 | Loss Attr: 0.7976 | Loss Total: 0.8461 | Acc APN: 100.00% | Acc APAN Bin: 98.61% | Acc APAN Multi: 91.67%
+[Phase 1][Epoch 8/50][Batch 200/1456] Loss APN: 0.8167 | Loss Attr: 1.2335 | Loss Total: 2.0502 | Acc APN: 81.25% | Acc APAN Bin: 98.61% | Acc APAN Multi: 95.83%
+[Phase 1][Epoch 8/50][Batch 300/1456] Loss APN: 0.0693 | Loss Attr: 0.4156 | Loss Total: 0.4849 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 8/50][Batch 400/1456] Loss APN: 0.0830 | Loss Attr: 0.1563 | Loss Total: 0.2393 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 8/50][Batch 500/1456] Loss APN: 0.1012 | Loss Attr: 0.1880 | Loss Total: 0.2892 | Acc APN: 95.83% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 8/50][Batch 600/1456] Loss APN: 0.0309 | Loss Attr: 0.0999 | Loss Total: 0.1308 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 8/50][Batch 700/1456] Loss APN: 0.0905 | Loss Attr: 0.4780 | Loss Total: 0.5685 | Acc APN: 100.00% | Acc APAN Bin: 98.61% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 8/50][Batch 800/1456] Loss APN: 0.0685 | Loss Attr: 0.6020 | Loss Total: 0.6705 | Acc APN: 100.00% | Acc APAN Bin: 98.61% | Acc APAN Multi: 95.83%
+[Phase 1][Epoch 8/50][Batch 900/1456] Loss APN: 0.1715 | Loss Attr: 0.2151 | Loss Total: 0.3866 | Acc APN: 97.92% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 8/50][Batch 1000/1456] Loss APN: 1.0231 | Loss Attr: 1.3575 | Loss Total: 2.3806 | Acc APN: 66.67% | Acc APAN Bin: 97.22% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 8/50][Batch 1100/1456] Loss APN: 0.2388 | Loss Attr: 0.5890 | Loss Total: 0.8278 | Acc APN: 89.58% | Acc APAN Bin: 98.61% | Acc APAN Multi: 95.83%
+[Phase 1][Epoch 8/50][Batch 1200/1456] Loss APN: 0.2165 | Loss Attr: 1.5111 | Loss Total: 1.7276 | Acc APN: 97.92% | Acc APAN Bin: 95.83% | Acc APAN Multi: 87.50%
+[Phase 1][Epoch 8/50][Batch 1300/1456] Loss APN: 0.0341 | Loss Attr: 0.3809 | Loss Total: 0.4150 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 95.83%
+[Phase 1][Epoch 8/50][Batch 1400/1456] Loss APN: 0.0535 | Loss Attr: 0.3452 | Loss Total: 0.3987 | Acc APN: 100.00% | Acc APAN Bin: 97.22% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 8/50] Avg Loss: 0.7335 | Avg APN: 0.2041 | Avg Attr: 0.5294 | Time: 319.5s
+[Phase 1][Epoch 9/50][Batch 100/1456] Loss APN: 0.1127 | Loss Attr: 0.2580 | Loss Total: 0.3707 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 95.83%
+[Phase 1][Epoch 9/50][Batch 200/1456] Loss APN: 0.0326 | Loss Attr: 0.1443 | Loss Total: 0.1770 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 9/50][Batch 300/1456] Loss APN: 0.0663 | Loss Attr: 0.2425 | Loss Total: 0.3088 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 9/50][Batch 400/1456] Loss APN: 0.0610 | Loss Attr: 0.1423 | Loss Total: 0.2034 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 9/50][Batch 500/1456] Loss APN: 0.1128 | Loss Attr: 0.4441 | Loss Total: 0.5569 | Acc APN: 100.00% | Acc APAN Bin: 97.22% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 9/50][Batch 600/1456] Loss APN: 0.0316 | Loss Attr: 0.2288 | Loss Total: 0.2604 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 9/50][Batch 700/1456] Loss APN: 0.2162 | Loss Attr: 0.1089 | Loss Total: 0.3251 | Acc APN: 91.67% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 9/50][Batch 800/1456] Loss APN: 0.2067 | Loss Attr: 0.6897 | Loss Total: 0.8964 | Acc APN: 87.50% | Acc APAN Bin: 95.83% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 9/50][Batch 900/1456] Loss APN: 0.2161 | Loss Attr: 0.1038 | Loss Total: 0.3199 | Acc APN: 93.75% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 9/50][Batch 1000/1456] Loss APN: 0.0710 | Loss Attr: 0.5217 | Loss Total: 0.5927 | Acc APN: 100.00% | Acc APAN Bin: 98.61% | Acc APAN Multi: 95.83%
+[Phase 1][Epoch 9/50][Batch 1100/1456] Loss APN: 0.1770 | Loss Attr: 0.4367 | Loss Total: 0.6137 | Acc APN: 95.83% | Acc APAN Bin: 100.00% | Acc APAN Multi: 95.83%
+[Phase 1][Epoch 9/50][Batch 1200/1456] Loss APN: 0.0376 | Loss Attr: 0.1712 | Loss Total: 0.2088 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 9/50][Batch 1300/1456] Loss APN: 0.0520 | Loss Attr: 0.2703 | Loss Total: 0.3223 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 9/50][Batch 1400/1456] Loss APN: 0.1682 | Loss Attr: 0.1138 | Loss Total: 0.2820 | Acc APN: 93.75% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 9/50] Avg Loss: 0.5809 | Avg APN: 0.1678 | Avg Attr: 0.4132 | Time: 315.1s
+[Phase 1][Epoch 10/50][Batch 100/1456] Loss APN: 0.0171 | Loss Attr: 0.1225 | Loss Total: 0.1396 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 10/50][Batch 200/1456] Loss APN: 0.0797 | Loss Attr: 0.2452 | Loss Total: 0.3249 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 95.83%
+[Phase 1][Epoch 10/50][Batch 300/1456] Loss APN: 0.0290 | Loss Attr: 0.1448 | Loss Total: 0.1739 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 10/50][Batch 400/1456] Loss APN: 0.0409 | Loss Attr: 0.1293 | Loss Total: 0.1702 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 10/50][Batch 500/1456] Loss APN: 0.1618 | Loss Attr: 0.2244 | Loss Total: 0.3862 | Acc APN: 95.83% | Acc APAN Bin: 98.61% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 10/50][Batch 600/1456] Loss APN: 0.1907 | Loss Attr: 0.3008 | Loss Total: 0.4915 | Acc APN: 95.83% | Acc APAN Bin: 98.61% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 10/50][Batch 700/1456] Loss APN: 0.2108 | Loss Attr: 0.2039 | Loss Total: 0.4147 | Acc APN: 93.75% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 10/50][Batch 800/1456] Loss APN: 0.0465 | Loss Attr: 0.1153 | Loss Total: 0.1617 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 10/50][Batch 900/1456] Loss APN: 0.0367 | Loss Attr: 0.3314 | Loss Total: 0.3681 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 95.83%
+[Phase 1][Epoch 10/50][Batch 1000/1456] Loss APN: 0.0880 | Loss Attr: 0.3871 | Loss Total: 0.4750 | Acc APN: 100.00% | Acc APAN Bin: 98.61% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 10/50][Batch 1100/1456] Loss APN: 0.0797 | Loss Attr: 0.4703 | Loss Total: 0.5500 | Acc APN: 100.00% | Acc APAN Bin: 98.61% | Acc APAN Multi: 95.83%
+[Phase 1][Epoch 10/50][Batch 1200/1456] Loss APN: 0.0432 | Loss Attr: 0.2177 | Loss Total: 0.2609 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 10/50][Batch 1300/1456] Loss APN: 0.1055 | Loss Attr: 1.1364 | Loss Total: 1.2420 | Acc APN: 97.92% | Acc APAN Bin: 98.61% | Acc APAN Multi: 87.50%
+[Phase 1][Epoch 10/50][Batch 1400/1456] Loss APN: 0.2132 | Loss Attr: 0.6300 | Loss Total: 0.8432 | Acc APN: 91.67% | Acc APAN Bin: 98.61% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 10/50] Avg Loss: 0.4680 | Avg APN: 0.1370 | Avg Attr: 0.3310 | Time: 314.8s
+Saving branches to checkpoints/apn_epoch_10.pth and checkpoints/apan_epoch_10.pth...
+[Phase 1][Epoch 10] Quick evaluation on train set:
+[Phase1-Epoch10] Rank-1: 0.05% | mAP: 0.28% | APN Acc: 98.93% | Global Acc: 0.05% | APAN Bin Acc: 0.00% | APAN Multi Acc: 0.00% | Loss: 6.6794
+[Phase 1][Epoch 11/50][Batch 100/1456] Loss APN: 0.0896 | Loss Attr: 0.1387 | Loss Total: 0.2283 | Acc APN: 97.92% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 11/50][Batch 200/1456] Loss APN: 0.0789 | Loss Attr: 0.0803 | Loss Total: 0.1592 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 11/50][Batch 300/1456] Loss APN: 0.1733 | Loss Attr: 0.2496 | Loss Total: 0.4228 | Acc APN: 93.75% | Acc APAN Bin: 100.00% | Acc APAN Multi: 95.83%
+[Phase 1][Epoch 11/50][Batch 400/1456] Loss APN: 0.0449 | Loss Attr: 0.0674 | Loss Total: 0.1123 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 11/50][Batch 500/1456] Loss APN: 0.0281 | Loss Attr: 0.1349 | Loss Total: 0.1630 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 11/50][Batch 600/1456] Loss APN: 0.0861 | Loss Attr: 0.0975 | Loss Total: 0.1837 | Acc APN: 97.92% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 11/50][Batch 700/1456] Loss APN: 0.1244 | Loss Attr: 0.1450 | Loss Total: 0.2693 | Acc APN: 97.92% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 11/50][Batch 800/1456] Loss APN: 0.0574 | Loss Attr: 0.0359 | Loss Total: 0.0933 | Acc APN: 97.92% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 11/50][Batch 900/1456] Loss APN: 0.0114 | Loss Attr: 0.3450 | Loss Total: 0.3564 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 11/50][Batch 1000/1456] Loss APN: 0.0913 | Loss Attr: 0.3517 | Loss Total: 0.4430 | Acc APN: 100.00% | Acc APAN Bin: 97.22% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 11/50][Batch 1100/1456] Loss APN: 0.3418 | Loss Attr: 0.6627 | Loss Total: 1.0045 | Acc APN: 85.42% | Acc APAN Bin: 98.61% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 11/50][Batch 1200/1456] Loss APN: 0.1296 | Loss Attr: 0.3417 | Loss Total: 0.4713 | Acc APN: 95.83% | Acc APAN Bin: 98.61% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 11/50][Batch 1300/1456] Loss APN: 0.1642 | Loss Attr: 1.0523 | Loss Total: 1.2165 | Acc APN: 95.83% | Acc APAN Bin: 98.61% | Acc APAN Multi: 95.83%
+[Phase 1][Epoch 11/50][Batch 1400/1456] Loss APN: 0.4107 | Loss Attr: 0.0935 | Loss Total: 0.5042 | Acc APN: 87.50% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 11/50] Avg Loss: 0.4389 | Avg APN: 0.1167 | Avg Attr: 0.3222 | Time: 315.1s
+[Phase 1][Epoch 12/50][Batch 100/1456] Loss APN: 0.0536 | Loss Attr: 0.0809 | Loss Total: 0.1345 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 12/50][Batch 200/1456] Loss APN: 0.0366 | Loss Attr: 0.0868 | Loss Total: 0.1235 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 12/50][Batch 300/1456] Loss APN: 0.0127 | Loss Attr: 0.1647 | Loss Total: 0.1774 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 12/50][Batch 400/1456] Loss APN: 0.0595 | Loss Attr: 0.0666 | Loss Total: 0.1261 | Acc APN: 97.92% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 12/50][Batch 500/1456] Loss APN: 0.0429 | Loss Attr: 0.1360 | Loss Total: 0.1789 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 12/50][Batch 600/1456] Loss APN: 0.1954 | Loss Attr: 1.1816 | Loss Total: 1.3770 | Acc APN: 89.58% | Acc APAN Bin: 95.83% | Acc APAN Multi: 95.83%
+[Phase 1][Epoch 12/50][Batch 700/1456] Loss APN: 0.0075 | Loss Attr: 0.0370 | Loss Total: 0.0445 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 12/50][Batch 800/1456] Loss APN: 0.2729 | Loss Attr: 0.2283 | Loss Total: 0.5011 | Acc APN: 91.67% | Acc APAN Bin: 100.00% | Acc APAN Multi: 95.83%
+[Phase 1][Epoch 12/50][Batch 900/1456] Loss APN: 0.1076 | Loss Attr: 0.0884 | Loss Total: 0.1959 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 12/50][Batch 1000/1456] Loss APN: 0.0250 | Loss Attr: 0.0737 | Loss Total: 0.0986 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 12/50][Batch 1100/1456] Loss APN: 0.0118 | Loss Attr: 0.0478 | Loss Total: 0.0596 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 12/50][Batch 1200/1456] Loss APN: 0.0736 | Loss Attr: 0.0369 | Loss Total: 0.1105 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 12/50][Batch 1300/1456] Loss APN: 0.4994 | Loss Attr: 0.3486 | Loss Total: 0.8479 | Acc APN: 87.50% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 12/50][Batch 1400/1456] Loss APN: 0.0320 | Loss Attr: 0.1768 | Loss Total: 0.2088 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 12/50] Avg Loss: 0.3293 | Avg APN: 0.0947 | Avg Attr: 0.2346 | Time: 314.9s
+[Phase 1][Epoch 13/50][Batch 100/1456] Loss APN: 0.2236 | Loss Attr: 1.0174 | Loss Total: 1.2410 | Acc APN: 93.75% | Acc APAN Bin: 95.83% | Acc APAN Multi: 95.83%
+[Phase 1][Epoch 13/50][Batch 200/1456] Loss APN: 0.1212 | Loss Attr: 0.1260 | Loss Total: 0.2472 | Acc APN: 97.92% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 13/50][Batch 300/1456] Loss APN: 0.0861 | Loss Attr: 0.1150 | Loss Total: 0.2012 | Acc APN: 95.83% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 13/50][Batch 400/1456] Loss APN: 0.2065 | Loss Attr: 0.3349 | Loss Total: 0.5414 | Acc APN: 93.75% | Acc APAN Bin: 98.61% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 13/50][Batch 500/1456] Loss APN: 0.1132 | Loss Attr: 0.2044 | Loss Total: 0.3176 | Acc APN: 97.92% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 13/50][Batch 600/1456] Loss APN: 0.0159 | Loss Attr: 0.1387 | Loss Total: 0.1547 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 13/50][Batch 700/1456] Loss APN: 0.0845 | Loss Attr: 0.2046 | Loss Total: 0.2891 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 13/50][Batch 800/1456] Loss APN: 0.0204 | Loss Attr: 0.3346 | Loss Total: 0.3550 | Acc APN: 100.00% | Acc APAN Bin: 98.61% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 13/50][Batch 900/1456] Loss APN: 0.0122 | Loss Attr: 0.2271 | Loss Total: 0.2393 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 13/50][Batch 1000/1456] Loss APN: 0.0029 | Loss Attr: 0.0506 | Loss Total: 0.0535 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 13/50][Batch 1100/1456] Loss APN: 0.0371 | Loss Attr: 0.1894 | Loss Total: 0.2265 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 13/50][Batch 1200/1456] Loss APN: 0.2814 | Loss Attr: 0.2247 | Loss Total: 0.5061 | Acc APN: 89.58% | Acc APAN Bin: 98.61% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 13/50][Batch 1300/1456] Loss APN: 0.0951 | Loss Attr: 0.5323 | Loss Total: 0.6274 | Acc APN: 95.83% | Acc APAN Bin: 100.00% | Acc APAN Multi: 95.83%
+[Phase 1][Epoch 13/50][Batch 1400/1456] Loss APN: 0.0284 | Loss Attr: 0.4423 | Loss Total: 0.4708 | Acc APN: 100.00% | Acc APAN Bin: 97.22% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 13/50] Avg Loss: 0.3213 | Avg APN: 0.0855 | Avg Attr: 0.2357 | Time: 314.9s
+[Phase 1][Epoch 14/50][Batch 100/1456] Loss APN: 0.0143 | Loss Attr: 0.1344 | Loss Total: 0.1487 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 95.83%
+[Phase 1][Epoch 14/50][Batch 200/1456] Loss APN: 0.0083 | Loss Attr: 0.0683 | Loss Total: 0.0766 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 14/50][Batch 300/1456] Loss APN: 0.0044 | Loss Attr: 0.1070 | Loss Total: 0.1114 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 14/50][Batch 400/1456] Loss APN: 0.0655 | Loss Attr: 0.1682 | Loss Total: 0.2336 | Acc APN: 97.92% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 14/50][Batch 500/1456] Loss APN: 0.0151 | Loss Attr: 0.0499 | Loss Total: 0.0650 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 14/50][Batch 600/1456] Loss APN: 0.0316 | Loss Attr: 0.1554 | Loss Total: 0.1870 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 14/50][Batch 700/1456] Loss APN: 0.2039 | Loss Attr: 0.9848 | Loss Total: 1.1887 | Acc APN: 91.67% | Acc APAN Bin: 98.61% | Acc APAN Multi: 91.67%
+[Phase 1][Epoch 14/50][Batch 800/1456] Loss APN: 0.1931 | Loss Attr: 0.5023 | Loss Total: 0.6953 | Acc APN: 97.92% | Acc APAN Bin: 98.61% | Acc APAN Multi: 95.83%
+[Phase 1][Epoch 14/50][Batch 900/1456] Loss APN: 0.0791 | Loss Attr: 0.0474 | Loss Total: 0.1265 | Acc APN: 93.75% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 14/50][Batch 1000/1456] Loss APN: 0.0781 | Loss Attr: 0.2975 | Loss Total: 0.3756 | Acc APN: 97.92% | Acc APAN Bin: 100.00% | Acc APAN Multi: 95.83%
+[Phase 1][Epoch 14/50][Batch 1100/1456] Loss APN: 0.0850 | Loss Attr: 0.1679 | Loss Total: 0.2529 | Acc APN: 97.92% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 14/50][Batch 1200/1456] Loss APN: 0.1220 | Loss Attr: 0.5471 | Loss Total: 0.6691 | Acc APN: 91.67% | Acc APAN Bin: 97.22% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 14/50][Batch 1300/1456] Loss APN: 0.0179 | Loss Attr: 0.0852 | Loss Total: 0.1031 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 14/50][Batch 1400/1456] Loss APN: 0.2539 | Loss Attr: 0.1706 | Loss Total: 0.4245 | Acc APN: 95.83% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 14/50] Avg Loss: 0.2816 | Avg APN: 0.0767 | Avg Attr: 0.2050 | Time: 315.0s
+[Phase 1][Epoch 15/50][Batch 100/1456] Loss APN: 0.0137 | Loss Attr: 0.2685 | Loss Total: 0.2822 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 15/50][Batch 200/1456] Loss APN: 0.0071 | Loss Attr: 0.0513 | Loss Total: 0.0584 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 15/50][Batch 300/1456] Loss APN: 0.0214 | Loss Attr: 0.3122 | Loss Total: 0.3335 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 95.83%
+[Phase 1][Epoch 15/50][Batch 400/1456] Loss APN: 0.0544 | Loss Attr: 0.0453 | Loss Total: 0.0997 | Acc APN: 97.92% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 15/50][Batch 500/1456] Loss APN: 0.0035 | Loss Attr: 0.1131 | Loss Total: 0.1166 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 15/50][Batch 600/1456] Loss APN: 0.0290 | Loss Attr: 0.1664 | Loss Total: 0.1955 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 15/50][Batch 700/1456] Loss APN: 0.0649 | Loss Attr: 0.0593 | Loss Total: 0.1242 | Acc APN: 97.92% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 15/50][Batch 800/1456] Loss APN: 0.0554 | Loss Attr: 0.0224 | Loss Total: 0.0778 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 15/50][Batch 900/1456] Loss APN: 0.0111 | Loss Attr: 0.1550 | Loss Total: 0.1661 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 15/50][Batch 1000/1456] Loss APN: 0.0222 | Loss Attr: 0.0328 | Loss Total: 0.0550 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 15/50][Batch 1100/1456] Loss APN: 0.0109 | Loss Attr: 0.0494 | Loss Total: 0.0603 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 15/50][Batch 1200/1456] Loss APN: 0.0183 | Loss Attr: 0.1343 | Loss Total: 0.1526 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 15/50][Batch 1300/1456] Loss APN: 0.0287 | Loss Attr: 0.1747 | Loss Total: 0.2034 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 15/50][Batch 1400/1456] Loss APN: 0.1735 | Loss Attr: 1.0904 | Loss Total: 1.2639 | Acc APN: 93.75% | Acc APAN Bin: 97.22% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 15/50] Avg Loss: 0.2518 | Avg APN: 0.0719 | Avg Attr: 0.1799 | Time: 314.9s
+Saving branches to checkpoints/apn_epoch_15.pth and checkpoints/apan_epoch_15.pth...
+[Phase 1][Epoch 15] Quick evaluation on train set:
+[Phase1-Epoch15] Rank-1: 0.03% | mAP: 0.31% | APN Acc: 99.72% | Global Acc: 0.03% | APAN Bin Acc: 0.00% | APAN Multi Acc: 0.00% | Loss: 6.6752
+[Phase 1][Epoch 16/50][Batch 100/1456] Loss APN: 0.1791 | Loss Attr: 0.5783 | Loss Total: 0.7574 | Acc APN: 93.75% | Acc APAN Bin: 98.61% | Acc APAN Multi: 95.83%
+[Phase 1][Epoch 16/50][Batch 200/1456] Loss APN: 0.0063 | Loss Attr: 0.0749 | Loss Total: 0.0812 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 16/50][Batch 300/1456] Loss APN: 0.0467 | Loss Attr: 0.1263 | Loss Total: 0.1729 | Acc APN: 100.00% | Acc APAN Bin: 98.61% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 16/50][Batch 400/1456] Loss APN: 0.0160 | Loss Attr: 0.0269 | Loss Total: 0.0429 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 16/50][Batch 500/1456] Loss APN: 0.0356 | Loss Attr: 0.3750 | Loss Total: 0.4106 | Acc APN: 100.00% | Acc APAN Bin: 97.22% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 16/50][Batch 600/1456] Loss APN: 0.1381 | Loss Attr: 0.1004 | Loss Total: 0.2385 | Acc APN: 95.83% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 16/50][Batch 700/1456] Loss APN: 0.0298 | Loss Attr: 0.0177 | Loss Total: 0.0475 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 16/50][Batch 800/1456] Loss APN: 0.0321 | Loss Attr: 0.0461 | Loss Total: 0.0781 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 16/50][Batch 900/1456] Loss APN: 0.0170 | Loss Attr: 0.0740 | Loss Total: 0.0910 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 16/50][Batch 1000/1456] Loss APN: 0.0272 | Loss Attr: 0.0933 | Loss Total: 0.1205 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 16/50][Batch 1100/1456] Loss APN: 0.2316 | Loss Attr: 0.1254 | Loss Total: 0.3570 | Acc APN: 91.67% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 16/50][Batch 1200/1456] Loss APN: 0.1142 | Loss Attr: 1.0284 | Loss Total: 1.1426 | Acc APN: 95.83% | Acc APAN Bin: 95.83% | Acc APAN Multi: 91.67%
+[Phase 1][Epoch 16/50][Batch 1300/1456] Loss APN: 0.0659 | Loss Attr: 0.2959 | Loss Total: 0.3618 | Acc APN: 97.92% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 16/50][Batch 1400/1456] Loss APN: 0.1358 | Loss Attr: 0.0997 | Loss Total: 0.2355 | Acc APN: 95.83% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 16/50] Avg Loss: 0.2442 | Avg APN: 0.0685 | Avg Attr: 0.1757 | Time: 316.6s
+[Phase 1][Epoch 17/50][Batch 100/1456] Loss APN: 0.0027 | Loss Attr: 0.1213 | Loss Total: 0.1240 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 17/50][Batch 200/1456] Loss APN: 0.2263 | Loss Attr: 0.0524 | Loss Total: 0.2787 | Acc APN: 91.67% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 17/50][Batch 300/1456] Loss APN: 0.0222 | Loss Attr: 0.1419 | Loss Total: 0.1642 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 17/50][Batch 400/1456] Loss APN: 0.0515 | Loss Attr: 0.2067 | Loss Total: 0.2582 | Acc APN: 97.92% | Acc APAN Bin: 98.61% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 17/50][Batch 500/1456] Loss APN: 0.0143 | Loss Attr: 0.0718 | Loss Total: 0.0861 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 17/50][Batch 600/1456] Loss APN: 0.0026 | Loss Attr: 0.0639 | Loss Total: 0.0665 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 17/50][Batch 700/1456] Loss APN: 0.1417 | Loss Attr: 0.2893 | Loss Total: 0.4310 | Acc APN: 91.67% | Acc APAN Bin: 100.00% | Acc APAN Multi: 95.83%
+[Phase 1][Epoch 17/50][Batch 800/1456] Loss APN: 0.0356 | Loss Attr: 0.3551 | Loss Total: 0.3908 | Acc APN: 100.00% | Acc APAN Bin: 98.61% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 17/50][Batch 900/1456] Loss APN: 0.0110 | Loss Attr: 0.0204 | Loss Total: 0.0314 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 17/50][Batch 1000/1456] Loss APN: 0.0215 | Loss Attr: 0.0758 | Loss Total: 0.0974 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 17/50][Batch 1100/1456] Loss APN: 0.0302 | Loss Attr: 0.0155 | Loss Total: 0.0458 | Acc APN: 97.92% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 17/50][Batch 1200/1456] Loss APN: 0.0099 | Loss Attr: 0.0295 | Loss Total: 0.0394 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 17/50][Batch 1300/1456] Loss APN: 0.2680 | Loss Attr: 0.8401 | Loss Total: 1.1081 | Acc APN: 87.50% | Acc APAN Bin: 100.00% | Acc APAN Multi: 87.50%
+[Phase 1][Epoch 17/50][Batch 1400/1456] Loss APN: 0.0058 | Loss Attr: 0.0798 | Loss Total: 0.0856 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 17/50] Avg Loss: 0.1966 | Avg APN: 0.0587 | Avg Attr: 0.1379 | Time: 316.6s
+[Phase 1][Epoch 18/50][Batch 100/1456] Loss APN: 0.0155 | Loss Attr: 0.3459 | Loss Total: 0.3614 | Acc APN: 100.00% | Acc APAN Bin: 98.61% | Acc APAN Multi: 95.83%
+[Phase 1][Epoch 18/50][Batch 200/1456] Loss APN: 0.0082 | Loss Attr: 0.0639 | Loss Total: 0.0720 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 18/50][Batch 300/1456] Loss APN: 0.0015 | Loss Attr: 0.0173 | Loss Total: 0.0188 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 18/50][Batch 400/1456] Loss APN: 0.0091 | Loss Attr: 0.1196 | Loss Total: 0.1288 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 18/50][Batch 500/1456] Loss APN: 0.0133 | Loss Attr: 0.0348 | Loss Total: 0.0481 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 18/50][Batch 600/1456] Loss APN: 0.0406 | Loss Attr: 0.2217 | Loss Total: 0.2623 | Acc APN: 100.00% | Acc APAN Bin: 98.61% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 18/50][Batch 700/1456] Loss APN: 0.0056 | Loss Attr: 0.2486 | Loss Total: 0.2541 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 95.83%
+[Phase 1][Epoch 18/50][Batch 800/1456] Loss APN: 0.1442 | Loss Attr: 0.0682 | Loss Total: 0.2124 | Acc APN: 97.92% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 18/50][Batch 900/1456] Loss APN: 0.0481 | Loss Attr: 0.0381 | Loss Total: 0.0862 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 18/50][Batch 1000/1456] Loss APN: 0.0415 | Loss Attr: 1.2161 | Loss Total: 1.2575 | Acc APN: 100.00% | Acc APAN Bin: 97.22% | Acc APAN Multi: 95.83%
+[Phase 1][Epoch 18/50][Batch 1100/1456] Loss APN: 0.0211 | Loss Attr: 0.2625 | Loss Total: 0.2835 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 95.83%
+[Phase 1][Epoch 18/50][Batch 1200/1456] Loss APN: 0.0707 | Loss Attr: 0.0404 | Loss Total: 0.1111 | Acc APN: 97.92% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 18/50][Batch 1300/1456] Loss APN: 0.0402 | Loss Attr: 0.3340 | Loss Total: 0.3742 | Acc APN: 97.92% | Acc APAN Bin: 100.00% | Acc APAN Multi: 95.83%
+[Phase 1][Epoch 18/50][Batch 1400/1456] Loss APN: 0.0076 | Loss Attr: 0.1094 | Loss Total: 0.1170 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 18/50] Avg Loss: 0.2281 | Avg APN: 0.0570 | Avg Attr: 0.1711 | Time: 316.8s
+[Phase 1][Epoch 19/50][Batch 100/1456] Loss APN: 0.0101 | Loss Attr: 0.1996 | Loss Total: 0.2097 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 95.83%
+[Phase 1][Epoch 19/50][Batch 200/1456] Loss APN: 0.0038 | Loss Attr: 0.0411 | Loss Total: 0.0449 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 19/50][Batch 300/1456] Loss APN: 0.0341 | Loss Attr: 0.1988 | Loss Total: 0.2329 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 95.83%
+[Phase 1][Epoch 19/50][Batch 400/1456] Loss APN: 0.0020 | Loss Attr: 0.0363 | Loss Total: 0.0383 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 19/50][Batch 500/1456] Loss APN: 0.0384 | Loss Attr: 0.2052 | Loss Total: 0.2436 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 95.83%
+[Phase 1][Epoch 19/50][Batch 600/1456] Loss APN: 0.0050 | Loss Attr: 0.2441 | Loss Total: 0.2491 | Acc APN: 100.00% | Acc APAN Bin: 98.61% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 19/50][Batch 700/1456] Loss APN: 0.0008 | Loss Attr: 0.0241 | Loss Total: 0.0249 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 19/50][Batch 800/1456] Loss APN: 0.0103 | Loss Attr: 0.0515 | Loss Total: 0.0618 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 19/50][Batch 900/1456] Loss APN: 0.0093 | Loss Attr: 0.0659 | Loss Total: 0.0752 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 19/50][Batch 1000/1456] Loss APN: 0.0025 | Loss Attr: 0.0299 | Loss Total: 0.0324 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 19/50][Batch 1100/1456] Loss APN: 0.0094 | Loss Attr: 0.0391 | Loss Total: 0.0485 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 19/50][Batch 1200/1456] Loss APN: 0.0076 | Loss Attr: 0.0360 | Loss Total: 0.0436 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 19/50][Batch 1300/1456] Loss APN: 0.0301 | Loss Attr: 0.0650 | Loss Total: 0.0951 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 19/50][Batch 1400/1456] Loss APN: 0.0317 | Loss Attr: 0.1190 | Loss Total: 0.1507 | Acc APN: 97.92% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 19/50] Avg Loss: 0.1346 | Avg APN: 0.0425 | Avg Attr: 0.0922 | Time: 316.5s
+[Phase 1][Epoch 20/50][Batch 100/1456] Loss APN: 0.0136 | Loss Attr: 0.0147 | Loss Total: 0.0283 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 20/50][Batch 200/1456] Loss APN: 0.0080 | Loss Attr: 0.6456 | Loss Total: 0.6537 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 95.83%
+[Phase 1][Epoch 20/50][Batch 300/1456] Loss APN: 0.0112 | Loss Attr: 0.5813 | Loss Total: 0.5925 | Acc APN: 100.00% | Acc APAN Bin: 98.61% | Acc APAN Multi: 95.83%
+[Phase 1][Epoch 20/50][Batch 400/1456] Loss APN: 0.0020 | Loss Attr: 0.0457 | Loss Total: 0.0477 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 20/50][Batch 500/1456] Loss APN: 0.3059 | Loss Attr: 0.4066 | Loss Total: 0.7126 | Acc APN: 85.42% | Acc APAN Bin: 98.61% | Acc APAN Multi: 95.83%
+[Phase 1][Epoch 20/50][Batch 600/1456] Loss APN: 0.0992 | Loss Attr: 0.2311 | Loss Total: 0.3303 | Acc APN: 95.83% | Acc APAN Bin: 100.00% | Acc APAN Multi: 95.83%
+[Phase 1][Epoch 20/50][Batch 700/1456] Loss APN: 0.0065 | Loss Attr: 0.0399 | Loss Total: 0.0463 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 20/50][Batch 800/1456] Loss APN: 0.0493 | Loss Attr: 0.0281 | Loss Total: 0.0774 | Acc APN: 97.92% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 20/50][Batch 900/1456] Loss APN: 0.0029 | Loss Attr: 0.0195 | Loss Total: 0.0224 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 20/50][Batch 1000/1456] Loss APN: 0.0146 | Loss Attr: 0.5572 | Loss Total: 0.5719 | Acc APN: 100.00% | Acc APAN Bin: 95.83% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 20/50][Batch 1100/1456] Loss APN: 0.0225 | Loss Attr: 0.1451 | Loss Total: 0.1676 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 95.83%
+[Phase 1][Epoch 20/50][Batch 1200/1456] Loss APN: 0.0383 | Loss Attr: 0.0127 | Loss Total: 0.0510 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 20/50][Batch 1300/1456] Loss APN: 0.0085 | Loss Attr: 0.1751 | Loss Total: 0.1836 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 20/50][Batch 1400/1456] Loss APN: 0.0027 | Loss Attr: 0.0175 | Loss Total: 0.0202 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 20/50] Avg Loss: 0.2081 | Avg APN: 0.0563 | Avg Attr: 0.1518 | Time: 316.8s
+Saving branches to checkpoints/apn_epoch_20.pth and checkpoints/apan_epoch_20.pth...
+[Phase 1][Epoch 20] Quick evaluation on train set:
+[Phase1-Epoch20] Rank-1: 0.05% | mAP: 0.29% | APN Acc: 99.85% | Global Acc: 0.05% | APAN Bin Acc: 0.00% | APAN Multi Acc: 0.00% | Loss: 6.6891
+[Phase 1][Epoch 21/50][Batch 100/1456] Loss APN: 0.0902 | Loss Attr: 0.0061 | Loss Total: 0.0963 | Acc APN: 95.83% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 21/50][Batch 200/1456] Loss APN: 0.0045 | Loss Attr: 0.0332 | Loss Total: 0.0377 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 21/50][Batch 300/1456] Loss APN: 0.0073 | Loss Attr: 0.0413 | Loss Total: 0.0485 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 21/50][Batch 400/1456] Loss APN: 0.0578 | Loss Attr: 0.0625 | Loss Total: 0.1203 | Acc APN: 97.92% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 21/50][Batch 500/1456] Loss APN: 0.0098 | Loss Attr: 0.0117 | Loss Total: 0.0216 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 21/50][Batch 600/1456] Loss APN: 0.0009 | Loss Attr: 0.0413 | Loss Total: 0.0422 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 21/50][Batch 700/1456] Loss APN: 0.1554 | Loss Attr: 0.0183 | Loss Total: 0.1737 | Acc APN: 95.83% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 21/50][Batch 800/1456] Loss APN: 0.0040 | Loss Attr: 0.0207 | Loss Total: 0.0247 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 21/50][Batch 900/1456] Loss APN: 0.0021 | Loss Attr: 0.0147 | Loss Total: 0.0169 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 21/50][Batch 1000/1456] Loss APN: 0.0090 | Loss Attr: 0.0155 | Loss Total: 0.0245 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 21/50][Batch 1100/1456] Loss APN: 0.0007 | Loss Attr: 0.0971 | Loss Total: 0.0978 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 21/50][Batch 1200/1456] Loss APN: 0.0264 | Loss Attr: 0.0416 | Loss Total: 0.0681 | Acc APN: 97.92% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 21/50][Batch 1300/1456] Loss APN: 0.0093 | Loss Attr: 0.4565 | Loss Total: 0.4658 | Acc APN: 100.00% | Acc APAN Bin: 98.61% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 21/50][Batch 1400/1456] Loss APN: 0.0591 | Loss Attr: 0.6927 | Loss Total: 0.7518 | Acc APN: 97.92% | Acc APAN Bin: 98.61% | Acc APAN Multi: 95.83%
+[Phase 1][Epoch 21/50] Avg Loss: 0.1428 | Avg APN: 0.0346 | Avg Attr: 0.1081 | Time: 316.5s
+[Phase 1][Epoch 22/50][Batch 100/1456] Loss APN: 0.0092 | Loss Attr: 0.0182 | Loss Total: 0.0274 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 22/50][Batch 200/1456] Loss APN: 0.0030 | Loss Attr: 0.0336 | Loss Total: 0.0366 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 22/50][Batch 300/1456] Loss APN: 0.4133 | Loss Attr: 0.2000 | Loss Total: 0.6133 | Acc APN: 85.42% | Acc APAN Bin: 98.61% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 22/50][Batch 400/1456] Loss APN: 0.0143 | Loss Attr: 0.0102 | Loss Total: 0.0245 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 22/50][Batch 500/1456] Loss APN: 0.0082 | Loss Attr: 0.0270 | Loss Total: 0.0352 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 22/50][Batch 600/1456] Loss APN: 0.0369 | Loss Attr: 0.0703 | Loss Total: 0.1072 | Acc APN: 97.92% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 22/50][Batch 700/1456] Loss APN: 0.0114 | Loss Attr: 0.1500 | Loss Total: 0.1614 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 95.83%
+[Phase 1][Epoch 22/50][Batch 800/1456] Loss APN: 0.0014 | Loss Attr: 0.3030 | Loss Total: 0.3043 | Acc APN: 100.00% | Acc APAN Bin: 98.61% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 22/50][Batch 900/1456] Loss APN: 0.0010 | Loss Attr: 0.0355 | Loss Total: 0.0365 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 22/50][Batch 1000/1456] Loss APN: 0.0605 | Loss Attr: 0.0377 | Loss Total: 0.0982 | Acc APN: 95.83% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 22/50][Batch 1100/1456] Loss APN: 0.0019 | Loss Attr: 0.0103 | Loss Total: 0.0122 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 22/50][Batch 1200/1456] Loss APN: 0.0013 | Loss Attr: 0.0623 | Loss Total: 0.0636 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 22/50][Batch 1300/1456] Loss APN: 0.0309 | Loss Attr: 0.2808 | Loss Total: 0.3117 | Acc APN: 100.00% | Acc APAN Bin: 98.61% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 22/50][Batch 1400/1456] Loss APN: 0.1033 | Loss Attr: 0.1141 | Loss Total: 0.2174 | Acc APN: 95.83% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 22/50] Avg Loss: 0.1681 | Avg APN: 0.0432 | Avg Attr: 0.1248 | Time: 316.5s
+[Phase 1][Epoch 23/50][Batch 100/1456] Loss APN: 0.3059 | Loss Attr: 0.1064 | Loss Total: 0.4123 | Acc APN: 89.58% | Acc APAN Bin: 100.00% | Acc APAN Multi: 95.83%
+[Phase 1][Epoch 23/50][Batch 200/1456] Loss APN: 0.0032 | Loss Attr: 0.0148 | Loss Total: 0.0179 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 23/50][Batch 300/1456] Loss APN: 0.0138 | Loss Attr: 0.0056 | Loss Total: 0.0194 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 23/50][Batch 400/1456] Loss APN: 0.0146 | Loss Attr: 0.0395 | Loss Total: 0.0541 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 23/50][Batch 500/1456] Loss APN: 0.0663 | Loss Attr: 0.0254 | Loss Total: 0.0917 | Acc APN: 97.92% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 23/50][Batch 600/1456] Loss APN: 0.0552 | Loss Attr: 0.2439 | Loss Total: 0.2991 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 23/50][Batch 700/1456] Loss APN: 0.0011 | Loss Attr: 0.0294 | Loss Total: 0.0306 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 23/50][Batch 800/1456] Loss APN: 0.0266 | Loss Attr: 0.0200 | Loss Total: 0.0466 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 23/50][Batch 900/1456] Loss APN: 0.0063 | Loss Attr: 0.0094 | Loss Total: 0.0157 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 23/50][Batch 1000/1456] Loss APN: 0.0616 | Loss Attr: 0.6673 | Loss Total: 0.7290 | Acc APN: 97.92% | Acc APAN Bin: 98.61% | Acc APAN Multi: 91.67%
+[Phase 1][Epoch 23/50][Batch 1100/1456] Loss APN: 0.0066 | Loss Attr: 0.0189 | Loss Total: 0.0255 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 23/50][Batch 1200/1456] Loss APN: 0.0979 | Loss Attr: 0.5629 | Loss Total: 0.6609 | Acc APN: 95.83% | Acc APAN Bin: 97.22% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 23/50][Batch 1300/1456] Loss APN: 0.0069 | Loss Attr: 0.0376 | Loss Total: 0.0445 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 23/50][Batch 1400/1456] Loss APN: 0.0010 | Loss Attr: 0.0201 | Loss Total: 0.0211 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 23/50] Avg Loss: 0.1458 | Avg APN: 0.0456 | Avg Attr: 0.1002 | Time: 316.4s
+[Phase 1][Epoch 24/50][Batch 100/1456] Loss APN: 0.0020 | Loss Attr: 0.2080 | Loss Total: 0.2100 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 95.83%
+[Phase 1][Epoch 24/50][Batch 200/1456] Loss APN: 0.0174 | Loss Attr: 0.0131 | Loss Total: 0.0304 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 24/50][Batch 300/1456] Loss APN: 0.0054 | Loss Attr: 0.0471 | Loss Total: 0.0525 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 24/50][Batch 400/1456] Loss APN: 0.0169 | Loss Attr: 0.0153 | Loss Total: 0.0323 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 24/50][Batch 500/1456] Loss APN: 0.0506 | Loss Attr: 0.0277 | Loss Total: 0.0783 | Acc APN: 97.92% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 24/50][Batch 600/1456] Loss APN: 0.0027 | Loss Attr: 0.0965 | Loss Total: 0.0992 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 24/50][Batch 700/1456] Loss APN: 0.0442 | Loss Attr: 0.0301 | Loss Total: 0.0743 | Acc APN: 97.92% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 24/50][Batch 800/1456] Loss APN: 0.0172 | Loss Attr: 0.0548 | Loss Total: 0.0720 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 24/50][Batch 900/1456] Loss APN: 0.0378 | Loss Attr: 0.0195 | Loss Total: 0.0572 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 24/50][Batch 1000/1456] Loss APN: 0.0061 | Loss Attr: 0.0524 | Loss Total: 0.0585 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 24/50][Batch 1100/1456] Loss APN: 0.0010 | Loss Attr: 0.0288 | Loss Total: 0.0298 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 24/50][Batch 1200/1456] Loss APN: 0.0125 | Loss Attr: 0.0082 | Loss Total: 0.0206 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 24/50][Batch 1300/1456] Loss APN: 0.0020 | Loss Attr: 0.0156 | Loss Total: 0.0176 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 24/50][Batch 1400/1456] Loss APN: 0.0556 | Loss Attr: 0.1124 | Loss Total: 0.1680 | Acc APN: 97.92% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 24/50] Avg Loss: 0.1119 | Avg APN: 0.0298 | Avg Attr: 0.0822 | Time: 320.3s
+[Phase 1][Epoch 25/50][Batch 100/1456] Loss APN: 0.0133 | Loss Attr: 0.0358 | Loss Total: 0.0491 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 25/50][Batch 200/1456] Loss APN: 0.0255 | Loss Attr: 0.1709 | Loss Total: 0.1964 | Acc APN: 100.00% | Acc APAN Bin: 98.61% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 25/50][Batch 300/1456] Loss APN: 0.0017 | Loss Attr: 0.1427 | Loss Total: 0.1443 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 25/50][Batch 400/1456] Loss APN: 0.1009 | Loss Attr: 0.0527 | Loss Total: 0.1536 | Acc APN: 95.83% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 25/50][Batch 500/1456] Loss APN: 0.0312 | Loss Attr: 0.1026 | Loss Total: 0.1337 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 25/50][Batch 600/1456] Loss APN: 0.0048 | Loss Attr: 0.0286 | Loss Total: 0.0334 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 25/50][Batch 700/1456] Loss APN: 0.0650 | Loss Attr: 0.0116 | Loss Total: 0.0765 | Acc APN: 97.92% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 25/50][Batch 800/1456] Loss APN: 0.0051 | Loss Attr: 0.0259 | Loss Total: 0.0309 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 25/50][Batch 900/1456] Loss APN: 0.0071 | Loss Attr: 0.0054 | Loss Total: 0.0125 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 25/50][Batch 1000/1456] Loss APN: 0.0674 | Loss Attr: 0.3905 | Loss Total: 0.4580 | Acc APN: 97.92% | Acc APAN Bin: 98.61% | Acc APAN Multi: 95.83%
+[Phase 1][Epoch 25/50][Batch 1100/1456] Loss APN: 0.0047 | Loss Attr: 0.0604 | Loss Total: 0.0651 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 25/50][Batch 1200/1456] Loss APN: 0.0067 | Loss Attr: 0.0132 | Loss Total: 0.0198 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 25/50][Batch 1300/1456] Loss APN: 0.0119 | Loss Attr: 0.0629 | Loss Total: 0.0748 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 25/50][Batch 1400/1456] Loss APN: 0.0099 | Loss Attr: 0.0874 | Loss Total: 0.0973 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 25/50] Avg Loss: 0.1390 | Avg APN: 0.0373 | Avg Attr: 0.1017 | Time: 320.6s
+Saving branches to checkpoints/apn_epoch_25.pth and checkpoints/apan_epoch_25.pth...
+[Phase 1][Epoch 25] Quick evaluation on train set:
+[Phase1-Epoch25] Rank-1: 0.07% | mAP: 0.33% | APN Acc: 99.89% | Global Acc: 0.07% | APAN Bin Acc: 0.00% | APAN Multi Acc: 0.00% | Loss: 6.6749
+[Phase 1][Epoch 26/50][Batch 100/1456] Loss APN: 0.0011 | Loss Attr: 0.0480 | Loss Total: 0.0491 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 26/50][Batch 200/1456] Loss APN: 0.0091 | Loss Attr: 0.0101 | Loss Total: 0.0192 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 26/50][Batch 300/1456] Loss APN: 0.0037 | Loss Attr: 0.0135 | Loss Total: 0.0172 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 26/50][Batch 400/1456] Loss APN: 0.0029 | Loss Attr: 0.0295 | Loss Total: 0.0323 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 26/50][Batch 500/1456] Loss APN: 0.0178 | Loss Attr: 0.2216 | Loss Total: 0.2394 | Acc APN: 100.00% | Acc APAN Bin: 98.61% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 26/50][Batch 600/1456] Loss APN: 0.0010 | Loss Attr: 0.0116 | Loss Total: 0.0125 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 26/50][Batch 700/1456] Loss APN: 0.0011 | Loss Attr: 0.0029 | Loss Total: 0.0040 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 26/50][Batch 800/1456] Loss APN: 0.0030 | Loss Attr: 0.0925 | Loss Total: 0.0954 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 26/50][Batch 900/1456] Loss APN: 0.0042 | Loss Attr: 0.0087 | Loss Total: 0.0128 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 26/50][Batch 1000/1456] Loss APN: 0.0232 | Loss Attr: 0.0760 | Loss Total: 0.0992 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 26/50][Batch 1100/1456] Loss APN: 0.1041 | Loss Attr: 0.1387 | Loss Total: 0.2428 | Acc APN: 95.83% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 26/50][Batch 1200/1456] Loss APN: 0.0160 | Loss Attr: 0.0657 | Loss Total: 0.0818 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 26/50][Batch 1300/1456] Loss APN: 0.0107 | Loss Attr: 0.0121 | Loss Total: 0.0228 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 26/50][Batch 1400/1456] Loss APN: 0.0158 | Loss Attr: 0.0075 | Loss Total: 0.0232 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 26/50] Avg Loss: 0.1169 | Avg APN: 0.0346 | Avg Attr: 0.0822 | Time: 317.9s
+[Phase 1][Epoch 27/50][Batch 100/1456] Loss APN: 0.0094 | Loss Attr: 0.0101 | Loss Total: 0.0195 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 27/50][Batch 200/1456] Loss APN: 0.0007 | Loss Attr: 0.0055 | Loss Total: 0.0062 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 27/50][Batch 300/1456] Loss APN: 0.0062 | Loss Attr: 0.2028 | Loss Total: 0.2090 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 95.83%
+[Phase 1][Epoch 27/50][Batch 400/1456] Loss APN: 0.3486 | Loss Attr: 0.0039 | Loss Total: 0.3524 | Acc APN: 85.42% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 27/50][Batch 500/1456] Loss APN: 0.0133 | Loss Attr: 0.0806 | Loss Total: 0.0938 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 27/50][Batch 600/1456] Loss APN: 0.0016 | Loss Attr: 0.0228 | Loss Total: 0.0244 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 27/50][Batch 700/1456] Loss APN: 0.1158 | Loss Attr: 0.0880 | Loss Total: 0.2039 | Acc APN: 97.92% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 27/50][Batch 800/1456] Loss APN: 0.0042 | Loss Attr: 0.0351 | Loss Total: 0.0393 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 27/50][Batch 900/1456] Loss APN: 0.0225 | Loss Attr: 0.0058 | Loss Total: 0.0282 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 27/50][Batch 1000/1456] Loss APN: 0.0098 | Loss Attr: 0.3056 | Loss Total: 0.3154 | Acc APN: 100.00% | Acc APAN Bin: 98.61% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 27/50][Batch 1100/1456] Loss APN: 0.0028 | Loss Attr: 0.0549 | Loss Total: 0.0577 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 27/50][Batch 1200/1456] Loss APN: 0.0007 | Loss Attr: 0.0500 | Loss Total: 0.0507 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 27/50][Batch 1300/1456] Loss APN: 0.0080 | Loss Attr: 0.0148 | Loss Total: 0.0228 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 27/50][Batch 1400/1456] Loss APN: 0.0039 | Loss Attr: 0.0189 | Loss Total: 0.0228 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 27/50] Avg Loss: 0.1248 | Avg APN: 0.0332 | Avg Attr: 0.0916 | Time: 317.2s
+[Phase 1][Epoch 28/50][Batch 100/1456] Loss APN: 0.0013 | Loss Attr: 0.0457 | Loss Total: 0.0470 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 28/50][Batch 200/1456] Loss APN: 0.0941 | Loss Attr: 0.1572 | Loss Total: 0.2513 | Acc APN: 95.83% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 28/50][Batch 300/1456] Loss APN: 0.0127 | Loss Attr: 0.0041 | Loss Total: 0.0168 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 28/50][Batch 400/1456] Loss APN: 0.0209 | Loss Attr: 0.0139 | Loss Total: 0.0347 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 28/50][Batch 500/1456] Loss APN: 0.0044 | Loss Attr: 0.0098 | Loss Total: 0.0141 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 28/50][Batch 600/1456] Loss APN: 0.0039 | Loss Attr: 0.0046 | Loss Total: 0.0085 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 28/50][Batch 700/1456] Loss APN: 0.0021 | Loss Attr: 0.0230 | Loss Total: 0.0252 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 28/50][Batch 800/1456] Loss APN: 0.0319 | Loss Attr: 0.0216 | Loss Total: 0.0534 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 28/50][Batch 900/1456] Loss APN: 0.0536 | Loss Attr: 0.0580 | Loss Total: 0.1117 | Acc APN: 97.92% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 28/50][Batch 1000/1456] Loss APN: 0.0030 | Loss Attr: 0.0818 | Loss Total: 0.0848 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 28/50][Batch 1100/1456] Loss APN: 0.0048 | Loss Attr: 0.0295 | Loss Total: 0.0343 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 28/50][Batch 1200/1456] Loss APN: 0.0109 | Loss Attr: 0.6551 | Loss Total: 0.6661 | Acc APN: 100.00% | Acc APAN Bin: 98.61% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 28/50][Batch 1300/1456] Loss APN: 0.0136 | Loss Attr: 0.0068 | Loss Total: 0.0204 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 28/50][Batch 1400/1456] Loss APN: 0.0571 | Loss Attr: 0.0113 | Loss Total: 0.0685 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 28/50] Avg Loss: 0.1231 | Avg APN: 0.0330 | Avg Attr: 0.0901 | Time: 317.2s
+[Phase 1][Epoch 29/50][Batch 100/1456] Loss APN: 0.0169 | Loss Attr: 0.0751 | Loss Total: 0.0920 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 29/50][Batch 200/1456] Loss APN: 0.0078 | Loss Attr: 0.0215 | Loss Total: 0.0293 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 29/50][Batch 300/1456] Loss APN: 0.0061 | Loss Attr: 0.0203 | Loss Total: 0.0264 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 29/50][Batch 400/1456] Loss APN: 0.0203 | Loss Attr: 0.0080 | Loss Total: 0.0282 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 29/50][Batch 500/1456] Loss APN: 0.0081 | Loss Attr: 0.0760 | Loss Total: 0.0842 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 29/50][Batch 600/1456] Loss APN: 0.0036 | Loss Attr: 0.0467 | Loss Total: 0.0503 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 29/50][Batch 700/1456] Loss APN: 0.0003 | Loss Attr: 0.2085 | Loss Total: 0.2088 | Acc APN: 100.00% | Acc APAN Bin: 98.61% | Acc APAN Multi: 95.83%
+[Phase 1][Epoch 29/50][Batch 800/1456] Loss APN: 0.0076 | Loss Attr: 0.0239 | Loss Total: 0.0315 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 29/50][Batch 900/1456] Loss APN: 0.0147 | Loss Attr: 0.0037 | Loss Total: 0.0184 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 29/50][Batch 1000/1456] Loss APN: 0.0090 | Loss Attr: 0.1351 | Loss Total: 0.1441 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 29/50][Batch 1100/1456] Loss APN: 0.0033 | Loss Attr: 0.0165 | Loss Total: 0.0198 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 29/50][Batch 1200/1456] Loss APN: 0.0685 | Loss Attr: 0.0586 | Loss Total: 0.1271 | Acc APN: 97.92% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 29/50][Batch 1300/1456] Loss APN: 0.0005 | Loss Attr: 0.0075 | Loss Total: 0.0081 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 29/50][Batch 1400/1456] Loss APN: 0.0017 | Loss Attr: 0.0052 | Loss Total: 0.0069 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 29/50] Avg Loss: 0.1116 | Avg APN: 0.0327 | Avg Attr: 0.0789 | Time: 317.1s
+[Phase 1][Epoch 30/50][Batch 100/1456] Loss APN: 0.0010 | Loss Attr: 0.0063 | Loss Total: 0.0074 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 30/50][Batch 200/1456] Loss APN: 0.0101 | Loss Attr: 0.0065 | Loss Total: 0.0166 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 30/50][Batch 300/1456] Loss APN: 0.0015 | Loss Attr: 0.0069 | Loss Total: 0.0084 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 30/50][Batch 400/1456] Loss APN: 0.0076 | Loss Attr: 0.0399 | Loss Total: 0.0474 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 30/50][Batch 500/1456] Loss APN: 0.0490 | Loss Attr: 0.3609 | Loss Total: 0.4099 | Acc APN: 100.00% | Acc APAN Bin: 98.61% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 30/50][Batch 600/1456] Loss APN: 0.0032 | Loss Attr: 0.0030 | Loss Total: 0.0062 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 30/50][Batch 700/1456] Loss APN: 0.0008 | Loss Attr: 0.0038 | Loss Total: 0.0046 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 30/50][Batch 800/1456] Loss APN: 0.0040 | Loss Attr: 0.0078 | Loss Total: 0.0118 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 30/50][Batch 900/1456] Loss APN: 0.0183 | Loss Attr: 0.1328 | Loss Total: 0.1511 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 95.83%
+[Phase 1][Epoch 30/50][Batch 1000/1456] Loss APN: 0.0008 | Loss Attr: 0.0070 | Loss Total: 0.0077 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 30/50][Batch 1100/1456] Loss APN: 0.0232 | Loss Attr: 0.0962 | Loss Total: 0.1193 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 30/50][Batch 1200/1456] Loss APN: 0.0004 | Loss Attr: 0.0266 | Loss Total: 0.0269 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 30/50][Batch 1300/1456] Loss APN: 0.0501 | Loss Attr: 0.0392 | Loss Total: 0.0893 | Acc APN: 97.92% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 30/50][Batch 1400/1456] Loss APN: 0.0017 | Loss Attr: 0.2006 | Loss Total: 0.2022 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 95.83%
+[Phase 1][Epoch 30/50] Avg Loss: 0.1034 | Avg APN: 0.0259 | Avg Attr: 0.0775 | Time: 317.1s
+Saving branches to checkpoints/apn_epoch_30.pth and checkpoints/apan_epoch_30.pth...
+[Phase 1][Epoch 30] Quick evaluation on train set:
+[Phase1-Epoch30] Rank-1: 0.06% | mAP: 0.40% | APN Acc: 99.74% | Global Acc: 0.06% | APAN Bin Acc: 0.00% | APAN Multi Acc: 0.00% | Loss: 6.6697
+[Phase 1][Epoch 31/50][Batch 100/1456] Loss APN: 0.0725 | Loss Attr: 0.0070 | Loss Total: 0.0795 | Acc APN: 97.92% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 31/50][Batch 200/1456] Loss APN: 0.0134 | Loss Attr: 0.0131 | Loss Total: 0.0265 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 31/50][Batch 300/1456] Loss APN: 0.0427 | Loss Attr: 0.0113 | Loss Total: 0.0540 | Acc APN: 97.92% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 31/50][Batch 400/1456] Loss APN: 0.1301 | Loss Attr: 0.2592 | Loss Total: 0.3894 | Acc APN: 93.75% | Acc APAN Bin: 100.00% | Acc APAN Multi: 95.83%
+[Phase 1][Epoch 31/50][Batch 500/1456] Loss APN: 0.0266 | Loss Attr: 0.1171 | Loss Total: 0.1436 | Acc APN: 97.92% | Acc APAN Bin: 100.00% | Acc APAN Multi: 95.83%
+[Phase 1][Epoch 31/50][Batch 600/1456] Loss APN: 0.0181 | Loss Attr: 0.0024 | Loss Total: 0.0205 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 31/50][Batch 700/1456] Loss APN: 0.0045 | Loss Attr: 0.0561 | Loss Total: 0.0606 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 31/50][Batch 800/1456] Loss APN: 0.0115 | Loss Attr: 0.0399 | Loss Total: 0.0514 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 31/50][Batch 900/1456] Loss APN: 0.0160 | Loss Attr: 0.0117 | Loss Total: 0.0277 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 31/50][Batch 1000/1456] Loss APN: 0.0075 | Loss Attr: 0.0214 | Loss Total: 0.0289 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 31/50][Batch 1100/1456] Loss APN: 0.0042 | Loss Attr: 0.0676 | Loss Total: 0.0719 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 31/50][Batch 1200/1456] Loss APN: 0.0044 | Loss Attr: 0.0091 | Loss Total: 0.0135 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 31/50][Batch 1300/1456] Loss APN: 0.0051 | Loss Attr: 0.0253 | Loss Total: 0.0304 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 31/50][Batch 1400/1456] Loss APN: 0.0087 | Loss Attr: 0.1935 | Loss Total: 0.2022 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 95.83%
+[Phase 1][Epoch 31/50] Avg Loss: 0.1253 | Avg APN: 0.0268 | Avg Attr: 0.0986 | Time: 320.8s
+[Phase 1][Epoch 32/50][Batch 100/1456] Loss APN: 0.0024 | Loss Attr: 0.0379 | Loss Total: 0.0403 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 32/50][Batch 200/1456] Loss APN: 0.0135 | Loss Attr: 0.1624 | Loss Total: 0.1760 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 95.83%
+[Phase 1][Epoch 32/50][Batch 300/1456] Loss APN: 0.0034 | Loss Attr: 0.0087 | Loss Total: 0.0121 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 32/50][Batch 400/1456] Loss APN: 0.0005 | Loss Attr: 0.0064 | Loss Total: 0.0069 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 32/50][Batch 500/1456] Loss APN: 0.0003 | Loss Attr: 0.7937 | Loss Total: 0.7941 | Acc APN: 100.00% | Acc APAN Bin: 98.61% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 32/50][Batch 600/1456] Loss APN: 0.0025 | Loss Attr: 0.0061 | Loss Total: 0.0086 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 32/50][Batch 700/1456] Loss APN: 0.0005 | Loss Attr: 0.0248 | Loss Total: 0.0253 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 32/50][Batch 800/1456] Loss APN: 0.0141 | Loss Attr: 0.0067 | Loss Total: 0.0208 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 32/50][Batch 900/1456] Loss APN: 0.0267 | Loss Attr: 0.0077 | Loss Total: 0.0345 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 32/50][Batch 1000/1456] Loss APN: 0.0004 | Loss Attr: 0.0039 | Loss Total: 0.0043 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 32/50][Batch 1100/1456] Loss APN: 0.0088 | Loss Attr: 0.0049 | Loss Total: 0.0137 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 32/50][Batch 1200/1456] Loss APN: 0.0008 | Loss Attr: 0.0198 | Loss Total: 0.0205 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 32/50][Batch 1300/1456] Loss APN: 0.0005 | Loss Attr: 0.0047 | Loss Total: 0.0052 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 32/50][Batch 1400/1456] Loss APN: 0.0582 | Loss Attr: 0.0250 | Loss Total: 0.0832 | Acc APN: 97.92% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 32/50] Avg Loss: 0.0660 | Avg APN: 0.0205 | Avg Attr: 0.0455 | Time: 323.5s
+[Phase 1][Epoch 33/50][Batch 100/1456] Loss APN: 0.0940 | Loss Attr: 0.0341 | Loss Total: 0.1280 | Acc APN: 93.75% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 33/50][Batch 200/1456] Loss APN: 0.0005 | Loss Attr: 0.0130 | Loss Total: 0.0134 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 33/50][Batch 300/1456] Loss APN: 0.1189 | Loss Attr: 0.5407 | Loss Total: 0.6596 | Acc APN: 93.75% | Acc APAN Bin: 100.00% | Acc APAN Multi: 95.83%
+[Phase 1][Epoch 33/50][Batch 400/1456] Loss APN: 0.0491 | Loss Attr: 0.0217 | Loss Total: 0.0708 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 33/50][Batch 500/1456] Loss APN: 0.0004 | Loss Attr: 0.0028 | Loss Total: 0.0032 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 33/50][Batch 600/1456] Loss APN: 0.0044 | Loss Attr: 0.0424 | Loss Total: 0.0468 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 33/50][Batch 700/1456] Loss APN: 0.0426 | Loss Attr: 1.4174 | Loss Total: 1.4600 | Acc APN: 97.92% | Acc APAN Bin: 97.22% | Acc APAN Multi: 95.83%
+[Phase 1][Epoch 33/50][Batch 800/1456] Loss APN: 0.0191 | Loss Attr: 0.1208 | Loss Total: 0.1399 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 95.83%
+[Phase 1][Epoch 33/50][Batch 900/1456] Loss APN: 0.0036 | Loss Attr: 0.0251 | Loss Total: 0.0286 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 33/50][Batch 1000/1456] Loss APN: 0.0420 | Loss Attr: 0.0292 | Loss Total: 0.0712 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 33/50][Batch 1100/1456] Loss APN: 0.0021 | Loss Attr: 0.0023 | Loss Total: 0.0044 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 33/50][Batch 1200/1456] Loss APN: 0.0004 | Loss Attr: 0.0245 | Loss Total: 0.0249 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 33/50][Batch 1300/1456] Loss APN: 0.0969 | Loss Attr: 0.0246 | Loss Total: 0.1215 | Acc APN: 97.92% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 33/50][Batch 1400/1456] Loss APN: 0.0017 | Loss Attr: 0.0087 | Loss Total: 0.0103 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 33/50] Avg Loss: 0.1142 | Avg APN: 0.0299 | Avg Attr: 0.0843 | Time: 323.5s
+[Phase 1][Epoch 34/50][Batch 100/1456] Loss APN: 0.0003 | Loss Attr: 0.0115 | Loss Total: 0.0119 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 34/50][Batch 200/1456] Loss APN: 0.0005 | Loss Attr: 0.0090 | Loss Total: 0.0096 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 34/50][Batch 300/1456] Loss APN: 0.0012 | Loss Attr: 0.0114 | Loss Total: 0.0125 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 34/50][Batch 400/1456] Loss APN: 0.1939 | Loss Attr: 0.0234 | Loss Total: 0.2174 | Acc APN: 91.67% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 34/50][Batch 500/1456] Loss APN: 0.0116 | Loss Attr: 0.0091 | Loss Total: 0.0207 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 34/50][Batch 600/1456] Loss APN: 0.0079 | Loss Attr: 0.0154 | Loss Total: 0.0233 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 34/50][Batch 700/1456] Loss APN: 0.0033 | Loss Attr: 0.0208 | Loss Total: 0.0241 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 34/50][Batch 800/1456] Loss APN: 0.0042 | Loss Attr: 0.0123 | Loss Total: 0.0165 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 34/50][Batch 900/1456] Loss APN: 0.0002 | Loss Attr: 0.0193 | Loss Total: 0.0195 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 34/50][Batch 1000/1456] Loss APN: 0.0019 | Loss Attr: 0.0190 | Loss Total: 0.0208 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 34/50][Batch 1100/1456] Loss APN: 0.0002 | Loss Attr: 0.0037 | Loss Total: 0.0040 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 34/50][Batch 1200/1456] Loss APN: 0.0324 | Loss Attr: 0.0657 | Loss Total: 0.0981 | Acc APN: 97.92% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 34/50][Batch 1300/1456] Loss APN: 0.0117 | Loss Attr: 0.0203 | Loss Total: 0.0319 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 34/50][Batch 1400/1456] Loss APN: 0.0042 | Loss Attr: 0.1638 | Loss Total: 0.1680 | Acc APN: 100.00% | Acc APAN Bin: 98.61% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 34/50] Avg Loss: 0.0823 | Avg APN: 0.0273 | Avg Attr: 0.0550 | Time: 323.5s
+[Phase 1][Epoch 35/50][Batch 100/1456] Loss APN: 0.0001 | Loss Attr: 0.0432 | Loss Total: 0.0433 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 35/50][Batch 200/1456] Loss APN: 0.0112 | Loss Attr: 0.0458 | Loss Total: 0.0570 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 35/50][Batch 300/1456] Loss APN: 0.0028 | Loss Attr: 0.0320 | Loss Total: 0.0348 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 35/50][Batch 400/1456] Loss APN: 0.0187 | Loss Attr: 0.0132 | Loss Total: 0.0319 | Acc APN: 97.92% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 35/50][Batch 500/1456] Loss APN: 0.0152 | Loss Attr: 0.0180 | Loss Total: 0.0332 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 35/50][Batch 600/1456] Loss APN: 0.0081 | Loss Attr: 0.0106 | Loss Total: 0.0187 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 35/50][Batch 700/1456] Loss APN: 0.0024 | Loss Attr: 0.0117 | Loss Total: 0.0141 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 35/50][Batch 800/1456] Loss APN: 0.0005 | Loss Attr: 0.0018 | Loss Total: 0.0023 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 35/50][Batch 900/1456] Loss APN: 0.0047 | Loss Attr: 0.0198 | Loss Total: 0.0245 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 35/50][Batch 1000/1456] Loss APN: 0.0015 | Loss Attr: 0.0071 | Loss Total: 0.0086 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 35/50][Batch 1100/1456] Loss APN: 0.0063 | Loss Attr: 0.0024 | Loss Total: 0.0088 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 35/50][Batch 1200/1456] Loss APN: 0.0007 | Loss Attr: 0.0076 | Loss Total: 0.0083 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 35/50][Batch 1300/1456] Loss APN: 0.0010 | Loss Attr: 0.0189 | Loss Total: 0.0199 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 35/50][Batch 1400/1456] Loss APN: 0.0010 | Loss Attr: 0.0251 | Loss Total: 0.0260 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 35/50] Avg Loss: 0.0985 | Avg APN: 0.0228 | Avg Attr: 0.0757 | Time: 323.6s
+Saving branches to checkpoints/apn_epoch_35.pth and checkpoints/apan_epoch_35.pth...
+[Phase 1][Epoch 35] Quick evaluation on train set:
+[Phase1-Epoch35] Rank-1: 0.04% | mAP: 0.29% | APN Acc: 99.78% | Global Acc: 0.04% | APAN Bin Acc: 0.00% | APAN Multi Acc: 0.00% | Loss: 6.6776
+[Phase 1][Epoch 36/50][Batch 100/1456] Loss APN: 0.0571 | Loss Attr: 0.0536 | Loss Total: 0.1107 | Acc APN: 97.92% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 36/50][Batch 200/1456] Loss APN: 0.0076 | Loss Attr: 0.0968 | Loss Total: 0.1044 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 36/50][Batch 300/1456] Loss APN: 0.0133 | Loss Attr: 0.0586 | Loss Total: 0.0719 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 36/50][Batch 400/1456] Loss APN: 0.0018 | Loss Attr: 0.0646 | Loss Total: 0.0664 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 36/50][Batch 500/1456] Loss APN: 0.0008 | Loss Attr: 0.0244 | Loss Total: 0.0252 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 36/50][Batch 600/1456] Loss APN: 0.0692 | Loss Attr: 0.0109 | Loss Total: 0.0802 | Acc APN: 95.83% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 36/50][Batch 700/1456] Loss APN: 0.0972 | Loss Attr: 0.0074 | Loss Total: 0.1046 | Acc APN: 95.83% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 36/50][Batch 800/1456] Loss APN: 0.0002 | Loss Attr: 0.0148 | Loss Total: 0.0150 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 36/50][Batch 900/1456] Loss APN: 0.0047 | Loss Attr: 0.0217 | Loss Total: 0.0264 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 36/50][Batch 1000/1456] Loss APN: 0.2482 | Loss Attr: 0.0045 | Loss Total: 0.2527 | Acc APN: 91.67% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 36/50][Batch 1100/1456] Loss APN: 0.0089 | Loss Attr: 0.0032 | Loss Total: 0.0121 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 36/50][Batch 1200/1456] Loss APN: 0.0396 | Loss Attr: 0.0040 | Loss Total: 0.0436 | Acc APN: 97.92% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 36/50][Batch 1300/1456] Loss APN: 0.0052 | Loss Attr: 0.0235 | Loss Total: 0.0288 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 36/50][Batch 1400/1456] Loss APN: 0.0011 | Loss Attr: 0.0100 | Loss Total: 0.0112 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 36/50] Avg Loss: 0.0870 | Avg APN: 0.0230 | Avg Attr: 0.0640 | Time: 323.0s
+[Phase 1][Epoch 37/50][Batch 100/1456] Loss APN: 0.0014 | Loss Attr: 0.0048 | Loss Total: 0.0062 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 37/50][Batch 200/1456] Loss APN: 0.0097 | Loss Attr: 0.0017 | Loss Total: 0.0114 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 37/50][Batch 300/1456] Loss APN: 0.0013 | Loss Attr: 0.0127 | Loss Total: 0.0140 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 37/50][Batch 400/1456] Loss APN: 0.0019 | Loss Attr: 0.0327 | Loss Total: 0.0346 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 37/50][Batch 500/1456] Loss APN: 0.0004 | Loss Attr: 0.0037 | Loss Total: 0.0041 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 37/50][Batch 600/1456] Loss APN: 0.0086 | Loss Attr: 0.0129 | Loss Total: 0.0215 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 37/50][Batch 700/1456] Loss APN: 0.0022 | Loss Attr: 0.0675 | Loss Total: 0.0698 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 37/50][Batch 800/1456] Loss APN: 0.0022 | Loss Attr: 0.0228 | Loss Total: 0.0250 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 37/50][Batch 900/1456] Loss APN: 0.0005 | Loss Attr: 0.1366 | Loss Total: 0.1371 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 95.83%
+[Phase 1][Epoch 37/50][Batch 1000/1456] Loss APN: 0.0338 | Loss Attr: 0.0374 | Loss Total: 0.0712 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 37/50][Batch 1100/1456] Loss APN: 0.0304 | Loss Attr: 0.0107 | Loss Total: 0.0411 | Acc APN: 97.92% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 37/50][Batch 1200/1456] Loss APN: 0.0136 | Loss Attr: 0.0420 | Loss Total: 0.0555 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 37/50][Batch 1300/1456] Loss APN: 0.0085 | Loss Attr: 0.0060 | Loss Total: 0.0144 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 37/50][Batch 1400/1456] Loss APN: 0.0296 | Loss Attr: 0.0570 | Loss Total: 0.0866 | Acc APN: 97.92% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 37/50] Avg Loss: 0.0750 | Avg APN: 0.0233 | Avg Attr: 0.0517 | Time: 325.7s
+[Phase 1][Epoch 38/50][Batch 100/1456] Loss APN: 0.0144 | Loss Attr: 0.0063 | Loss Total: 0.0207 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 38/50][Batch 200/1456] Loss APN: 0.0015 | Loss Attr: 0.0054 | Loss Total: 0.0069 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 38/50][Batch 300/1456] Loss APN: 0.0007 | Loss Attr: 0.0196 | Loss Total: 0.0203 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 38/50][Batch 400/1456] Loss APN: 0.0022 | Loss Attr: 0.0082 | Loss Total: 0.0104 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 38/50][Batch 500/1456] Loss APN: 0.0003 | Loss Attr: 0.2429 | Loss Total: 0.2432 | Acc APN: 100.00% | Acc APAN Bin: 98.61% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 38/50][Batch 600/1456] Loss APN: 0.0567 | Loss Attr: 0.0058 | Loss Total: 0.0625 | Acc APN: 95.83% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 38/50][Batch 700/1456] Loss APN: 0.2272 | Loss Attr: 0.0147 | Loss Total: 0.2419 | Acc APN: 91.67% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 38/50][Batch 800/1456] Loss APN: 0.0046 | Loss Attr: 0.0096 | Loss Total: 0.0142 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 38/50][Batch 900/1456] Loss APN: 0.0091 | Loss Attr: 0.0029 | Loss Total: 0.0120 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 38/50][Batch 1000/1456] Loss APN: 0.0030 | Loss Attr: 0.0778 | Loss Total: 0.0808 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 38/50][Batch 1100/1456] Loss APN: 0.0032 | Loss Attr: 0.5045 | Loss Total: 0.5077 | Acc APN: 100.00% | Acc APAN Bin: 97.22% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 38/50][Batch 1200/1456] Loss APN: 0.0037 | Loss Attr: 0.0387 | Loss Total: 0.0424 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 38/50][Batch 1300/1456] Loss APN: 0.0434 | Loss Attr: 0.0075 | Loss Total: 0.0509 | Acc APN: 97.92% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 38/50][Batch 1400/1456] Loss APN: 0.0017 | Loss Attr: 0.0046 | Loss Total: 0.0063 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 38/50] Avg Loss: 0.0758 | Avg APN: 0.0208 | Avg Attr: 0.0550 | Time: 320.5s
+[Phase 1][Epoch 39/50][Batch 100/1456] Loss APN: 0.0137 | Loss Attr: 0.0056 | Loss Total: 0.0193 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 39/50][Batch 200/1456] Loss APN: 0.0002 | Loss Attr: 0.1249 | Loss Total: 0.1251 | Acc APN: 100.00% | Acc APAN Bin: 98.61% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 39/50][Batch 300/1456] Loss APN: 0.0132 | Loss Attr: 0.0123 | Loss Total: 0.0255 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 39/50][Batch 400/1456] Loss APN: 0.0003 | Loss Attr: 0.0097 | Loss Total: 0.0100 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 39/50][Batch 500/1456] Loss APN: 0.0036 | Loss Attr: 0.0722 | Loss Total: 0.0758 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 39/50][Batch 600/1456] Loss APN: 0.0017 | Loss Attr: 0.0042 | Loss Total: 0.0059 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 39/50][Batch 700/1456] Loss APN: 0.0602 | Loss Attr: 0.0060 | Loss Total: 0.0662 | Acc APN: 95.83% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 39/50][Batch 800/1456] Loss APN: 0.0094 | Loss Attr: 0.0454 | Loss Total: 0.0548 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 39/50][Batch 900/1456] Loss APN: 0.0002 | Loss Attr: 0.1263 | Loss Total: 0.1265 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 39/50][Batch 1000/1456] Loss APN: 0.0017 | Loss Attr: 0.0143 | Loss Total: 0.0160 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 39/50][Batch 1100/1456] Loss APN: 0.0051 | Loss Attr: 0.0116 | Loss Total: 0.0167 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 39/50][Batch 1200/1456] Loss APN: 0.0023 | Loss Attr: 0.0054 | Loss Total: 0.0077 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 39/50][Batch 1300/1456] Loss APN: 0.0043 | Loss Attr: 0.0100 | Loss Total: 0.0142 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 39/50][Batch 1400/1456] Loss APN: 0.0013 | Loss Attr: 0.0542 | Loss Total: 0.0555 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 39/50] Avg Loss: 0.0673 | Avg APN: 0.0200 | Avg Attr: 0.0473 | Time: 320.5s
+[Phase 1][Epoch 40/50][Batch 100/1456] Loss APN: 0.0003 | Loss Attr: 0.0034 | Loss Total: 0.0037 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 40/50][Batch 200/1456] Loss APN: 0.0044 | Loss Attr: 0.0375 | Loss Total: 0.0419 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 40/50][Batch 300/1456] Loss APN: 0.0013 | Loss Attr: 0.0186 | Loss Total: 0.0199 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 40/50][Batch 400/1456] Loss APN: 0.0100 | Loss Attr: 0.0052 | Loss Total: 0.0152 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 40/50][Batch 500/1456] Loss APN: 0.0002 | Loss Attr: 0.0031 | Loss Total: 0.0033 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 40/50][Batch 600/1456] Loss APN: 0.0010 | Loss Attr: 0.0044 | Loss Total: 0.0054 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 40/50][Batch 700/1456] Loss APN: 0.0153 | Loss Attr: 0.3558 | Loss Total: 0.3711 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 95.83%
+[Phase 1][Epoch 40/50][Batch 800/1456] Loss APN: 0.0187 | Loss Attr: 0.3743 | Loss Total: 0.3930 | Acc APN: 97.92% | Acc APAN Bin: 100.00% | Acc APAN Multi: 91.67%
+[Phase 1][Epoch 40/50][Batch 900/1456] Loss APN: 0.0461 | Loss Attr: 0.0644 | Loss Total: 0.1105 | Acc APN: 97.92% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 40/50][Batch 1000/1456] Loss APN: 0.0031 | Loss Attr: 0.0131 | Loss Total: 0.0162 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 40/50][Batch 1100/1456] Loss APN: 0.0008 | Loss Attr: 0.0188 | Loss Total: 0.0195 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 40/50][Batch 1200/1456] Loss APN: 0.0011 | Loss Attr: 0.0166 | Loss Total: 0.0177 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 40/50][Batch 1300/1456] Loss APN: 0.0080 | Loss Attr: 0.0046 | Loss Total: 0.0126 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 40/50][Batch 1400/1456] Loss APN: 0.0006 | Loss Attr: 0.0032 | Loss Total: 0.0039 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 40/50] Avg Loss: 0.0912 | Avg APN: 0.0203 | Avg Attr: 0.0708 | Time: 320.4s
+Saving branches to checkpoints/apn_epoch_40.pth and checkpoints/apan_epoch_40.pth...
+[Phase 1][Epoch 40] Quick evaluation on train set:
+[Phase1-Epoch40] Rank-1: 0.06% | mAP: 0.37% | APN Acc: 99.96% | Global Acc: 0.06% | APAN Bin Acc: 0.00% | APAN Multi Acc: 0.00% | Loss: 6.6804
+[Phase 1][Epoch 41/50][Batch 100/1456] Loss APN: 0.0005 | Loss Attr: 0.2408 | Loss Total: 0.2412 | Acc APN: 100.00% | Acc APAN Bin: 98.61% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 41/50][Batch 200/1456] Loss APN: 0.0023 | Loss Attr: 0.0127 | Loss Total: 0.0150 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 41/50][Batch 300/1456] Loss APN: 0.0001 | Loss Attr: 0.0191 | Loss Total: 0.0192 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 41/50][Batch 400/1456] Loss APN: 0.0120 | Loss Attr: 0.0070 | Loss Total: 0.0191 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 41/50][Batch 500/1456] Loss APN: 0.0028 | Loss Attr: 0.0176 | Loss Total: 0.0204 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 41/50][Batch 600/1456] Loss APN: 0.0060 | Loss Attr: 0.1191 | Loss Total: 0.1251 | Acc APN: 100.00% | Acc APAN Bin: 98.61% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 41/50][Batch 700/1456] Loss APN: 0.0005 | Loss Attr: 0.0129 | Loss Total: 0.0135 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 41/50][Batch 800/1456] Loss APN: 0.0269 | Loss Attr: 0.0027 | Loss Total: 0.0295 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 41/50][Batch 900/1456] Loss APN: 0.0007 | Loss Attr: 0.0042 | Loss Total: 0.0049 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 41/50][Batch 1000/1456] Loss APN: 0.0034 | Loss Attr: 0.0381 | Loss Total: 0.0415 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 41/50][Batch 1100/1456] Loss APN: 0.0010 | Loss Attr: 0.0486 | Loss Total: 0.0496 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 41/50][Batch 1200/1456] Loss APN: 0.0011 | Loss Attr: 0.0076 | Loss Total: 0.0087 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 41/50][Batch 1300/1456] Loss APN: 0.0047 | Loss Attr: 0.0313 | Loss Total: 0.0360 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 41/50][Batch 1400/1456] Loss APN: 0.0052 | Loss Attr: 0.0038 | Loss Total: 0.0091 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 41/50] Avg Loss: 0.0410 | Avg APN: 0.0138 | Avg Attr: 0.0273 | Time: 320.6s
+[Phase 1][Epoch 42/50][Batch 100/1456] Loss APN: 0.0004 | Loss Attr: 0.0107 | Loss Total: 0.0111 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 42/50][Batch 200/1456] Loss APN: 0.0020 | Loss Attr: 0.0007 | Loss Total: 0.0028 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 42/50][Batch 300/1456] Loss APN: 0.0432 | Loss Attr: 0.0057 | Loss Total: 0.0489 | Acc APN: 97.92% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 42/50][Batch 400/1456] Loss APN: 0.0020 | Loss Attr: 0.1918 | Loss Total: 0.1937 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 42/50][Batch 500/1456] Loss APN: 0.0132 | Loss Attr: 0.0064 | Loss Total: 0.0195 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 42/50][Batch 600/1456] Loss APN: 0.0040 | Loss Attr: 0.0079 | Loss Total: 0.0118 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 42/50][Batch 700/1456] Loss APN: 0.0043 | Loss Attr: 0.0044 | Loss Total: 0.0087 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 42/50][Batch 800/1456] Loss APN: 0.0001 | Loss Attr: 0.0252 | Loss Total: 0.0252 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 42/50][Batch 900/1456] Loss APN: 0.0002 | Loss Attr: 0.0116 | Loss Total: 0.0118 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 42/50][Batch 1000/1456] Loss APN: 0.0490 | Loss Attr: 0.0296 | Loss Total: 0.0786 | Acc APN: 97.92% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 42/50][Batch 1100/1456] Loss APN: 0.0009 | Loss Attr: 0.0052 | Loss Total: 0.0061 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 42/50][Batch 1200/1456] Loss APN: 0.0000 | Loss Attr: 0.0043 | Loss Total: 0.0044 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 42/50][Batch 1300/1456] Loss APN: 0.0006 | Loss Attr: 0.0348 | Loss Total: 0.0354 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 42/50][Batch 1400/1456] Loss APN: 0.0114 | Loss Attr: 0.0141 | Loss Total: 0.0255 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 42/50] Avg Loss: 0.1049 | Avg APN: 0.0259 | Avg Attr: 0.0790 | Time: 320.6s
+[Phase 1][Epoch 43/50][Batch 100/1456] Loss APN: 0.0002 | Loss Attr: 0.1277 | Loss Total: 0.1279 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 95.83%
+[Phase 1][Epoch 43/50][Batch 200/1456] Loss APN: 0.0011 | Loss Attr: 0.1005 | Loss Total: 0.1016 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 43/50][Batch 300/1456] Loss APN: 0.0012 | Loss Attr: 0.0043 | Loss Total: 0.0056 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 43/50][Batch 400/1456] Loss APN: 0.0001 | Loss Attr: 0.0027 | Loss Total: 0.0028 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 43/50][Batch 500/1456] Loss APN: 0.0102 | Loss Attr: 0.0113 | Loss Total: 0.0215 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 43/50][Batch 600/1456] Loss APN: 0.0021 | Loss Attr: 0.0030 | Loss Total: 0.0051 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 43/50][Batch 700/1456] Loss APN: 0.0327 | Loss Attr: 0.0328 | Loss Total: 0.0655 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 43/50][Batch 800/1456] Loss APN: 0.0031 | Loss Attr: 0.0841 | Loss Total: 0.0872 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 43/50][Batch 900/1456] Loss APN: 0.0004 | Loss Attr: 0.0015 | Loss Total: 0.0019 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 43/50][Batch 1000/1456] Loss APN: 0.2364 | Loss Attr: 0.0113 | Loss Total: 0.2478 | Acc APN: 93.75% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 43/50][Batch 1100/1456] Loss APN: 0.0221 | Loss Attr: 0.1279 | Loss Total: 0.1500 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 95.83%
+[Phase 1][Epoch 43/50][Batch 1200/1456] Loss APN: 0.0037 | Loss Attr: 0.0059 | Loss Total: 0.0097 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 43/50][Batch 1300/1456] Loss APN: 0.0209 | Loss Attr: 0.0780 | Loss Total: 0.0988 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 43/50][Batch 1400/1456] Loss APN: 0.0115 | Loss Attr: 0.0215 | Loss Total: 0.0330 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 43/50] Avg Loss: 0.0775 | Avg APN: 0.0213 | Avg Attr: 0.0562 | Time: 320.5s
+[Phase 1][Epoch 44/50][Batch 100/1456] Loss APN: 0.0033 | Loss Attr: 0.2184 | Loss Total: 0.2217 | Acc APN: 100.00% | Acc APAN Bin: 98.61% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 44/50][Batch 200/1456] Loss APN: 0.0016 | Loss Attr: 0.0010 | Loss Total: 0.0026 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 44/50][Batch 300/1456] Loss APN: 0.0011 | Loss Attr: 0.0073 | Loss Total: 0.0084 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 44/50][Batch 400/1456] Loss APN: 0.0025 | Loss Attr: 0.0059 | Loss Total: 0.0083 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 44/50][Batch 500/1456] Loss APN: 0.0014 | Loss Attr: 0.0031 | Loss Total: 0.0045 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 44/50][Batch 600/1456] Loss APN: 0.0008 | Loss Attr: 0.0016 | Loss Total: 0.0024 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 44/50][Batch 700/1456] Loss APN: 0.0004 | Loss Attr: 0.0057 | Loss Total: 0.0061 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 44/50][Batch 800/1456] Loss APN: 0.0042 | Loss Attr: 0.0096 | Loss Total: 0.0138 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 44/50][Batch 900/1456] Loss APN: 0.0028 | Loss Attr: 0.0028 | Loss Total: 0.0057 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 44/50][Batch 1000/1456] Loss APN: 0.0016 | Loss Attr: 0.0051 | Loss Total: 0.0067 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 44/50][Batch 1100/1456] Loss APN: 0.0035 | Loss Attr: 0.0083 | Loss Total: 0.0118 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 44/50][Batch 1200/1456] Loss APN: 0.0003 | Loss Attr: 0.0007 | Loss Total: 0.0010 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 44/50][Batch 1300/1456] Loss APN: 0.0011 | Loss Attr: 0.0021 | Loss Total: 0.0032 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 44/50][Batch 1400/1456] Loss APN: 0.0005 | Loss Attr: 0.0384 | Loss Total: 0.0389 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 44/50] Avg Loss: 0.0425 | Avg APN: 0.0139 | Avg Attr: 0.0286 | Time: 320.3s
+[Phase 1][Epoch 45/50][Batch 100/1456] Loss APN: 0.0001 | Loss Attr: 0.0020 | Loss Total: 0.0022 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 45/50][Batch 200/1456] Loss APN: 0.0388 | Loss Attr: 0.0032 | Loss Total: 0.0420 | Acc APN: 97.92% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 45/50][Batch 300/1456] Loss APN: 0.0001 | Loss Attr: 0.0143 | Loss Total: 0.0144 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 45/50][Batch 400/1456] Loss APN: 0.0020 | Loss Attr: 0.0050 | Loss Total: 0.0070 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 45/50][Batch 500/1456] Loss APN: 0.0071 | Loss Attr: 0.0034 | Loss Total: 0.0105 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 45/50][Batch 600/1456] Loss APN: 0.0002 | Loss Attr: 0.0162 | Loss Total: 0.0165 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 45/50][Batch 700/1456] Loss APN: 0.0089 | Loss Attr: 0.0323 | Loss Total: 0.0412 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 45/50][Batch 800/1456] Loss APN: 0.2467 | Loss Attr: 0.0187 | Loss Total: 0.2654 | Acc APN: 93.75% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 45/50][Batch 900/1456] Loss APN: 0.0278 | Loss Attr: 0.0131 | Loss Total: 0.0409 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 45/50][Batch 1000/1456] Loss APN: 0.0100 | Loss Attr: 0.0013 | Loss Total: 0.0113 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 45/50][Batch 1100/1456] Loss APN: 0.0000 | Loss Attr: 0.0009 | Loss Total: 0.0010 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 45/50][Batch 1200/1456] Loss APN: 0.0025 | Loss Attr: 0.1476 | Loss Total: 0.1502 | Acc APN: 100.00% | Acc APAN Bin: 98.61% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 45/50][Batch 1300/1456] Loss APN: 0.0023 | Loss Attr: 0.0129 | Loss Total: 0.0152 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 45/50][Batch 1400/1456] Loss APN: 0.0048 | Loss Attr: 0.0978 | Loss Total: 0.1026 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 45/50] Avg Loss: 0.0845 | Avg APN: 0.0240 | Avg Attr: 0.0605 | Time: 320.3s
+Saving branches to checkpoints/apn_epoch_45.pth and checkpoints/apan_epoch_45.pth...
+[Phase 1][Epoch 45] Quick evaluation on train set:
+[Phase1-Epoch45] Rank-1: 0.03% | mAP: 0.30% | APN Acc: 99.91% | Global Acc: 0.03% | APAN Bin Acc: 0.00% | APAN Multi Acc: 0.00% | Loss: 6.6788
+[Phase 1][Epoch 46/50][Batch 100/1456] Loss APN: 0.0020 | Loss Attr: 0.0146 | Loss Total: 0.0166 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 46/50][Batch 200/1456] Loss APN: 0.0006 | Loss Attr: 0.3297 | Loss Total: 0.3303 | Acc APN: 100.00% | Acc APAN Bin: 98.61% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 46/50][Batch 300/1456] Loss APN: 0.0263 | Loss Attr: 0.0021 | Loss Total: 0.0285 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 46/50][Batch 400/1456] Loss APN: 0.0011 | Loss Attr: 0.0049 | Loss Total: 0.0060 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 46/50][Batch 500/1456] Loss APN: 0.0095 | Loss Attr: 0.0125 | Loss Total: 0.0219 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 46/50][Batch 600/1456] Loss APN: 0.0003 | Loss Attr: 0.0063 | Loss Total: 0.0066 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 46/50][Batch 700/1456] Loss APN: 0.0045 | Loss Attr: 0.0081 | Loss Total: 0.0125 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 46/50][Batch 800/1456] Loss APN: 0.0019 | Loss Attr: 0.0062 | Loss Total: 0.0081 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 46/50][Batch 900/1456] Loss APN: 0.0412 | Loss Attr: 0.0071 | Loss Total: 0.0482 | Acc APN: 97.92% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 46/50][Batch 1000/1456] Loss APN: 0.0008 | Loss Attr: 0.0010 | Loss Total: 0.0018 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 46/50][Batch 1100/1456] Loss APN: 0.0003 | Loss Attr: 0.1064 | Loss Total: 0.1067 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 95.83%
+[Phase 1][Epoch 46/50][Batch 1200/1456] Loss APN: 0.0004 | Loss Attr: 0.0040 | Loss Total: 0.0044 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 46/50][Batch 1300/1456] Loss APN: 0.0381 | Loss Attr: 0.0121 | Loss Total: 0.0502 | Acc APN: 97.92% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 46/50][Batch 1400/1456] Loss APN: 0.0233 | Loss Attr: 0.0131 | Loss Total: 0.0364 | Acc APN: 97.92% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 46/50] Avg Loss: 0.0645 | Avg APN: 0.0195 | Avg Attr: 0.0451 | Time: 319.1s
+[Phase 1][Epoch 47/50][Batch 100/1456] Loss APN: 0.0034 | Loss Attr: 0.0023 | Loss Total: 0.0057 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 47/50][Batch 200/1456] Loss APN: 0.0016 | Loss Attr: 0.3683 | Loss Total: 0.3699 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 95.83%
+[Phase 1][Epoch 47/50][Batch 300/1456] Loss APN: 0.0156 | Loss Attr: 0.0128 | Loss Total: 0.0284 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 47/50][Batch 400/1456] Loss APN: 0.0011 | Loss Attr: 0.0037 | Loss Total: 0.0048 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 47/50][Batch 500/1456] Loss APN: 0.0051 | Loss Attr: 0.0213 | Loss Total: 0.0264 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 47/50][Batch 600/1456] Loss APN: 0.0188 | Loss Attr: 0.1960 | Loss Total: 0.2148 | Acc APN: 97.92% | Acc APAN Bin: 100.00% | Acc APAN Multi: 95.83%
+[Phase 1][Epoch 47/50][Batch 700/1456] Loss APN: 0.0013 | Loss Attr: 0.0035 | Loss Total: 0.0048 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 47/50][Batch 800/1456] Loss APN: 0.0001 | Loss Attr: 0.0622 | Loss Total: 0.0623 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 47/50][Batch 900/1456] Loss APN: 0.0004 | Loss Attr: 0.0012 | Loss Total: 0.0016 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 47/50][Batch 1000/1456] Loss APN: 0.0005 | Loss Attr: 0.0042 | Loss Total: 0.0046 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 47/50][Batch 1100/1456] Loss APN: 0.0092 | Loss Attr: 0.0040 | Loss Total: 0.0133 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 47/50][Batch 1200/1456] Loss APN: 0.0003 | Loss Attr: 0.0012 | Loss Total: 0.0015 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 47/50][Batch 1300/1456] Loss APN: 0.0018 | Loss Attr: 0.0077 | Loss Total: 0.0095 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 47/50][Batch 1400/1456] Loss APN: 0.0001 | Loss Attr: 0.1134 | Loss Total: 0.1135 | Acc APN: 100.00% | Acc APAN Bin: 98.61% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 47/50] Avg Loss: 0.0328 | Avg APN: 0.0102 | Avg Attr: 0.0227 | Time: 319.6s
+[Phase 1][Epoch 48/50][Batch 100/1456] Loss APN: 0.0001 | Loss Attr: 0.0063 | Loss Total: 0.0064 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 48/50][Batch 200/1456] Loss APN: 0.0055 | Loss Attr: 0.0084 | Loss Total: 0.0139 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 48/50][Batch 300/1456] Loss APN: 0.5245 | Loss Attr: 0.0041 | Loss Total: 0.5286 | Acc APN: 89.58% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 48/50][Batch 400/1456] Loss APN: 0.0017 | Loss Attr: 0.0319 | Loss Total: 0.0336 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 48/50][Batch 500/1456] Loss APN: 0.0028 | Loss Attr: 0.1161 | Loss Total: 0.1189 | Acc APN: 100.00% | Acc APAN Bin: 98.61% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 48/50][Batch 600/1456] Loss APN: 0.0409 | Loss Attr: 0.0268 | Loss Total: 0.0677 | Acc APN: 97.92% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 48/50][Batch 700/1456] Loss APN: 0.1018 | Loss Attr: 0.0139 | Loss Total: 0.1157 | Acc APN: 97.92% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 48/50][Batch 800/1456] Loss APN: 0.0005 | Loss Attr: 0.0038 | Loss Total: 0.0042 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 48/50][Batch 900/1456] Loss APN: 0.0002 | Loss Attr: 0.0082 | Loss Total: 0.0084 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 48/50][Batch 1000/1456] Loss APN: 0.1107 | Loss Attr: 0.0087 | Loss Total: 0.1194 | Acc APN: 95.83% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 48/50][Batch 1100/1456] Loss APN: 0.0075 | Loss Attr: 0.0007 | Loss Total: 0.0082 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 48/50][Batch 1200/1456] Loss APN: 0.0067 | Loss Attr: 0.0018 | Loss Total: 0.0085 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 48/50][Batch 1300/1456] Loss APN: 0.0135 | Loss Attr: 0.0124 | Loss Total: 0.0260 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 48/50][Batch 1400/1456] Loss APN: 0.0040 | Loss Attr: 0.0273 | Loss Total: 0.0313 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 48/50] Avg Loss: 0.0860 | Avg APN: 0.0195 | Avg Attr: 0.0665 | Time: 320.3s
+[Phase 1][Epoch 49/50][Batch 100/1456] Loss APN: 0.0005 | Loss Attr: 0.0033 | Loss Total: 0.0039 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 49/50][Batch 200/1456] Loss APN: 0.0003 | Loss Attr: 0.0047 | Loss Total: 0.0050 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 49/50][Batch 300/1456] Loss APN: 0.0004 | Loss Attr: 0.0114 | Loss Total: 0.0118 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 49/50][Batch 400/1456] Loss APN: 0.0004 | Loss Attr: 0.0025 | Loss Total: 0.0029 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 49/50][Batch 500/1456] Loss APN: 0.0003 | Loss Attr: 0.4516 | Loss Total: 0.4519 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 91.67%
+[Phase 1][Epoch 49/50][Batch 600/1456] Loss APN: 0.0002 | Loss Attr: 0.0063 | Loss Total: 0.0065 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 49/50][Batch 700/1456] Loss APN: 0.0160 | Loss Attr: 0.0522 | Loss Total: 0.0682 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 49/50][Batch 800/1456] Loss APN: 0.0003 | Loss Attr: 0.0057 | Loss Total: 0.0059 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 49/50][Batch 900/1456] Loss APN: 0.0008 | Loss Attr: 0.0072 | Loss Total: 0.0080 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 49/50][Batch 1000/1456] Loss APN: 0.0003 | Loss Attr: 0.0013 | Loss Total: 0.0015 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 49/50][Batch 1100/1456] Loss APN: 0.0145 | Loss Attr: 0.0241 | Loss Total: 0.0386 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 49/50][Batch 1200/1456] Loss APN: 0.0007 | Loss Attr: 0.0007 | Loss Total: 0.0014 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 49/50][Batch 1300/1456] Loss APN: 0.0020 | Loss Attr: 0.0239 | Loss Total: 0.0258 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 49/50][Batch 1400/1456] Loss APN: 0.0010 | Loss Attr: 0.0319 | Loss Total: 0.0329 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 49/50] Avg Loss: 0.0505 | Avg APN: 0.0131 | Avg Attr: 0.0374 | Time: 320.1s
+[Phase 1][Epoch 50/50][Batch 100/1456] Loss APN: 0.0002 | Loss Attr: 0.0048 | Loss Total: 0.0050 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 50/50][Batch 200/1456] Loss APN: 0.0002 | Loss Attr: 0.1466 | Loss Total: 0.1468 | Acc APN: 100.00% | Acc APAN Bin: 98.61% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 50/50][Batch 300/1456] Loss APN: 0.0011 | Loss Attr: 0.0069 | Loss Total: 0.0080 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 50/50][Batch 400/1456] Loss APN: 0.0018 | Loss Attr: 0.4034 | Loss Total: 0.4052 | Acc APN: 100.00% | Acc APAN Bin: 98.61% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 50/50][Batch 500/1456] Loss APN: 0.0014 | Loss Attr: 0.0016 | Loss Total: 0.0030 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 50/50][Batch 600/1456] Loss APN: 0.0018 | Loss Attr: 0.0014 | Loss Total: 0.0032 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 50/50][Batch 700/1456] Loss APN: 0.0004 | Loss Attr: 0.0020 | Loss Total: 0.0024 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 50/50][Batch 800/1456] Loss APN: 0.0008 | Loss Attr: 0.0084 | Loss Total: 0.0092 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 50/50][Batch 900/1456] Loss APN: 0.0382 | Loss Attr: 0.0058 | Loss Total: 0.0441 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 50/50][Batch 1000/1456] Loss APN: 0.0025 | Loss Attr: 0.0031 | Loss Total: 0.0055 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 50/50][Batch 1100/1456] Loss APN: 0.0028 | Loss Attr: 0.0047 | Loss Total: 0.0075 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 50/50][Batch 1200/1456] Loss APN: 0.0279 | Loss Attr: 0.2232 | Loss Total: 0.2510 | Acc APN: 97.92% | Acc APAN Bin: 98.61% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 50/50][Batch 1300/1456] Loss APN: 0.0027 | Loss Attr: 0.0172 | Loss Total: 0.0200 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 100.00%
+[Phase 1][Epoch 50/50][Batch 1400/1456] Loss APN: 0.0004 | Loss Attr: 0.1967 | Loss Total: 0.1971 | Acc APN: 100.00% | Acc APAN Bin: 100.00% | Acc APAN Multi: 95.83%
+[Phase 1][Epoch 50/50] Avg Loss: 0.0613 | Avg APN: 0.0133 | Avg Attr: 0.0480 | Time: 320.1s
+Saving branches to checkpoints/apn_epoch_50.pth and checkpoints/apan_epoch_50.pth...
+[Phase 1][Epoch 50] Quick evaluation on train set:
+[Phase1-Epoch50] Rank-1: 0.04% | mAP: 0.30% | APN Acc: 99.80% | Global Acc: 0.04% | APAN Bin Acc: 0.00% | APAN Multi Acc: 0.00% | Loss: 6.6757
+>>> Transition : Gel des branches et dégel du bloc de fusion...
+>>> Phase 2 : Entraînement exclusif du bloc de Fusion et FC pendant 50 époques...
+[Phase 2][Epoch 1/50][Batch 100/1456] Loss Global: 5.7917 | Acc Global: 12.50%
+[Phase 2][Epoch 1/50][Batch 200/1456] Loss Global: 3.7706 | Acc Global: 37.50%
+[Phase 2][Epoch 1/50][Batch 300/1456] Loss Global: 3.9082 | Acc Global: 37.50%
+[Phase 2][Epoch 1/50][Batch 400/1456] Loss Global: 2.7800 | Acc Global: 50.00%
+[Phase 2][Epoch 1/50][Batch 500/1456] Loss Global: 2.8928 | Acc Global: 37.50%
+[Phase 2][Epoch 1/50][Batch 600/1456] Loss Global: 2.4423 | Acc Global: 37.50%
+[Phase 2][Epoch 1/50][Batch 700/1456] Loss Global: 0.3796 | Acc Global: 100.00%
+[Phase 2][Epoch 1/50][Batch 800/1456] Loss Global: 1.4643 | Acc Global: 75.00%
+[Phase 2][Epoch 1/50][Batch 900/1456] Loss Global: 2.4316 | Acc Global: 50.00%
+[Phase 2][Epoch 1/50][Batch 1000/1456] Loss Global: 1.1233 | Acc Global: 62.50%
+[Phase 2][Epoch 1/50][Batch 1100/1456] Loss Global: 1.1484 | Acc Global: 87.50%
+[Phase 2][Epoch 1/50][Batch 1200/1456] Loss Global: 0.3988 | Acc Global: 87.50%
+[Phase 2][Epoch 1/50][Batch 1300/1456] Loss Global: 0.5583 | Acc Global: 87.50%
+[Phase 2][Epoch 1/50][Batch 1400/1456] Loss Global: 2.1949 | Acc Global: 75.00%
+[Phase 2][Epoch 1/50] Avg Loss: 2.3944 | Time: 89.4s
+[Phase 2][Epoch 2/50][Batch 100/1456] Loss Global: 0.1812 | Acc Global: 100.00%
+[Phase 2][Epoch 2/50][Batch 200/1456] Loss Global: 0.3537 | Acc Global: 87.50%
+[Phase 2][Epoch 2/50][Batch 300/1456] Loss Global: 0.2197 | Acc Global: 100.00%
+[Phase 2][Epoch 2/50][Batch 400/1456] Loss Global: 0.3070 | Acc Global: 100.00%
+[Phase 2][Epoch 2/50][Batch 500/1456] Loss Global: 0.2982 | Acc Global: 87.50%
+[Phase 2][Epoch 2/50][Batch 600/1456] Loss Global: 0.2096 | Acc Global: 100.00%
+[Phase 2][Epoch 2/50][Batch 700/1456] Loss Global: 0.0727 | Acc Global: 100.00%
+[Phase 2][Epoch 2/50][Batch 800/1456] Loss Global: 0.9303 | Acc Global: 62.50%
+[Phase 2][Epoch 2/50][Batch 900/1456] Loss Global: 0.1307 | Acc Global: 100.00%
+[Phase 2][Epoch 2/50][Batch 1000/1456] Loss Global: 0.1735 | Acc Global: 100.00%
+[Phase 2][Epoch 2/50][Batch 1100/1456] Loss Global: 0.4852 | Acc Global: 87.50%
+[Phase 2][Epoch 2/50][Batch 1200/1456] Loss Global: 0.1351 | Acc Global: 100.00%
+[Phase 2][Epoch 2/50][Batch 1300/1456] Loss Global: 0.0834 | Acc Global: 100.00%
+[Phase 2][Epoch 2/50][Batch 1400/1456] Loss Global: 0.1008 | Acc Global: 100.00%
+[Phase 2][Epoch 2/50] Avg Loss: 0.3319 | Time: 89.1s
+[Phase 2][Epoch 3/50][Batch 100/1456] Loss Global: 0.1628 | Acc Global: 100.00%
+[Phase 2][Epoch 3/50][Batch 200/1456] Loss Global: 0.1131 | Acc Global: 100.00%
+[Phase 2][Epoch 3/50][Batch 300/1456] Loss Global: 0.1517 | Acc Global: 100.00%
+[Phase 2][Epoch 3/50][Batch 400/1456] Loss Global: 0.4410 | Acc Global: 87.50%
+[Phase 2][Epoch 3/50][Batch 500/1456] Loss Global: 0.0917 | Acc Global: 100.00%
+[Phase 2][Epoch 3/50][Batch 600/1456] Loss Global: 0.0949 | Acc Global: 100.00%
+[Phase 2][Epoch 3/50][Batch 700/1456] Loss Global: 0.1855 | Acc Global: 100.00%
+[Phase 2][Epoch 3/50][Batch 800/1456] Loss Global: 0.4411 | Acc Global: 87.50%
+[Phase 2][Epoch 3/50][Batch 900/1456] Loss Global: 0.2421 | Acc Global: 87.50%
+[Phase 2][Epoch 3/50][Batch 1000/1456] Loss Global: 0.0188 | Acc Global: 100.00%
+[Phase 2][Epoch 3/50][Batch 1100/1456] Loss Global: 0.3555 | Acc Global: 87.50%
+[Phase 2][Epoch 3/50][Batch 1200/1456] Loss Global: 0.2141 | Acc Global: 100.00%
+[Phase 2][Epoch 3/50][Batch 1300/1456] Loss Global: 0.2452 | Acc Global: 87.50%
+[Phase 2][Epoch 3/50][Batch 1400/1456] Loss Global: 0.2508 | Acc Global: 75.00%
+[Phase 2][Epoch 3/50] Avg Loss: 0.1546 | Time: 89.6s
+[Phase 2][Epoch 4/50][Batch 100/1456] Loss Global: 0.2268 | Acc Global: 100.00%
+[Phase 2][Epoch 4/50][Batch 200/1456] Loss Global: 0.1307 | Acc Global: 100.00%
+[Phase 2][Epoch 4/50][Batch 300/1456] Loss Global: 0.0297 | Acc Global: 100.00%
+[Phase 2][Epoch 4/50][Batch 400/1456] Loss Global: 0.0761 | Acc Global: 100.00%
+[Phase 2][Epoch 4/50][Batch 500/1456] Loss Global: 0.0288 | Acc Global: 100.00%
+[Phase 2][Epoch 4/50][Batch 600/1456] Loss Global: 0.1533 | Acc Global: 100.00%
+[Phase 2][Epoch 4/50][Batch 700/1456] Loss Global: 0.7648 | Acc Global: 87.50%
+[Phase 2][Epoch 4/50][Batch 800/1456] Loss Global: 0.0331 | Acc Global: 100.00%
+[Phase 2][Epoch 4/50][Batch 900/1456] Loss Global: 0.5428 | Acc Global: 87.50%
+[Phase 2][Epoch 4/50][Batch 1000/1456] Loss Global: 0.0865 | Acc Global: 100.00%
+[Phase 2][Epoch 4/50][Batch 1100/1456] Loss Global: 0.0232 | Acc Global: 100.00%
+[Phase 2][Epoch 4/50][Batch 1200/1456] Loss Global: 0.1380 | Acc Global: 87.50%
+[Phase 2][Epoch 4/50][Batch 1300/1456] Loss Global: 0.0196 | Acc Global: 100.00%
+[Phase 2][Epoch 4/50][Batch 1400/1456] Loss Global: 0.0157 | Acc Global: 100.00%
+[Phase 2][Epoch 4/50] Avg Loss: 0.0981 | Time: 89.3s
+[Phase 2][Epoch 5/50][Batch 100/1456] Loss Global: 0.0522 | Acc Global: 100.00%
+[Phase 2][Epoch 5/50][Batch 200/1456] Loss Global: 0.0386 | Acc Global: 100.00%
+[Phase 2][Epoch 5/50][Batch 300/1456] Loss Global: 0.0077 | Acc Global: 100.00%
+[Phase 2][Epoch 5/50][Batch 400/1456] Loss Global: 0.0085 | Acc Global: 100.00%
+[Phase 2][Epoch 5/50][Batch 500/1456] Loss Global: 0.2334 | Acc Global: 87.50%
+[Phase 2][Epoch 5/50][Batch 600/1456] Loss Global: 0.0467 | Acc Global: 100.00%
+[Phase 2][Epoch 5/50][Batch 700/1456] Loss Global: 0.0471 | Acc Global: 100.00%
+[Phase 2][Epoch 5/50][Batch 800/1456] Loss Global: 0.1045 | Acc Global: 100.00%
+[Phase 2][Epoch 5/50][Batch 900/1456] Loss Global: 0.0165 | Acc Global: 100.00%
+[Phase 2][Epoch 5/50][Batch 1000/1456] Loss Global: 0.0849 | Acc Global: 100.00%
+[Phase 2][Epoch 5/50][Batch 1100/1456] Loss Global: 0.0884 | Acc Global: 100.00%
+[Phase 2][Epoch 5/50][Batch 1200/1456] Loss Global: 0.2930 | Acc Global: 87.50%
+[Phase 2][Epoch 5/50][Batch 1300/1456] Loss Global: 0.0887 | Acc Global: 100.00%
+[Phase 2][Epoch 5/50][Batch 1400/1456] Loss Global: 0.1352 | Acc Global: 87.50%
+[Phase 2][Epoch 5/50] Avg Loss: 0.0763 | Time: 89.1s
+[Phase 2][Epoch 5] Quick evaluation on train set:
+[Phase2-Epoch5] Rank-1: 99.97% | mAP: 100.00% | APN Acc: 99.82% | Global Acc: 99.97% | APAN Bin Acc: 0.00% | APAN Multi Acc: 0.00% | Loss: 0.0033
+[Phase 2][Epoch 6/50][Batch 100/1456] Loss Global: 0.0136 | Acc Global: 100.00%
+[Phase 2][Epoch 6/50][Batch 200/1456] Loss Global: 0.1440 | Acc Global: 87.50%
+[Phase 2][Epoch 6/50][Batch 300/1456] Loss Global: 0.0271 | Acc Global: 100.00%
+[Phase 2][Epoch 6/50][Batch 400/1456] Loss Global: 0.0066 | Acc Global: 100.00%
+[Phase 2][Epoch 6/50][Batch 500/1456] Loss Global: 0.0933 | Acc Global: 100.00%
+[Phase 2][Epoch 6/50][Batch 600/1456] Loss Global: 0.0298 | Acc Global: 100.00%
+[Phase 2][Epoch 6/50][Batch 700/1456] Loss Global: 0.1041 | Acc Global: 87.50%
+[Phase 2][Epoch 6/50][Batch 800/1456] Loss Global: 0.0125 | Acc Global: 100.00%
+[Phase 2][Epoch 6/50][Batch 900/1456] Loss Global: 0.0103 | Acc Global: 100.00%
+[Phase 2][Epoch 6/50][Batch 1000/1456] Loss Global: 0.1929 | Acc Global: 87.50%
+[Phase 2][Epoch 6/50][Batch 1100/1456] Loss Global: 0.0614 | Acc Global: 100.00%
+[Phase 2][Epoch 6/50][Batch 1200/1456] Loss Global: 0.0560 | Acc Global: 100.00%
+[Phase 2][Epoch 6/50][Batch 1300/1456] Loss Global: 0.0181 | Acc Global: 100.00%
+[Phase 2][Epoch 6/50][Batch 1400/1456] Loss Global: 0.0230 | Acc Global: 100.00%
+[Phase 2][Epoch 6/50] Avg Loss: 0.0620 | Time: 89.6s
+[Phase 2][Epoch 7/50][Batch 100/1456] Loss Global: 0.0283 | Acc Global: 100.00%
+[Phase 2][Epoch 7/50][Batch 200/1456] Loss Global: 0.0073 | Acc Global: 100.00%
+[Phase 2][Epoch 7/50][Batch 300/1456] Loss Global: 0.0119 | Acc Global: 100.00%
+[Phase 2][Epoch 7/50][Batch 400/1456] Loss Global: 0.2886 | Acc Global: 87.50%
+[Phase 2][Epoch 7/50][Batch 500/1456] Loss Global: 0.0216 | Acc Global: 100.00%
+[Phase 2][Epoch 7/50][Batch 600/1456] Loss Global: 0.0941 | Acc Global: 100.00%
+[Phase 2][Epoch 7/50][Batch 700/1456] Loss Global: 0.0409 | Acc Global: 100.00%
+[Phase 2][Epoch 7/50][Batch 800/1456] Loss Global: 0.0115 | Acc Global: 100.00%
+[Phase 2][Epoch 7/50][Batch 900/1456] Loss Global: 0.0111 | Acc Global: 100.00%
+[Phase 2][Epoch 7/50][Batch 1000/1456] Loss Global: 0.0021 | Acc Global: 100.00%
+[Phase 2][Epoch 7/50][Batch 1100/1456] Loss Global: 0.2117 | Acc Global: 87.50%
+[Phase 2][Epoch 7/50][Batch 1200/1456] Loss Global: 0.0336 | Acc Global: 100.00%
+[Phase 2][Epoch 7/50][Batch 1300/1456] Loss Global: 0.4352 | Acc Global: 75.00%
+[Phase 2][Epoch 7/50][Batch 1400/1456] Loss Global: 0.0285 | Acc Global: 100.00%
+[Phase 2][Epoch 7/50] Avg Loss: 0.0509 | Time: 89.1s
+[Phase 2][Epoch 8/50][Batch 100/1456] Loss Global: 0.0047 | Acc Global: 100.00%
+[Phase 2][Epoch 8/50][Batch 200/1456] Loss Global: 0.0069 | Acc Global: 100.00%
+[Phase 2][Epoch 8/50][Batch 300/1456] Loss Global: 0.0011 | Acc Global: 100.00%
+[Phase 2][Epoch 8/50][Batch 400/1456] Loss Global: 0.0315 | Acc Global: 100.00%
+[Phase 2][Epoch 8/50][Batch 500/1456] Loss Global: 0.0100 | Acc Global: 100.00%
+[Phase 2][Epoch 8/50][Batch 600/1456] Loss Global: 0.0033 | Acc Global: 100.00%
+[Phase 2][Epoch 8/50][Batch 700/1456] Loss Global: 0.5322 | Acc Global: 87.50%
+[Phase 2][Epoch 8/50][Batch 800/1456] Loss Global: 0.0270 | Acc Global: 100.00%
+[Phase 2][Epoch 8/50][Batch 900/1456] Loss Global: 0.0069 | Acc Global: 100.00%
+[Phase 2][Epoch 8/50][Batch 1000/1456] Loss Global: 0.0063 | Acc Global: 100.00%
+[Phase 2][Epoch 8/50][Batch 1100/1456] Loss Global: 0.0160 | Acc Global: 100.00%
+[Phase 2][Epoch 8/50][Batch 1200/1456] Loss Global: 0.0016 | Acc Global: 100.00%
+[Phase 2][Epoch 8/50][Batch 1300/1456] Loss Global: 0.0021 | Acc Global: 100.00%
+[Phase 2][Epoch 8/50][Batch 1400/1456] Loss Global: 0.4164 | Acc Global: 87.50%
+[Phase 2][Epoch 8/50] Avg Loss: 0.0427 | Time: 89.4s
+[Phase 2][Epoch 9/50][Batch 100/1456] Loss Global: 0.0220 | Acc Global: 100.00%
+[Phase 2][Epoch 9/50][Batch 200/1456] Loss Global: 0.0203 | Acc Global: 100.00%
+[Phase 2][Epoch 9/50][Batch 300/1456] Loss Global: 0.0265 | Acc Global: 100.00%
+[Phase 2][Epoch 9/50][Batch 400/1456] Loss Global: 0.0017 | Acc Global: 100.00%
+[Phase 2][Epoch 9/50][Batch 500/1456] Loss Global: 0.0125 | Acc Global: 100.00%
+[Phase 2][Epoch 9/50][Batch 600/1456] Loss Global: 0.0052 | Acc Global: 100.00%
+[Phase 2][Epoch 9/50][Batch 700/1456] Loss Global: 0.0012 | Acc Global: 100.00%
+[Phase 2][Epoch 9/50][Batch 800/1456] Loss Global: 0.0111 | Acc Global: 100.00%
+[Phase 2][Epoch 9/50][Batch 900/1456] Loss Global: 0.0192 | Acc Global: 100.00%
+[Phase 2][Epoch 9/50][Batch 1000/1456] Loss Global: 0.0076 | Acc Global: 100.00%
+[Phase 2][Epoch 9/50][Batch 1100/1456] Loss Global: 0.0091 | Acc Global: 100.00%
+[Phase 2][Epoch 9/50][Batch 1200/1456] Loss Global: 0.0791 | Acc Global: 100.00%
+[Phase 2][Epoch 9/50][Batch 1300/1456] Loss Global: 0.0091 | Acc Global: 100.00%
+[Phase 2][Epoch 9/50][Batch 1400/1456] Loss Global: 0.0059 | Acc Global: 100.00%
+[Phase 2][Epoch 9/50] Avg Loss: 0.0419 | Time: 96.0s
+[Phase 2][Epoch 10/50][Batch 100/1456] Loss Global: 0.0017 | Acc Global: 100.00%
+[Phase 2][Epoch 10/50][Batch 200/1456] Loss Global: 0.0163 | Acc Global: 100.00%
+[Phase 2][Epoch 10/50][Batch 300/1456] Loss Global: 0.0025 | Acc Global: 100.00%
+[Phase 2][Epoch 10/50][Batch 400/1456] Loss Global: 0.0002 | Acc Global: 100.00%
+[Phase 2][Epoch 10/50][Batch 500/1456] Loss Global: 0.0020 | Acc Global: 100.00%
+[Phase 2][Epoch 10/50][Batch 600/1456] Loss Global: 0.0253 | Acc Global: 100.00%
+[Phase 2][Epoch 10/50][Batch 700/1456] Loss Global: 0.0038 | Acc Global: 100.00%
+[Phase 2][Epoch 10/50][Batch 800/1456] Loss Global: 0.0138 | Acc Global: 100.00%
+[Phase 2][Epoch 10/50][Batch 900/1456] Loss Global: 0.0495 | Acc Global: 100.00%
+[Phase 2][Epoch 10/50][Batch 1000/1456] Loss Global: 0.0003 | Acc Global: 100.00%
+[Phase 2][Epoch 10/50][Batch 1100/1456] Loss Global: 0.0219 | Acc Global: 100.00%
+[Phase 2][Epoch 10/50][Batch 1200/1456] Loss Global: 0.0696 | Acc Global: 100.00%
+[Phase 2][Epoch 10/50][Batch 1300/1456] Loss Global: 0.0077 | Acc Global: 100.00%
+[Phase 2][Epoch 10/50][Batch 1400/1456] Loss Global: 0.2949 | Acc Global: 87.50%
+[Phase 2][Epoch 10/50] Avg Loss: 0.0352 | Time: 97.7s
+[Phase 2][Epoch 10] Quick evaluation on train set:
+[Phase2-Epoch10] Rank-1: 99.94% | mAP: 100.00% | APN Acc: 99.84% | Global Acc: 99.94% | APAN Bin Acc: 0.00% | APAN Multi Acc: 0.00% | Loss: 0.0023
+[Phase 2][Epoch 11/50][Batch 100/1456] Loss Global: 0.0056 | Acc Global: 100.00%
+[Phase 2][Epoch 11/50][Batch 200/1456] Loss Global: 0.0158 | Acc Global: 100.00%
+[Phase 2][Epoch 11/50][Batch 300/1456] Loss Global: 0.0002 | Acc Global: 100.00%
+[Phase 2][Epoch 11/50][Batch 400/1456] Loss Global: 0.0125 | Acc Global: 100.00%
+[Phase 2][Epoch 11/50][Batch 500/1456] Loss Global: 0.0123 | Acc Global: 100.00%
+[Phase 2][Epoch 11/50][Batch 600/1456] Loss Global: 0.0037 | Acc Global: 100.00%
+[Phase 2][Epoch 11/50][Batch 700/1456] Loss Global: 0.0011 | Acc Global: 100.00%
+[Phase 2][Epoch 11/50][Batch 800/1456] Loss Global: 0.0029 | Acc Global: 100.00%
+[Phase 2][Epoch 11/50][Batch 900/1456] Loss Global: 0.0102 | Acc Global: 100.00%
+[Phase 2][Epoch 11/50][Batch 1000/1456] Loss Global: 0.0053 | Acc Global: 100.00%
+[Phase 2][Epoch 11/50][Batch 1100/1456] Loss Global: 0.1245 | Acc Global: 87.50%
+[Phase 2][Epoch 11/50][Batch 1200/1456] Loss Global: 0.0092 | Acc Global: 100.00%
+[Phase 2][Epoch 11/50][Batch 1300/1456] Loss Global: 0.0031 | Acc Global: 100.00%
+[Phase 2][Epoch 11/50][Batch 1400/1456] Loss Global: 0.0415 | Acc Global: 100.00%
+[Phase 2][Epoch 11/50] Avg Loss: 0.0321 | Time: 95.4s
+[Phase 2][Epoch 12/50][Batch 100/1456] Loss Global: 0.0010 | Acc Global: 100.00%
+[Phase 2][Epoch 12/50][Batch 200/1456] Loss Global: 0.0004 | Acc Global: 100.00%
+[Phase 2][Epoch 12/50][Batch 300/1456] Loss Global: 0.0245 | Acc Global: 100.00%
+[Phase 2][Epoch 12/50][Batch 400/1456] Loss Global: 0.0731 | Acc Global: 100.00%
+[Phase 2][Epoch 12/50][Batch 500/1456] Loss Global: 0.2428 | Acc Global: 87.50%
+[Phase 2][Epoch 12/50][Batch 600/1456] Loss Global: 0.0424 | Acc Global: 100.00%
+[Phase 2][Epoch 12/50][Batch 700/1456] Loss Global: 0.0015 | Acc Global: 100.00%
+[Phase 2][Epoch 12/50][Batch 800/1456] Loss Global: 0.0034 | Acc Global: 100.00%
+[Phase 2][Epoch 12/50][Batch 900/1456] Loss Global: 0.0011 | Acc Global: 100.00%
+[Phase 2][Epoch 12/50][Batch 1000/1456] Loss Global: 0.0012 | Acc Global: 100.00%
+[Phase 2][Epoch 12/50][Batch 1100/1456] Loss Global: 0.0041 | Acc Global: 100.00%
+[Phase 2][Epoch 12/50][Batch 1200/1456] Loss Global: 0.0009 | Acc Global: 100.00%
+[Phase 2][Epoch 12/50][Batch 1300/1456] Loss Global: 0.0050 | Acc Global: 100.00%
+[Phase 2][Epoch 12/50][Batch 1400/1456] Loss Global: 0.0061 | Acc Global: 100.00%
+[Phase 2][Epoch 12/50] Avg Loss: 0.0236 | Time: 90.9s
+[Phase 2][Epoch 13/50][Batch 100/1456] Loss Global: 0.0126 | Acc Global: 100.00%
+[Phase 2][Epoch 13/50][Batch 200/1456] Loss Global: 0.0018 | Acc Global: 100.00%
+[Phase 2][Epoch 13/50][Batch 300/1456] Loss Global: 0.1530 | Acc Global: 87.50%
+[Phase 2][Epoch 13/50][Batch 400/1456] Loss Global: 0.0016 | Acc Global: 100.00%
+[Phase 2][Epoch 13/50][Batch 500/1456] Loss Global: 0.0161 | Acc Global: 100.00%
+[Phase 2][Epoch 13/50][Batch 600/1456] Loss Global: 0.0366 | Acc Global: 100.00%
+[Phase 2][Epoch 13/50][Batch 700/1456] Loss Global: 0.0038 | Acc Global: 100.00%
+[Phase 2][Epoch 13/50][Batch 800/1456] Loss Global: 0.0011 | Acc Global: 100.00%
+[Phase 2][Epoch 13/50][Batch 900/1456] Loss Global: 0.0100 | Acc Global: 100.00%
+[Phase 2][Epoch 13/50][Batch 1000/1456] Loss Global: 0.0003 | Acc Global: 100.00%
+[Phase 2][Epoch 13/50][Batch 1100/1456] Loss Global: 0.0048 | Acc Global: 100.00%
+[Phase 2][Epoch 13/50][Batch 1200/1456] Loss Global: 0.0026 | Acc Global: 100.00%
+[Phase 2][Epoch 13/50][Batch 1300/1456] Loss Global: 0.0072 | Acc Global: 100.00%
+[Phase 2][Epoch 13/50][Batch 1400/1456] Loss Global: 0.0210 | Acc Global: 100.00%
+[Phase 2][Epoch 13/50] Avg Loss: 0.0293 | Time: 88.8s
+[Phase 2][Epoch 14/50][Batch 100/1456] Loss Global: 0.0012 | Acc Global: 100.00%
+[Phase 2][Epoch 14/50][Batch 200/1456] Loss Global: 0.0005 | Acc Global: 100.00%
+[Phase 2][Epoch 14/50][Batch 300/1456] Loss Global: 0.0021 | Acc Global: 100.00%
+[Phase 2][Epoch 14/50][Batch 400/1456] Loss Global: 0.0005 | Acc Global: 100.00%
+[Phase 2][Epoch 14/50][Batch 500/1456] Loss Global: 0.0005 | Acc Global: 100.00%
+[Phase 2][Epoch 14/50][Batch 600/1456] Loss Global: 0.0002 | Acc Global: 100.00%
+[Phase 2][Epoch 14/50][Batch 700/1456] Loss Global: 0.0413 | Acc Global: 100.00%
+[Phase 2][Epoch 14/50][Batch 800/1456] Loss Global: 0.0162 | Acc Global: 100.00%
+[Phase 2][Epoch 14/50][Batch 900/1456] Loss Global: 0.0033 | Acc Global: 100.00%
+[Phase 2][Epoch 14/50][Batch 1000/1456] Loss Global: 0.0651 | Acc Global: 100.00%
+[Phase 2][Epoch 14/50][Batch 1100/1456] Loss Global: 0.0015 | Acc Global: 100.00%
+[Phase 2][Epoch 14/50][Batch 1200/1456] Loss Global: 0.0013 | Acc Global: 100.00%
+[Phase 2][Epoch 14/50][Batch 1300/1456] Loss Global: 0.0010 | Acc Global: 100.00%
+[Phase 2][Epoch 14/50][Batch 1400/1456] Loss Global: 0.0002 | Acc Global: 100.00%
+[Phase 2][Epoch 14/50] Avg Loss: 0.0257 | Time: 88.8s
+[Phase 2][Epoch 15/50][Batch 100/1456] Loss Global: 0.0003 | Acc Global: 100.00%
+[Phase 2][Epoch 15/50][Batch 200/1456] Loss Global: 0.0003 | Acc Global: 100.00%
+[Phase 2][Epoch 15/50][Batch 300/1456] Loss Global: 0.0027 | Acc Global: 100.00%
+[Phase 2][Epoch 15/50][Batch 400/1456] Loss Global: 0.0016 | Acc Global: 100.00%
+[Phase 2][Epoch 15/50][Batch 500/1456] Loss Global: 0.0134 | Acc Global: 100.00%
+[Phase 2][Epoch 15/50][Batch 600/1456] Loss Global: 0.0019 | Acc Global: 100.00%
+[Phase 2][Epoch 15/50][Batch 700/1456] Loss Global: 0.0004 | Acc Global: 100.00%
+[Phase 2][Epoch 15/50][Batch 800/1456] Loss Global: 0.0353 | Acc Global: 100.00%
+[Phase 2][Epoch 15/50][Batch 900/1456] Loss Global: 0.0014 | Acc Global: 100.00%
+[Phase 2][Epoch 15/50][Batch 1000/1456] Loss Global: 0.0025 | Acc Global: 100.00%
+[Phase 2][Epoch 15/50][Batch 1100/1456] Loss Global: 0.0034 | Acc Global: 100.00%
+[Phase 2][Epoch 15/50][Batch 1200/1456] Loss Global: 0.0905 | Acc Global: 100.00%
+[Phase 2][Epoch 15/50][Batch 1300/1456] Loss Global: 0.0004 | Acc Global: 100.00%
+[Phase 2][Epoch 15/50][Batch 1400/1456] Loss Global: 0.0068 | Acc Global: 100.00%
+[Phase 2][Epoch 15/50] Avg Loss: 0.0217 | Time: 88.8s
+[Phase 2][Epoch 15] Quick evaluation on train set:
+[Phase2-Epoch15] Rank-1: 99.99% | mAP: 100.00% | APN Acc: 99.82% | Global Acc: 99.99% | APAN Bin Acc: 0.00% | APAN Multi Acc: 0.00% | Loss: 0.0004
+[Phase 2][Epoch 16/50][Batch 100/1456] Loss Global: 0.0464 | Acc Global: 100.00%
+[Phase 2][Epoch 16/50][Batch 200/1456] Loss Global: 0.4771 | Acc Global: 87.50%
+[Phase 2][Epoch 16/50][Batch 300/1456] Loss Global: 0.0004 | Acc Global: 100.00%
+[Phase 2][Epoch 16/50][Batch 400/1456] Loss Global: 0.0013 | Acc Global: 100.00%
+[Phase 2][Epoch 16/50][Batch 500/1456] Loss Global: 0.0013 | Acc Global: 100.00%
+[Phase 2][Epoch 16/50][Batch 600/1456] Loss Global: 0.0051 | Acc Global: 100.00%
+[Phase 2][Epoch 16/50][Batch 700/1456] Loss Global: 0.0019 | Acc Global: 100.00%
+[Phase 2][Epoch 16/50][Batch 800/1456] Loss Global: 0.0004 | Acc Global: 100.00%
+[Phase 2][Epoch 16/50][Batch 900/1456] Loss Global: 0.0002 | Acc Global: 100.00%
+[Phase 2][Epoch 16/50][Batch 1000/1456] Loss Global: 0.0014 | Acc Global: 100.00%
+[Phase 2][Epoch 16/50][Batch 1100/1456] Loss Global: 0.0003 | Acc Global: 100.00%
+[Phase 2][Epoch 16/50][Batch 1200/1456] Loss Global: 0.0086 | Acc Global: 100.00%
+[Phase 2][Epoch 16/50][Batch 1300/1456] Loss Global: 0.0055 | Acc Global: 100.00%
+[Phase 2][Epoch 16/50][Batch 1400/1456] Loss Global: 0.0022 | Acc Global: 100.00%
+[Phase 2][Epoch 16/50] Avg Loss: 0.0196 | Time: 89.4s
+[Phase 2][Epoch 17/50][Batch 100/1456] Loss Global: 0.0114 | Acc Global: 100.00%
+[Phase 2][Epoch 17/50][Batch 200/1456] Loss Global: 0.0126 | Acc Global: 100.00%
+[Phase 2][Epoch 17/50][Batch 300/1456] Loss Global: 0.0001 | Acc Global: 100.00%
+[Phase 2][Epoch 17/50][Batch 400/1456] Loss Global: 0.0065 | Acc Global: 100.00%
+[Phase 2][Epoch 17/50][Batch 500/1456] Loss Global: 0.0571 | Acc Global: 100.00%
+[Phase 2][Epoch 17/50][Batch 600/1456] Loss Global: 0.0004 | Acc Global: 100.00%
+[Phase 2][Epoch 17/50][Batch 700/1456] Loss Global: 0.0414 | Acc Global: 100.00%
+[Phase 2][Epoch 17/50][Batch 800/1456] Loss Global: 0.0122 | Acc Global: 100.00%
+[Phase 2][Epoch 17/50][Batch 900/1456] Loss Global: 0.0052 | Acc Global: 100.00%
+[Phase 2][Epoch 17/50][Batch 1000/1456] Loss Global: 0.0005 | Acc Global: 100.00%
+[Phase 2][Epoch 17/50][Batch 1100/1456] Loss Global: 0.0007 | Acc Global: 100.00%
+[Phase 2][Epoch 17/50][Batch 1200/1456] Loss Global: 0.0011 | Acc Global: 100.00%
+[Phase 2][Epoch 17/50][Batch 1300/1456] Loss Global: 0.0360 | Acc Global: 100.00%
+[Phase 2][Epoch 17/50][Batch 1400/1456] Loss Global: 0.0011 | Acc Global: 100.00%
+[Phase 2][Epoch 17/50] Avg Loss: 0.0241 | Time: 88.7s
+[Phase 2][Epoch 18/50][Batch 100/1456] Loss Global: 0.0077 | Acc Global: 100.00%
+[Phase 2][Epoch 18/50][Batch 200/1456] Loss Global: 0.0001 | Acc Global: 100.00%
+[Phase 2][Epoch 18/50][Batch 300/1456] Loss Global: 0.0384 | Acc Global: 100.00%
+[Phase 2][Epoch 18/50][Batch 400/1456] Loss Global: 0.0007 | Acc Global: 100.00%
+[Phase 2][Epoch 18/50][Batch 500/1456] Loss Global: 0.0009 | Acc Global: 100.00%
+[Phase 2][Epoch 18/50][Batch 600/1456] Loss Global: 0.0191 | Acc Global: 100.00%
+[Phase 2][Epoch 18/50][Batch 700/1456] Loss Global: 0.0068 | Acc Global: 100.00%
+[Phase 2][Epoch 18/50][Batch 800/1456] Loss Global: 0.0002 | Acc Global: 100.00%
+[Phase 2][Epoch 18/50][Batch 900/1456] Loss Global: 0.0019 | Acc Global: 100.00%
+[Phase 2][Epoch 18/50][Batch 1000/1456] Loss Global: 0.0005 | Acc Global: 100.00%
+[Phase 2][Epoch 18/50][Batch 1100/1456] Loss Global: 0.0939 | Acc Global: 87.50%
+[Phase 2][Epoch 18/50][Batch 1200/1456] Loss Global: 0.0002 | Acc Global: 100.00%
+[Phase 2][Epoch 18/50][Batch 1300/1456] Loss Global: 0.0038 | Acc Global: 100.00%
+[Phase 2][Epoch 18/50][Batch 1400/1456] Loss Global: 0.0161 | Acc Global: 100.00%
+[Phase 2][Epoch 18/50] Avg Loss: 0.0184 | Time: 89.1s
+[Phase 2][Epoch 19/50][Batch 100/1456] Loss Global: 0.0001 | Acc Global: 100.00%
+[Phase 2][Epoch 19/50][Batch 200/1456] Loss Global: 0.0073 | Acc Global: 100.00%
+[Phase 2][Epoch 19/50][Batch 300/1456] Loss Global: 0.0004 | Acc Global: 100.00%
+[Phase 2][Epoch 19/50][Batch 400/1456] Loss Global: 0.0025 | Acc Global: 100.00%
+[Phase 2][Epoch 19/50][Batch 500/1456] Loss Global: 0.0036 | Acc Global: 100.00%
+[Phase 2][Epoch 19/50][Batch 600/1456] Loss Global: 0.0010 | Acc Global: 100.00%
+[Phase 2][Epoch 19/50][Batch 700/1456] Loss Global: 0.0799 | Acc Global: 100.00%
+[Phase 2][Epoch 19/50][Batch 800/1456] Loss Global: 0.0003 | Acc Global: 100.00%
+[Phase 2][Epoch 19/50][Batch 900/1456] Loss Global: 0.0001 | Acc Global: 100.00%
+[Phase 2][Epoch 19/50][Batch 1000/1456] Loss Global: 0.0053 | Acc Global: 100.00%
+[Phase 2][Epoch 19/50][Batch 1100/1456] Loss Global: 0.0066 | Acc Global: 100.00%
+[Phase 2][Epoch 19/50][Batch 1200/1456] Loss Global: 0.0023 | Acc Global: 100.00%
+[Phase 2][Epoch 19/50][Batch 1300/1456] Loss Global: 0.0698 | Acc Global: 100.00%
+[Phase 2][Epoch 19/50][Batch 1400/1456] Loss Global: 0.0046 | Acc Global: 100.00%
+[Phase 2][Epoch 19/50] Avg Loss: 0.0173 | Time: 89.6s
+[Phase 2][Epoch 20/50][Batch 100/1456] Loss Global: 0.0004 | Acc Global: 100.00%
+[Phase 2][Epoch 20/50][Batch 200/1456] Loss Global: 0.0004 | Acc Global: 100.00%
+[Phase 2][Epoch 20/50][Batch 300/1456] Loss Global: 0.0002 | Acc Global: 100.00%
+[Phase 2][Epoch 20/50][Batch 400/1456] Loss Global: 0.0000 | Acc Global: 100.00%
+[Phase 2][Epoch 20/50][Batch 500/1456] Loss Global: 0.0018 | Acc Global: 100.00%
+[Phase 2][Epoch 20/50][Batch 600/1456] Loss Global: 0.0033 | Acc Global: 100.00%
+[Phase 2][Epoch 20/50][Batch 700/1456] Loss Global: 0.0440 | Acc Global: 100.00%
+[Phase 2][Epoch 20/50][Batch 800/1456] Loss Global: 0.0084 | Acc Global: 100.00%
+[Phase 2][Epoch 20/50][Batch 900/1456] Loss Global: 0.0058 | Acc Global: 100.00%
+[Phase 2][Epoch 20/50][Batch 1000/1456] Loss Global: 0.0162 | Acc Global: 100.00%
+[Phase 2][Epoch 20/50][Batch 1100/1456] Loss Global: 0.1773 | Acc Global: 87.50%
+[Phase 2][Epoch 20/50][Batch 1200/1456] Loss Global: 0.0010 | Acc Global: 100.00%
+[Phase 2][Epoch 20/50][Batch 1300/1456] Loss Global: 0.0089 | Acc Global: 100.00%
+[Phase 2][Epoch 20/50][Batch 1400/1456] Loss Global: 0.0003 | Acc Global: 100.00%
+[Phase 2][Epoch 20/50] Avg Loss: 0.0188 | Time: 90.2s
+[Phase 2][Epoch 20] Quick evaluation on train set:
+[Phase2-Epoch20] Rank-1: 99.99% | mAP: 100.00% | APN Acc: 99.86% | Global Acc: 99.99% | APAN Bin Acc: 0.00% | APAN Multi Acc: 0.00% | Loss: 0.0004
+[Phase 2][Epoch 21/50][Batch 100/1456] Loss Global: 0.0006 | Acc Global: 100.00%
+[Phase 2][Epoch 21/50][Batch 200/1456] Loss Global: 0.0000 | Acc Global: 100.00%
+[Phase 2][Epoch 21/50][Batch 300/1456] Loss Global: 0.0002 | Acc Global: 100.00%
+[Phase 2][Epoch 21/50][Batch 400/1456] Loss Global: 0.0008 | Acc Global: 100.00%
+[Phase 2][Epoch 21/50][Batch 500/1456] Loss Global: 0.0193 | Acc Global: 100.00%
+[Phase 2][Epoch 21/50][Batch 600/1456] Loss Global: 0.0000 | Acc Global: 100.00%
+[Phase 2][Epoch 21/50][Batch 700/1456] Loss Global: 0.0351 | Acc Global: 100.00%
+[Phase 2][Epoch 21/50][Batch 800/1456] Loss Global: 0.0006 | Acc Global: 100.00%
+[Phase 2][Epoch 21/50][Batch 900/1456] Loss Global: 0.0021 | Acc Global: 100.00%
+[Phase 2][Epoch 21/50][Batch 1000/1456] Loss Global: 0.0049 | Acc Global: 100.00%
+[Phase 2][Epoch 21/50][Batch 1100/1456] Loss Global: 0.0001 | Acc Global: 100.00%
+[Phase 2][Epoch 21/50][Batch 1200/1456] Loss Global: 0.1012 | Acc Global: 87.50%
+[Phase 2][Epoch 21/50][Batch 1300/1456] Loss Global: 0.0003 | Acc Global: 100.00%
+[Phase 2][Epoch 21/50][Batch 1400/1456] Loss Global: 0.2706 | Acc Global: 87.50%
+[Phase 2][Epoch 21/50] Avg Loss: 0.0157 | Time: 94.4s
+[Phase 2][Epoch 22/50][Batch 100/1456] Loss Global: 0.0002 | Acc Global: 100.00%
+[Phase 2][Epoch 22/50][Batch 200/1456] Loss Global: 0.0002 | Acc Global: 100.00%
+[Phase 2][Epoch 22/50][Batch 300/1456] Loss Global: 0.0001 | Acc Global: 100.00%
+[Phase 2][Epoch 22/50][Batch 400/1456] Loss Global: 0.0007 | Acc Global: 100.00%
+[Phase 2][Epoch 22/50][Batch 500/1456] Loss Global: 0.0012 | Acc Global: 100.00%
+[Phase 2][Epoch 22/50][Batch 600/1456] Loss Global: 0.0022 | Acc Global: 100.00%
+[Phase 2][Epoch 22/50][Batch 700/1456] Loss Global: 0.0041 | Acc Global: 100.00%
+[Phase 2][Epoch 22/50][Batch 800/1456] Loss Global: 0.0065 | Acc Global: 100.00%
+[Phase 2][Epoch 22/50][Batch 900/1456] Loss Global: 0.0001 | Acc Global: 100.00%
+[Phase 2][Epoch 22/50][Batch 1000/1456] Loss Global: 0.0004 | Acc Global: 100.00%
+[Phase 2][Epoch 22/50][Batch 1100/1456] Loss Global: 0.0002 | Acc Global: 100.00%
+[Phase 2][Epoch 22/50][Batch 1200/1456] Loss Global: 0.0002 | Acc Global: 100.00%
+[Phase 2][Epoch 22/50][Batch 1300/1456] Loss Global: 0.0000 | Acc Global: 100.00%
+[Phase 2][Epoch 22/50][Batch 1400/1456] Loss Global: 0.0021 | Acc Global: 100.00%
+[Phase 2][Epoch 22/50] Avg Loss: 0.0191 | Time: 91.1s
+[Phase 2][Epoch 23/50][Batch 100/1456] Loss Global: 0.0011 | Acc Global: 100.00%
+[Phase 2][Epoch 23/50][Batch 200/1456] Loss Global: 0.0004 | Acc Global: 100.00%
+[Phase 2][Epoch 23/50][Batch 300/1456] Loss Global: 0.0003 | Acc Global: 100.00%
+[Phase 2][Epoch 23/50][Batch 400/1456] Loss Global: 0.0001 | Acc Global: 100.00%
+[Phase 2][Epoch 23/50][Batch 500/1456] Loss Global: 0.0098 | Acc Global: 100.00%
+[Phase 2][Epoch 23/50][Batch 600/1456] Loss Global: 0.0012 | Acc Global: 100.00%
+[Phase 2][Epoch 23/50][Batch 700/1456] Loss Global: 0.0003 | Acc Global: 100.00%
+[Phase 2][Epoch 23/50][Batch 800/1456] Loss Global: 0.0023 | Acc Global: 100.00%
+[Phase 2][Epoch 23/50][Batch 900/1456] Loss Global: 0.0000 | Acc Global: 100.00%
+[Phase 2][Epoch 23/50][Batch 1000/1456] Loss Global: 0.0004 | Acc Global: 100.00%
+[Phase 2][Epoch 23/50][Batch 1100/1456] Loss Global: 0.1769 | Acc Global: 87.50%
+[Phase 2][Epoch 23/50][Batch 1200/1456] Loss Global: 0.0001 | Acc Global: 100.00%
+[Phase 2][Epoch 23/50][Batch 1300/1456] Loss Global: 0.0001 | Acc Global: 100.00%
+[Phase 2][Epoch 23/50][Batch 1400/1456] Loss Global: 0.0009 | Acc Global: 100.00%
+[Phase 2][Epoch 23/50] Avg Loss: 0.0149 | Time: 91.0s
+[Phase 2][Epoch 24/50][Batch 100/1456] Loss Global: 0.0003 | Acc Global: 100.00%
+[Phase 2][Epoch 24/50][Batch 200/1456] Loss Global: 0.0001 | Acc Global: 100.00%
+[Phase 2][Epoch 24/50][Batch 300/1456] Loss Global: 0.0026 | Acc Global: 100.00%
+[Phase 2][Epoch 24/50][Batch 400/1456] Loss Global: 0.0107 | Acc Global: 100.00%
+[Phase 2][Epoch 24/50][Batch 500/1456] Loss Global: 0.0003 | Acc Global: 100.00%
+[Phase 2][Epoch 24/50][Batch 600/1456] Loss Global: 0.0158 | Acc Global: 100.00%
+[Phase 2][Epoch 24/50][Batch 700/1456] Loss Global: 0.0001 | Acc Global: 100.00%
+[Phase 2][Epoch 24/50][Batch 800/1456] Loss Global: 0.1961 | Acc Global: 87.50%
+[Phase 2][Epoch 24/50][Batch 900/1456] Loss Global: 0.0002 | Acc Global: 100.00%
+[Phase 2][Epoch 24/50][Batch 1000/1456] Loss Global: 0.0000 | Acc Global: 100.00%
+[Phase 2][Epoch 24/50][Batch 1100/1456] Loss Global: 0.0241 | Acc Global: 100.00%
+[Phase 2][Epoch 24/50][Batch 1200/1456] Loss Global: 0.0050 | Acc Global: 100.00%
+[Phase 2][Epoch 24/50][Batch 1300/1456] Loss Global: 0.0001 | Acc Global: 100.00%
+[Phase 2][Epoch 24/50][Batch 1400/1456] Loss Global: 0.0002 | Acc Global: 100.00%
+[Phase 2][Epoch 24/50] Avg Loss: 0.0153 | Time: 91.5s
+[Phase 2][Epoch 25/50][Batch 100/1456] Loss Global: 0.0394 | Acc Global: 100.00%
+[Phase 2][Epoch 25/50][Batch 200/1456] Loss Global: 0.0014 | Acc Global: 100.00%
+[Phase 2][Epoch 25/50][Batch 300/1456] Loss Global: 0.0002 | Acc Global: 100.00%
+[Phase 2][Epoch 25/50][Batch 400/1456] Loss Global: 0.0173 | Acc Global: 100.00%
+[Phase 2][Epoch 25/50][Batch 500/1456] Loss Global: 0.0000 | Acc Global: 100.00%
+[Phase 2][Epoch 25/50][Batch 600/1456] Loss Global: 0.0005 | Acc Global: 100.00%
+[Phase 2][Epoch 25/50][Batch 700/1456] Loss Global: 0.0066 | Acc Global: 100.00%
+[Phase 2][Epoch 25/50][Batch 800/1456] Loss Global: 0.0001 | Acc Global: 100.00%
+[Phase 2][Epoch 25/50][Batch 900/1456] Loss Global: 0.0010 | Acc Global: 100.00%
+[Phase 2][Epoch 25/50][Batch 1000/1456] Loss Global: 0.0003 | Acc Global: 100.00%
+[Phase 2][Epoch 25/50][Batch 1100/1456] Loss Global: 0.0029 | Acc Global: 100.00%
+[Phase 2][Epoch 25/50][Batch 1200/1456] Loss Global: 0.0022 | Acc Global: 100.00%
+[Phase 2][Epoch 25/50][Batch 1300/1456] Loss Global: 0.0007 | Acc Global: 100.00%
+[Phase 2][Epoch 25/50][Batch 1400/1456] Loss Global: 0.0030 | Acc Global: 100.00%
+[Phase 2][Epoch 25/50] Avg Loss: 0.0130 | Time: 92.6s
+[Phase 2][Epoch 25] Quick evaluation on train set:
+[Phase2-Epoch25] Rank-1: 100.00% | mAP: 100.00% | APN Acc: 99.86% | Global Acc: 100.00% | APAN Bin Acc: 0.00% | APAN Multi Acc: 0.00% | Loss: 0.0000
+[Phase 2][Epoch 26/50][Batch 100/1456] Loss Global: 0.0004 | Acc Global: 100.00%
+[Phase 2][Epoch 26/50][Batch 200/1456] Loss Global: 0.0003 | Acc Global: 100.00%
+[Phase 2][Epoch 26/50][Batch 300/1456] Loss Global: 0.0036 | Acc Global: 100.00%
+[Phase 2][Epoch 26/50][Batch 400/1456] Loss Global: 0.1592 | Acc Global: 87.50%
+[Phase 2][Epoch 26/50][Batch 500/1456] Loss Global: 0.0065 | Acc Global: 100.00%
+[Phase 2][Epoch 26/50][Batch 600/1456] Loss Global: 0.0000 | Acc Global: 100.00%
+[Phase 2][Epoch 26/50][Batch 700/1456] Loss Global: 0.0001 | Acc Global: 100.00%
+[Phase 2][Epoch 26/50][Batch 800/1456] Loss Global: 0.0049 | Acc Global: 100.00%
+[Phase 2][Epoch 26/50][Batch 900/1456] Loss Global: 0.0001 | Acc Global: 100.00%
+[Phase 2][Epoch 26/50][Batch 1000/1456] Loss Global: 0.0067 | Acc Global: 100.00%
+[Phase 2][Epoch 26/50][Batch 1100/1456] Loss Global: 0.0014 | Acc Global: 100.00%
+[Phase 2][Epoch 26/50][Batch 1200/1456] Loss Global: 0.0045 | Acc Global: 100.00%
+[Phase 2][Epoch 26/50][Batch 1300/1456] Loss Global: 0.0010 | Acc Global: 100.00%
+[Phase 2][Epoch 26/50][Batch 1400/1456] Loss Global: 0.0003 | Acc Global: 100.00%
+[Phase 2][Epoch 26/50] Avg Loss: 0.0132 | Time: 92.5s
+[Phase 2][Epoch 27/50][Batch 100/1456] Loss Global: 0.0151 | Acc Global: 100.00%
+[Phase 2][Epoch 27/50][Batch 200/1456] Loss Global: 0.0001 | Acc Global: 100.00%
+[Phase 2][Epoch 27/50][Batch 300/1456] Loss Global: 0.0089 | Acc Global: 100.00%
+[Phase 2][Epoch 27/50][Batch 400/1456] Loss Global: 0.0000 | Acc Global: 100.00%
+[Phase 2][Epoch 27/50][Batch 500/1456] Loss Global: 0.0001 | Acc Global: 100.00%
+[Phase 2][Epoch 27/50][Batch 600/1456] Loss Global: 0.0000 | Acc Global: 100.00%
+[Phase 2][Epoch 27/50][Batch 700/1456] Loss Global: 0.0776 | Acc Global: 100.00%
+[Phase 2][Epoch 27/50][Batch 800/1456] Loss Global: 0.0003 | Acc Global: 100.00%
+[Phase 2][Epoch 27/50][Batch 900/1456] Loss Global: 0.0027 | Acc Global: 100.00%
+[Phase 2][Epoch 27/50][Batch 1000/1456] Loss Global: 0.0277 | Acc Global: 100.00%
+[Phase 2][Epoch 27/50][Batch 1100/1456] Loss Global: 0.0004 | Acc Global: 100.00%
+[Phase 2][Epoch 27/50][Batch 1200/1456] Loss Global: 0.0006 | Acc Global: 100.00%
+[Phase 2][Epoch 27/50][Batch 1300/1456] Loss Global: 0.0513 | Acc Global: 100.00%
+[Phase 2][Epoch 27/50][Batch 1400/1456] Loss Global: 0.0026 | Acc Global: 100.00%
+[Phase 2][Epoch 27/50] Avg Loss: 0.0117 | Time: 92.4s
+[Phase 2][Epoch 28/50][Batch 100/1456] Loss Global: 0.0004 | Acc Global: 100.00%
+[Phase 2][Epoch 28/50][Batch 200/1456] Loss Global: 0.0006 | Acc Global: 100.00%
+[Phase 2][Epoch 28/50][Batch 300/1456] Loss Global: 0.0040 | Acc Global: 100.00%
+[Phase 2][Epoch 28/50][Batch 400/1456] Loss Global: 0.0001 | Acc Global: 100.00%
+[Phase 2][Epoch 28/50][Batch 500/1456] Loss Global: 0.0194 | Acc Global: 100.00%
+[Phase 2][Epoch 28/50][Batch 600/1456] Loss Global: 0.0001 | Acc Global: 100.00%
+[Phase 2][Epoch 28/50][Batch 700/1456] Loss Global: 0.0417 | Acc Global: 100.00%
+[Phase 2][Epoch 28/50][Batch 800/1456] Loss Global: 0.0001 | Acc Global: 100.00%
+[Phase 2][Epoch 28/50][Batch 900/1456] Loss Global: 0.0010 | Acc Global: 100.00%
+[Phase 2][Epoch 28/50][Batch 1000/1456] Loss Global: 0.0513 | Acc Global: 100.00%
+[Phase 2][Epoch 28/50][Batch 1100/1456] Loss Global: 0.0481 | Acc Global: 100.00%
+[Phase 2][Epoch 28/50][Batch 1200/1456] Loss Global: 0.0003 | Acc Global: 100.00%
+[Phase 2][Epoch 28/50][Batch 1300/1456] Loss Global: 0.0005 | Acc Global: 100.00%
+[Phase 2][Epoch 28/50][Batch 1400/1456] Loss Global: 0.0000 | Acc Global: 100.00%
+[Phase 2][Epoch 28/50] Avg Loss: 0.0146 | Time: 87.9s
+[Phase 2][Epoch 29/50][Batch 100/1456] Loss Global: 0.0000 | Acc Global: 100.00%
+[Phase 2][Epoch 29/50][Batch 200/1456] Loss Global: 0.0001 | Acc Global: 100.00%
+[Phase 2][Epoch 29/50][Batch 300/1456] Loss Global: 0.0072 | Acc Global: 100.00%
+[Phase 2][Epoch 29/50][Batch 400/1456] Loss Global: 0.0046 | Acc Global: 100.00%
+[Phase 2][Epoch 29/50][Batch 500/1456] Loss Global: 0.0002 | Acc Global: 100.00%
+[Phase 2][Epoch 29/50][Batch 600/1456] Loss Global: 0.0000 | Acc Global: 100.00%
+[Phase 2][Epoch 29/50][Batch 700/1456] Loss Global: 0.0000 | Acc Global: 100.00%
+[Phase 2][Epoch 29/50][Batch 800/1456] Loss Global: 0.0002 | Acc Global: 100.00%
+[Phase 2][Epoch 29/50][Batch 900/1456] Loss Global: 0.0007 | Acc Global: 100.00%
+[Phase 2][Epoch 29/50][Batch 1000/1456] Loss Global: 0.0011 | Acc Global: 100.00%
+[Phase 2][Epoch 29/50][Batch 1100/1456] Loss Global: 0.0000 | Acc Global: 100.00%
+[Phase 2][Epoch 29/50][Batch 1200/1456] Loss Global: 0.0001 | Acc Global: 100.00%
+[Phase 2][Epoch 29/50][Batch 1300/1456] Loss Global: 0.0078 | Acc Global: 100.00%
+[Phase 2][Epoch 29/50][Batch 1400/1456] Loss Global: 0.0001 | Acc Global: 100.00%
+[Phase 2][Epoch 29/50] Avg Loss: 0.0111 | Time: 85.6s
+[Phase 2][Epoch 30/50][Batch 100/1456] Loss Global: 0.0068 | Acc Global: 100.00%
+[Phase 2][Epoch 30/50][Batch 200/1456] Loss Global: 0.0000 | Acc Global: 100.00%
+[Phase 2][Epoch 30/50][Batch 300/1456] Loss Global: 0.0000 | Acc Global: 100.00%
+[Phase 2][Epoch 30/50][Batch 400/1456] Loss Global: 0.0002 | Acc Global: 100.00%
+[Phase 2][Epoch 30/50][Batch 500/1456] Loss Global: 0.0004 | Acc Global: 100.00%
+[Phase 2][Epoch 30/50][Batch 600/1456] Loss Global: 0.0246 | Acc Global: 100.00%
+[Phase 2][Epoch 30/50][Batch 700/1456] Loss Global: 0.0003 | Acc Global: 100.00%
+[Phase 2][Epoch 30/50][Batch 800/1456] Loss Global: 0.0000 | Acc Global: 100.00%
+[Phase 2][Epoch 30/50][Batch 900/1456] Loss Global: 0.0016 | Acc Global: 100.00%
+[Phase 2][Epoch 30/50][Batch 1000/1456] Loss Global: 0.0245 | Acc Global: 100.00%
+[Phase 2][Epoch 30/50][Batch 1100/1456] Loss Global: 0.0001 | Acc Global: 100.00%
+[Phase 2][Epoch 30/50][Batch 1200/1456] Loss Global: 0.0021 | Acc Global: 100.00%
+[Phase 2][Epoch 30/50][Batch 1300/1456] Loss Global: 0.0000 | Acc Global: 100.00%
+[Phase 2][Epoch 30/50][Batch 1400/1456] Loss Global: 0.0025 | Acc Global: 100.00%
+[Phase 2][Epoch 30/50] Avg Loss: 0.0137 | Time: 85.6s
+[Phase 2][Epoch 30] Quick evaluation on train set:
+[Phase2-Epoch30] Rank-1: 100.00% | mAP: 100.00% | APN Acc: 99.83% | Global Acc: 100.00% | APAN Bin Acc: 0.00% | APAN Multi Acc: 0.00% | Loss: 0.0000
+[Phase 2][Epoch 31/50][Batch 100/1456] Loss Global: 0.0345 | Acc Global: 100.00%
+[Phase 2][Epoch 31/50][Batch 200/1456] Loss Global: 0.0001 | Acc Global: 100.00%
+[Phase 2][Epoch 31/50][Batch 300/1456] Loss Global: 0.0001 | Acc Global: 100.00%
+[Phase 2][Epoch 31/50][Batch 400/1456] Loss Global: 0.0000 | Acc Global: 100.00%
+[Phase 2][Epoch 31/50][Batch 500/1456] Loss Global: 0.0161 | Acc Global: 100.00%
+[Phase 2][Epoch 31/50][Batch 600/1456] Loss Global: 0.0003 | Acc Global: 100.00%
+[Phase 2][Epoch 31/50][Batch 700/1456] Loss Global: 0.0035 | Acc Global: 100.00%
+[Phase 2][Epoch 31/50][Batch 800/1456] Loss Global: 0.0001 | Acc Global: 100.00%
+[Phase 2][Epoch 31/50][Batch 900/1456] Loss Global: 0.0043 | Acc Global: 100.00%
+[Phase 2][Epoch 31/50][Batch 1000/1456] Loss Global: 0.0001 | Acc Global: 100.00%
+[Phase 2][Epoch 31/50][Batch 1100/1456] Loss Global: 0.0013 | Acc Global: 100.00%
+[Phase 2][Epoch 31/50][Batch 1200/1456] Loss Global: 0.0000 | Acc Global: 100.00%
+[Phase 2][Epoch 31/50][Batch 1300/1456] Loss Global: 0.0001 | Acc Global: 100.00%
+[Phase 2][Epoch 31/50][Batch 1400/1456] Loss Global: 0.0001 | Acc Global: 100.00%
+[Phase 2][Epoch 31/50] Avg Loss: 0.0115 | Time: 85.7s
+[Phase 2][Epoch 32/50][Batch 100/1456] Loss Global: 0.0001 | Acc Global: 100.00%
+[Phase 2][Epoch 32/50][Batch 200/1456] Loss Global: 0.0007 | Acc Global: 100.00%
+[Phase 2][Epoch 32/50][Batch 300/1456] Loss Global: 0.0006 | Acc Global: 100.00%
+[Phase 2][Epoch 32/50][Batch 400/1456] Loss Global: 0.0000 | Acc Global: 100.00%
+[Phase 2][Epoch 32/50][Batch 500/1456] Loss Global: 0.0000 | Acc Global: 100.00%
+[Phase 2][Epoch 32/50][Batch 600/1456] Loss Global: 0.0005 | Acc Global: 100.00%
+[Phase 2][Epoch 32/50][Batch 700/1456] Loss Global: 0.0000 | Acc Global: 100.00%
+[Phase 2][Epoch 32/50][Batch 800/1456] Loss Global: 0.0000 | Acc Global: 100.00%
+[Phase 2][Epoch 32/50][Batch 900/1456] Loss Global: 0.0000 | Acc Global: 100.00%
+[Phase 2][Epoch 32/50][Batch 1000/1456] Loss Global: 0.0008 | Acc Global: 100.00%
+[Phase 2][Epoch 32/50][Batch 1100/1456] Loss Global: 0.0001 | Acc Global: 100.00%
+[Phase 2][Epoch 32/50][Batch 1200/1456] Loss Global: 0.0000 | Acc Global: 100.00%
+[Phase 2][Epoch 32/50][Batch 1300/1456] Loss Global: 0.0082 | Acc Global: 100.00%
+[Phase 2][Epoch 32/50][Batch 1400/1456] Loss Global: 0.0000 | Acc Global: 100.00%
+[Phase 2][Epoch 32/50] Avg Loss: 0.0116 | Time: 85.8s
+[Phase 2][Epoch 33/50][Batch 100/1456] Loss Global: 0.0002 | Acc Global: 100.00%
+[Phase 2][Epoch 33/50][Batch 200/1456] Loss Global: 0.0000 | Acc Global: 100.00%
+[Phase 2][Epoch 33/50][Batch 300/1456] Loss Global: 0.0003 | Acc Global: 100.00%
+[Phase 2][Epoch 33/50][Batch 400/1456] Loss Global: 0.0004 | Acc Global: 100.00%
+[Phase 2][Epoch 33/50][Batch 500/1456] Loss Global: 0.0005 | Acc Global: 100.00%
+[Phase 2][Epoch 33/50][Batch 600/1456] Loss Global: 0.0000 | Acc Global: 100.00%
+[Phase 2][Epoch 33/50][Batch 700/1456] Loss Global: 0.0014 | Acc Global: 100.00%
+[Phase 2][Epoch 33/50][Batch 800/1456] Loss Global: 0.0023 | Acc Global: 100.00%
+[Phase 2][Epoch 33/50][Batch 900/1456] Loss Global: 0.0053 | Acc Global: 100.00%
+[Phase 2][Epoch 33/50][Batch 1000/1456] Loss Global: 0.0004 | Acc Global: 100.00%
+[Phase 2][Epoch 33/50][Batch 1100/1456] Loss Global: 0.0000 | Acc Global: 100.00%
+[Phase 2][Epoch 33/50][Batch 1200/1456] Loss Global: 0.0002 | Acc Global: 100.00%
+[Phase 2][Epoch 33/50][Batch 1300/1456] Loss Global: 0.0006 | Acc Global: 100.00%
+[Phase 2][Epoch 33/50][Batch 1400/1456] Loss Global: 0.0002 | Acc Global: 100.00%
+[Phase 2][Epoch 33/50] Avg Loss: 0.0112 | Time: 85.7s
+[Phase 2][Epoch 34/50][Batch 100/1456] Loss Global: 0.0001 | Acc Global: 100.00%
+[Phase 2][Epoch 34/50][Batch 200/1456] Loss Global: 0.0001 | Acc Global: 100.00%
+[Phase 2][Epoch 34/50][Batch 300/1456] Loss Global: 0.0002 | Acc Global: 100.00%
+[Phase 2][Epoch 34/50][Batch 400/1456] Loss Global: 0.0000 | Acc Global: 100.00%
+[Phase 2][Epoch 34/50][Batch 500/1456] Loss Global: 0.0062 | Acc Global: 100.00%
+[Phase 2][Epoch 34/50][Batch 600/1456] Loss Global: 0.0000 | Acc Global: 100.00%
+[Phase 2][Epoch 34/50][Batch 700/1456] Loss Global: 0.0000 | Acc Global: 100.00%
+[Phase 2][Epoch 34/50][Batch 800/1456] Loss Global: 0.0000 | Acc Global: 100.00%
+[Phase 2][Epoch 34/50][Batch 900/1456] Loss Global: 0.0002 | Acc Global: 100.00%
+[Phase 2][Epoch 34/50][Batch 1000/1456] Loss Global: 0.0011 | Acc Global: 100.00%
+[Phase 2][Epoch 34/50][Batch 1100/1456] Loss Global: 0.0000 | Acc Global: 100.00%
+[Phase 2][Epoch 34/50][Batch 1200/1456] Loss Global: 0.0001 | Acc Global: 100.00%
+[Phase 2][Epoch 34/50][Batch 1300/1456] Loss Global: 0.0075 | Acc Global: 100.00%
+[Phase 2][Epoch 34/50][Batch 1400/1456] Loss Global: 0.0000 | Acc Global: 100.00%
+[Phase 2][Epoch 34/50] Avg Loss: 0.0106 | Time: 85.7s
+[Phase 2][Epoch 35/50][Batch 100/1456] Loss Global: 0.0135 | Acc Global: 100.00%
+[Phase 2][Epoch 35/50][Batch 200/1456] Loss Global: 0.0000 | Acc Global: 100.00%
+[Phase 2][Epoch 35/50][Batch 300/1456] Loss Global: 0.0000 | Acc Global: 100.00%
+[Phase 2][Epoch 35/50][Batch 400/1456] Loss Global: 0.0016 | Acc Global: 100.00%
+[Phase 2][Epoch 35/50][Batch 500/1456] Loss Global: 0.0002 | Acc Global: 100.00%
+[Phase 2][Epoch 35/50][Batch 600/1456] Loss Global: 0.0000 | Acc Global: 100.00%
+[Phase 2][Epoch 35/50][Batch 700/1456] Loss Global: 0.0001 | Acc Global: 100.00%
+[Phase 2][Epoch 35/50][Batch 800/1456] Loss Global: 0.0009 | Acc Global: 100.00%
+[Phase 2][Epoch 35/50][Batch 900/1456] Loss Global: 0.0001 | Acc Global: 100.00%
+[Phase 2][Epoch 35/50][Batch 1000/1456] Loss Global: 0.0001 | Acc Global: 100.00%
+[Phase 2][Epoch 35/50][Batch 1100/1456] Loss Global: 0.0000 | Acc Global: 100.00%
+[Phase 2][Epoch 35/50][Batch 1200/1456] Loss Global: 0.0202 | Acc Global: 100.00%
+[Phase 2][Epoch 35/50][Batch 1300/1456] Loss Global: 0.0072 | Acc Global: 100.00%
+[Phase 2][Epoch 35/50][Batch 1400/1456] Loss Global: 0.0100 | Acc Global: 100.00%
+[Phase 2][Epoch 35/50] Avg Loss: 0.0113 | Time: 85.7s
+[Phase 2][Epoch 35] Quick evaluation on train set:
+[Phase2-Epoch35] Rank-1: 100.00% | mAP: 100.00% | APN Acc: 99.83% | Global Acc: 100.00% | APAN Bin Acc: 0.00% | APAN Multi Acc: 0.00% | Loss: 0.0000
+[Phase 2][Epoch 36/50][Batch 100/1456] Loss Global: 0.0010 | Acc Global: 100.00%
+[Phase 2][Epoch 36/50][Batch 200/1456] Loss Global: 0.0002 | Acc Global: 100.00%
+[Phase 2][Epoch 36/50][Batch 300/1456] Loss Global: 0.0046 | Acc Global: 100.00%
+[Phase 2][Epoch 36/50][Batch 400/1456] Loss Global: 0.0023 | Acc Global: 100.00%
+[Phase 2][Epoch 36/50][Batch 500/1456] Loss Global: 0.0083 | Acc Global: 100.00%
+[Phase 2][Epoch 36/50][Batch 600/1456] Loss Global: 0.0001 | Acc Global: 100.00%
+[Phase 2][Epoch 36/50][Batch 700/1456] Loss Global: 0.0004 | Acc Global: 100.00%
+[Phase 2][Epoch 36/50][Batch 800/1456] Loss Global: 0.0000 | Acc Global: 100.00%
+[Phase 2][Epoch 36/50][Batch 900/1456] Loss Global: 0.0008 | Acc Global: 100.00%
+[Phase 2][Epoch 36/50][Batch 1000/1456] Loss Global: 0.0000 | Acc Global: 100.00%
+[Phase 2][Epoch 36/50][Batch 1100/1456] Loss Global: 0.0000 | Acc Global: 100.00%
+[Phase 2][Epoch 36/50][Batch 1200/1456] Loss Global: 0.0000 | Acc Global: 100.00%
+[Phase 2][Epoch 36/50][Batch 1300/1456] Loss Global: 0.0004 | Acc Global: 100.00%
+[Phase 2][Epoch 36/50][Batch 1400/1456] Loss Global: 0.0009 | Acc Global: 100.00%
+[Phase 2][Epoch 36/50] Avg Loss: 0.0108 | Time: 85.4s
+[Phase 2][Epoch 37/50][Batch 100/1456] Loss Global: 0.0795 | Acc Global: 100.00%
+[Phase 2][Epoch 37/50][Batch 200/1456] Loss Global: 0.0001 | Acc Global: 100.00%
+[Phase 2][Epoch 37/50][Batch 300/1456] Loss Global: 0.0081 | Acc Global: 100.00%
+[Phase 2][Epoch 37/50][Batch 400/1456] Loss Global: 0.0000 | Acc Global: 100.00%
+[Phase 2][Epoch 37/50][Batch 500/1456] Loss Global: 0.0003 | Acc Global: 100.00%
+[Phase 2][Epoch 37/50][Batch 600/1456] Loss Global: 0.0104 | Acc Global: 100.00%
+[Phase 2][Epoch 37/50][Batch 700/1456] Loss Global: 0.0006 | Acc Global: 100.00%
+[Phase 2][Epoch 37/50][Batch 800/1456] Loss Global: 0.0562 | Acc Global: 100.00%
+[Phase 2][Epoch 37/50][Batch 900/1456] Loss Global: 0.0001 | Acc Global: 100.00%
+[Phase 2][Epoch 37/50][Batch 1000/1456] Loss Global: 0.0174 | Acc Global: 100.00%
+[Phase 2][Epoch 37/50][Batch 1100/1456] Loss Global: 0.0000 | Acc Global: 100.00%
+[Phase 2][Epoch 37/50][Batch 1200/1456] Loss Global: 0.0022 | Acc Global: 100.00%
+[Phase 2][Epoch 37/50][Batch 1300/1456] Loss Global: 0.0001 | Acc Global: 100.00%
+[Phase 2][Epoch 37/50][Batch 1400/1456] Loss Global: 0.0000 | Acc Global: 100.00%
+[Phase 2][Epoch 37/50] Avg Loss: 0.0110 | Time: 89.2s
+[Phase 2][Epoch 38/50][Batch 100/1456] Loss Global: 0.0009 | Acc Global: 100.00%
+[Phase 2][Epoch 38/50][Batch 200/1456] Loss Global: 0.0003 | Acc Global: 100.00%
+[Phase 2][Epoch 38/50][Batch 300/1456] Loss Global: 0.0000 | Acc Global: 100.00%
+[Phase 2][Epoch 38/50][Batch 400/1456] Loss Global: 0.1143 | Acc Global: 87.50%
+[Phase 2][Epoch 38/50][Batch 500/1456] Loss Global: 0.0003 | Acc Global: 100.00%
+[Phase 2][Epoch 38/50][Batch 600/1456] Loss Global: 0.0001 | Acc Global: 100.00%
+[Phase 2][Epoch 38/50][Batch 700/1456] Loss Global: 0.0000 | Acc Global: 100.00%
+[Phase 2][Epoch 38/50][Batch 800/1456] Loss Global: 0.0019 | Acc Global: 100.00%
+[Phase 2][Epoch 38/50][Batch 900/1456] Loss Global: 0.0000 | Acc Global: 100.00%
+[Phase 2][Epoch 38/50][Batch 1000/1456] Loss Global: 0.0003 | Acc Global: 100.00%
+[Phase 2][Epoch 38/50][Batch 1100/1456] Loss Global: 0.3621 | Acc Global: 87.50%
+[Phase 2][Epoch 38/50][Batch 1200/1456] Loss Global: 0.0000 | Acc Global: 100.00%
+[Phase 2][Epoch 38/50][Batch 1300/1456] Loss Global: 0.0001 | Acc Global: 100.00%
+[Phase 2][Epoch 38/50][Batch 1400/1456] Loss Global: 0.0003 | Acc Global: 100.00%
+[Phase 2][Epoch 38/50] Avg Loss: 0.0101 | Time: 93.5s
+[Phase 2][Epoch 39/50][Batch 100/1456] Loss Global: 0.0000 | Acc Global: 100.00%
+[Phase 2][Epoch 39/50][Batch 200/1456] Loss Global: 0.0002 | Acc Global: 100.00%
+[Phase 2][Epoch 39/50][Batch 300/1456] Loss Global: 0.0000 | Acc Global: 100.00%
+[Phase 2][Epoch 39/50][Batch 400/1456] Loss Global: 0.0000 | Acc Global: 100.00%
+[Phase 2][Epoch 39/50][Batch 500/1456] Loss Global: 0.0021 | Acc Global: 100.00%
+[Phase 2][Epoch 39/50][Batch 600/1456] Loss Global: 0.0015 | Acc Global: 100.00%
+[Phase 2][Epoch 39/50][Batch 700/1456] Loss Global: 0.0000 | Acc Global: 100.00%
+[Phase 2][Epoch 39/50][Batch 800/1456] Loss Global: 0.0001 | Acc Global: 100.00%
+[Phase 2][Epoch 39/50][Batch 900/1456] Loss Global: 0.0002 | Acc Global: 100.00%
+[Phase 2][Epoch 39/50][Batch 1000/1456] Loss Global: 0.0090 | Acc Global: 100.00%
+[Phase 2][Epoch 39/50][Batch 1100/1456] Loss Global: 0.0001 | Acc Global: 100.00%
+[Phase 2][Epoch 39/50][Batch 1200/1456] Loss Global: 0.0001 | Acc Global: 100.00%
+[Phase 2][Epoch 39/50][Batch 1300/1456] Loss Global: 0.0000 | Acc Global: 100.00%
+[Phase 2][Epoch 39/50][Batch 1400/1456] Loss Global: 0.0002 | Acc Global: 100.00%
+[Phase 2][Epoch 39/50] Avg Loss: 0.0091 | Time: 91.8s
+[Phase 2][Epoch 40/50][Batch 100/1456] Loss Global: 0.0001 | Acc Global: 100.00%
+[Phase 2][Epoch 40/50][Batch 200/1456] Loss Global: 0.0001 | Acc Global: 100.00%
+[Phase 2][Epoch 40/50][Batch 300/1456] Loss Global: 0.0003 | Acc Global: 100.00%
+[Phase 2][Epoch 40/50][Batch 400/1456] Loss Global: 0.0004 | Acc Global: 100.00%
+[Phase 2][Epoch 40/50][Batch 500/1456] Loss Global: 0.0003 | Acc Global: 100.00%
+[Phase 2][Epoch 40/50][Batch 600/1456] Loss Global: 0.0263 | Acc Global: 100.00%
+[Phase 2][Epoch 40/50][Batch 700/1456] Loss Global: 0.0007 | Acc Global: 100.00%
+[Phase 2][Epoch 40/50][Batch 800/1456] Loss Global: 0.0002 | Acc Global: 100.00%
+[Phase 2][Epoch 40/50][Batch 900/1456] Loss Global: 0.0013 | Acc Global: 100.00%
+[Phase 2][Epoch 40/50][Batch 1000/1456] Loss Global: 0.0000 | Acc Global: 100.00%
+[Phase 2][Epoch 40/50][Batch 1100/1456] Loss Global: 0.0056 | Acc Global: 100.00%
+[Phase 2][Epoch 40/50][Batch 1200/1456] Loss Global: 0.0000 | Acc Global: 100.00%
+[Phase 2][Epoch 40/50][Batch 1300/1456] Loss Global: 0.0001 | Acc Global: 100.00%
+[Phase 2][Epoch 40/50][Batch 1400/1456] Loss Global: 0.0000 | Acc Global: 100.00%
+[Phase 2][Epoch 40/50] Avg Loss: 0.0100 | Time: 88.6s
+[Phase 2][Epoch 40] Quick evaluation on train set:
+[Phase2-Epoch40] Rank-1: 100.00% | mAP: 100.00% | APN Acc: 99.84% | Global Acc: 100.00% | APAN Bin Acc: 0.00% | APAN Multi Acc: 0.00% | Loss: 0.0000
+[Phase 2][Epoch 41/50][Batch 100/1456] Loss Global: 0.0014 | Acc Global: 100.00%
+[Phase 2][Epoch 41/50][Batch 200/1456] Loss Global: 0.0004 | Acc Global: 100.00%
+[Phase 2][Epoch 41/50][Batch 300/1456] Loss Global: 0.0002 | Acc Global: 100.00%
+[Phase 2][Epoch 41/50][Batch 400/1456] Loss Global: 0.0000 | Acc Global: 100.00%
+[Phase 2][Epoch 41/50][Batch 500/1456] Loss Global: 0.0000 | Acc Global: 100.00%
+[Phase 2][Epoch 41/50][Batch 600/1456] Loss Global: 0.0000 | Acc Global: 100.00%
+[Phase 2][Epoch 41/50][Batch 700/1456] Loss Global: 0.0008 | Acc Global: 100.00%
+[Phase 2][Epoch 41/50][Batch 800/1456] Loss Global: 0.0006 | Acc Global: 100.00%
+[Phase 2][Epoch 41/50][Batch 900/1456] Loss Global: 0.0143 | Acc Global: 100.00%
+[Phase 2][Epoch 41/50][Batch 1000/1456] Loss Global: 0.0000 | Acc Global: 100.00%
+[Phase 2][Epoch 41/50][Batch 1100/1456] Loss Global: 0.0000 | Acc Global: 100.00%
+[Phase 2][Epoch 41/50][Batch 1200/1456] Loss Global: 0.0000 | Acc Global: 100.00%
+[Phase 2][Epoch 41/50][Batch 1300/1456] Loss Global: 0.0000 | Acc Global: 100.00%
+[Phase 2][Epoch 41/50][Batch 1400/1456] Loss Global: 0.0000 | Acc Global: 100.00%
+[Phase 2][Epoch 41/50] Avg Loss: 0.0079 | Time: 97.3s
+[Phase 2][Epoch 42/50][Batch 100/1456] Loss Global: 0.0001 | Acc Global: 100.00%
+[Phase 2][Epoch 42/50][Batch 200/1456] Loss Global: 0.0000 | Acc Global: 100.00%
+[Phase 2][Epoch 42/50][Batch 300/1456] Loss Global: 0.0229 | Acc Global: 100.00%
+[Phase 2][Epoch 42/50][Batch 400/1456] Loss Global: 0.0000 | Acc Global: 100.00%
+[Phase 2][Epoch 42/50][Batch 500/1456] Loss Global: 0.1429 | Acc Global: 87.50%
+[Phase 2][Epoch 42/50][Batch 600/1456] Loss Global: 0.0076 | Acc Global: 100.00%
+[Phase 2][Epoch 42/50][Batch 700/1456] Loss Global: 0.0004 | Acc Global: 100.00%
+[Phase 2][Epoch 42/50][Batch 800/1456] Loss Global: 0.0001 | Acc Global: 100.00%
+[Phase 2][Epoch 42/50][Batch 900/1456] Loss Global: 0.0000 | Acc Global: 100.00%
+[Phase 2][Epoch 42/50][Batch 1000/1456] Loss Global: 0.0003 | Acc Global: 100.00%
+[Phase 2][Epoch 42/50][Batch 1100/1456] Loss Global: 0.0001 | Acc Global: 100.00%
+[Phase 2][Epoch 42/50][Batch 1200/1456] Loss Global: 0.0003 | Acc Global: 100.00%
+[Phase 2][Epoch 42/50][Batch 1300/1456] Loss Global: 0.0000 | Acc Global: 100.00%
+[Phase 2][Epoch 42/50][Batch 1400/1456] Loss Global: 0.0000 | Acc Global: 100.00%
+[Phase 2][Epoch 42/50] Avg Loss: 0.0097 | Time: 98.0s
+[Phase 2][Epoch 43/50][Batch 100/1456] Loss Global: 0.0000 | Acc Global: 100.00%
+[Phase 2][Epoch 43/50][Batch 200/1456] Loss Global: 0.0000 | Acc Global: 100.00%
+[Phase 2][Epoch 43/50][Batch 300/1456] Loss Global: 0.0000 | Acc Global: 100.00%
+[Phase 2][Epoch 43/50][Batch 400/1456] Loss Global: 0.0000 | Acc Global: 100.00%
+[Phase 2][Epoch 43/50][Batch 500/1456] Loss Global: 0.0001 | Acc Global: 100.00%
+[Phase 2][Epoch 43/50][Batch 600/1456] Loss Global: 0.0002 | Acc Global: 100.00%
+[Phase 2][Epoch 43/50][Batch 700/1456] Loss Global: 0.0045 | Acc Global: 100.00%
+[Phase 2][Epoch 43/50][Batch 800/1456] Loss Global: 0.0001 | Acc Global: 100.00%
+[Phase 2][Epoch 43/50][Batch 900/1456] Loss Global: 0.0001 | Acc Global: 100.00%
+[Phase 2][Epoch 43/50][Batch 1000/1456] Loss Global: 0.0010 | Acc Global: 100.00%
+[Phase 2][Epoch 43/50][Batch 1100/1456] Loss Global: 0.1120 | Acc Global: 100.00%
+[Phase 2][Epoch 43/50][Batch 1200/1456] Loss Global: 0.0001 | Acc Global: 100.00%
+[Phase 2][Epoch 43/50][Batch 1300/1456] Loss Global: 0.0003 | Acc Global: 100.00%
+[Phase 2][Epoch 43/50][Batch 1400/1456] Loss Global: 0.0000 | Acc Global: 100.00%
+[Phase 2][Epoch 43/50] Avg Loss: 0.0082 | Time: 97.9s
+[Phase 2][Epoch 44/50][Batch 100/1456] Loss Global: 0.0032 | Acc Global: 100.00%
+[Phase 2][Epoch 44/50][Batch 200/1456] Loss Global: 0.0167 | Acc Global: 100.00%
+[Phase 2][Epoch 44/50][Batch 300/1456] Loss Global: 0.0000 | Acc Global: 100.00%
+[Phase 2][Epoch 44/50][Batch 400/1456] Loss Global: 0.0000 | Acc Global: 100.00%
+[Phase 2][Epoch 44/50][Batch 500/1456] Loss Global: 0.0000 | Acc Global: 100.00%
+[Phase 2][Epoch 44/50][Batch 600/1456] Loss Global: 0.0000 | Acc Global: 100.00%
+[Phase 2][Epoch 44/50][Batch 700/1456] Loss Global: 0.9253 | Acc Global: 87.50%
+[Phase 2][Epoch 44/50][Batch 800/1456] Loss Global: 0.0000 | Acc Global: 100.00%
+[Phase 2][Epoch 44/50][Batch 900/1456] Loss Global: 0.0003 | Acc Global: 100.00%
+[Phase 2][Epoch 44/50][Batch 1000/1456] Loss Global: 0.0001 | Acc Global: 100.00%
+[Phase 2][Epoch 44/50][Batch 1100/1456] Loss Global: 0.0001 | Acc Global: 100.00%
+[Phase 2][Epoch 44/50][Batch 1200/1456] Loss Global: 0.0001 | Acc Global: 100.00%
+[Phase 2][Epoch 44/50][Batch 1300/1456] Loss Global: 0.0001 | Acc Global: 100.00%
+[Phase 2][Epoch 44/50][Batch 1400/1456] Loss Global: 0.0011 | Acc Global: 100.00%
+[Phase 2][Epoch 44/50] Avg Loss: 0.0129 | Time: 98.0s
+[Phase 2][Epoch 45/50][Batch 100/1456] Loss Global: 0.0006 | Acc Global: 100.00%
+[Phase 2][Epoch 45/50][Batch 200/1456] Loss Global: 0.0005 | Acc Global: 100.00%
+[Phase 2][Epoch 45/50][Batch 300/1456] Loss Global: 0.0007 | Acc Global: 100.00%
+[Phase 2][Epoch 45/50][Batch 400/1456] Loss Global: 0.0034 | Acc Global: 100.00%
+[Phase 2][Epoch 45/50][Batch 500/1456] Loss Global: 0.0001 | Acc Global: 100.00%
+[Phase 2][Epoch 45/50][Batch 600/1456] Loss Global: 0.0011 | Acc Global: 100.00%
+[Phase 2][Epoch 45/50][Batch 700/1456] Loss Global: 0.0000 | Acc Global: 100.00%
+[Phase 2][Epoch 45/50][Batch 800/1456] Loss Global: 0.0000 | Acc Global: 100.00%
+[Phase 2][Epoch 45/50][Batch 900/1456] Loss Global: 0.0000 | Acc Global: 100.00%
+[Phase 2][Epoch 45/50][Batch 1000/1456] Loss Global: 0.0244 | Acc Global: 100.00%
+[Phase 2][Epoch 45/50][Batch 1100/1456] Loss Global: 0.0000 | Acc Global: 100.00%
+[Phase 2][Epoch 45/50][Batch 1200/1456] Loss Global: 0.0002 | Acc Global: 100.00%
+[Phase 2][Epoch 45/50][Batch 1300/1456] Loss Global: 0.0001 | Acc Global: 100.00%
+[Phase 2][Epoch 45/50][Batch 1400/1456] Loss Global: 0.1495 | Acc Global: 87.50%
+[Phase 2][Epoch 45/50] Avg Loss: 0.0101 | Time: 96.1s
+[Phase 2][Epoch 45] Quick evaluation on train set:
+[Phase2-Epoch45] Rank-1: 100.00% | mAP: 100.00% | APN Acc: 99.82% | Global Acc: 100.00% | APAN Bin Acc: 0.00% | APAN Multi Acc: 0.00% | Loss: 0.0001
+[Phase 2][Epoch 46/50][Batch 100/1456] Loss Global: 0.0000 | Acc Global: 100.00%
+[Phase 2][Epoch 46/50][Batch 200/1456] Loss Global: 0.0002 | Acc Global: 100.00%
+[Phase 2][Epoch 46/50][Batch 300/1456] Loss Global: 0.0000 | Acc Global: 100.00%
+[Phase 2][Epoch 46/50][Batch 400/1456] Loss Global: 0.0027 | Acc Global: 100.00%
+[Phase 2][Epoch 46/50][Batch 500/1456] Loss Global: 0.0000 | Acc Global: 100.00%
+[Phase 2][Epoch 46/50][Batch 600/1456] Loss Global: 0.2329 | Acc Global: 87.50%
+[Phase 2][Epoch 46/50][Batch 700/1456] Loss Global: 0.0163 | Acc Global: 100.00%
+[Phase 2][Epoch 46/50][Batch 800/1456] Loss Global: 0.0001 | Acc Global: 100.00%
+[Phase 2][Epoch 46/50][Batch 900/1456] Loss Global: 0.0001 | Acc Global: 100.00%
+[Phase 2][Epoch 46/50][Batch 1000/1456] Loss Global: 0.0000 | Acc Global: 100.00%
+[Phase 2][Epoch 46/50][Batch 1100/1456] Loss Global: 0.0001 | Acc Global: 100.00%
+[Phase 2][Epoch 46/50][Batch 1200/1456] Loss Global: 0.0000 | Acc Global: 100.00%
+[Phase 2][Epoch 46/50][Batch 1300/1456] Loss Global: 0.0001 | Acc Global: 100.00%
+[Phase 2][Epoch 46/50][Batch 1400/1456] Loss Global: 0.0000 | Acc Global: 100.00%
+[Phase 2][Epoch 46/50] Avg Loss: 0.0072 | Time: 94.0s
+[Phase 2][Epoch 47/50][Batch 100/1456] Loss Global: 0.0000 | Acc Global: 100.00%
+[Phase 2][Epoch 47/50][Batch 200/1456] Loss Global: 0.0001 | Acc Global: 100.00%
+[Phase 2][Epoch 47/50][Batch 300/1456] Loss Global: 0.0000 | Acc Global: 100.00%
+[Phase 2][Epoch 47/50][Batch 400/1456] Loss Global: 0.0000 | Acc Global: 100.00%
+[Phase 2][Epoch 47/50][Batch 500/1456] Loss Global: 0.0007 | Acc Global: 100.00%
+[Phase 2][Epoch 47/50][Batch 600/1456] Loss Global: 0.0000 | Acc Global: 100.00%
+[Phase 2][Epoch 47/50][Batch 700/1456] Loss Global: 0.0141 | Acc Global: 100.00%
+[Phase 2][Epoch 47/50][Batch 800/1456] Loss Global: 0.0000 | Acc Global: 100.00%
+[Phase 2][Epoch 47/50][Batch 900/1456] Loss Global: 0.9433 | Acc Global: 75.00%
+[Phase 2][Epoch 47/50][Batch 1000/1456] Loss Global: 0.0000 | Acc Global: 100.00%
+[Phase 2][Epoch 47/50][Batch 1100/1456] Loss Global: 0.0000 | Acc Global: 100.00%
+[Phase 2][Epoch 47/50][Batch 1200/1456] Loss Global: 0.0974 | Acc Global: 100.00%
+[Phase 2][Epoch 47/50][Batch 1300/1456] Loss Global: 0.0001 | Acc Global: 100.00%
+[Phase 2][Epoch 47/50][Batch 1400/1456] Loss Global: 0.0174 | Acc Global: 100.00%
+[Phase 2][Epoch 47/50] Avg Loss: 0.0093 | Time: 97.4s
+[Phase 2][Epoch 48/50][Batch 100/1456] Loss Global: 0.0000 | Acc Global: 100.00%
+[Phase 2][Epoch 48/50][Batch 200/1456] Loss Global: 0.0001 | Acc Global: 100.00%
+[Phase 2][Epoch 48/50][Batch 300/1456] Loss Global: 0.0024 | Acc Global: 100.00%
+[Phase 2][Epoch 48/50][Batch 400/1456] Loss Global: 0.1409 | Acc Global: 87.50%
+[Phase 2][Epoch 48/50][Batch 500/1456] Loss Global: 0.0005 | Acc Global: 100.00%
+[Phase 2][Epoch 48/50][Batch 600/1456] Loss Global: 0.0000 | Acc Global: 100.00%
+[Phase 2][Epoch 48/50][Batch 700/1456] Loss Global: 0.0001 | Acc Global: 100.00%
+[Phase 2][Epoch 48/50][Batch 800/1456] Loss Global: 0.0000 | Acc Global: 100.00%
+[Phase 2][Epoch 48/50][Batch 900/1456] Loss Global: 0.0000 | Acc Global: 100.00%
+[Phase 2][Epoch 48/50][Batch 1000/1456] Loss Global: 0.0001 | Acc Global: 100.00%
+[Phase 2][Epoch 48/50][Batch 1100/1456] Loss Global: 0.0000 | Acc Global: 100.00%
+[Phase 2][Epoch 48/50][Batch 1200/1456] Loss Global: 0.0000 | Acc Global: 100.00%
+[Phase 2][Epoch 48/50][Batch 1300/1456] Loss Global: 0.0009 | Acc Global: 100.00%
+[Phase 2][Epoch 48/50][Batch 1400/1456] Loss Global: 0.0001 | Acc Global: 100.00%
+[Phase 2][Epoch 48/50] Avg Loss: 0.0110 | Time: 97.8s
+[Phase 2][Epoch 49/50][Batch 100/1456] Loss Global: 0.0762 | Acc Global: 100.00%
+[Phase 2][Epoch 49/50][Batch 200/1456] Loss Global: 0.0003 | Acc Global: 100.00%
+[Phase 2][Epoch 49/50][Batch 300/1456] Loss Global: 0.0004 | Acc Global: 100.00%
+[Phase 2][Epoch 49/50][Batch 400/1456] Loss Global: 0.0000 | Acc Global: 100.00%
+[Phase 2][Epoch 49/50][Batch 500/1456] Loss Global: 0.0000 | Acc Global: 100.00%
+[Phase 2][Epoch 49/50][Batch 600/1456] Loss Global: 0.0001 | Acc Global: 100.00%
+[Phase 2][Epoch 49/50][Batch 700/1456] Loss Global: 0.0002 | Acc Global: 100.00%
+[Phase 2][Epoch 49/50][Batch 800/1456] Loss Global: 0.0004 | Acc Global: 100.00%
+[Phase 2][Epoch 49/50][Batch 900/1456] Loss Global: 0.0000 | Acc Global: 100.00%
+[Phase 2][Epoch 49/50][Batch 1000/1456] Loss Global: 0.0000 | Acc Global: 100.00%
+[Phase 2][Epoch 49/50][Batch 1100/1456] Loss Global: 0.0000 | Acc Global: 100.00%
+[Phase 2][Epoch 49/50][Batch 1200/1456] Loss Global: 0.0000 | Acc Global: 100.00%
+[Phase 2][Epoch 49/50][Batch 1300/1456] Loss Global: 0.0000 | Acc Global: 100.00%
+[Phase 2][Epoch 49/50][Batch 1400/1456] Loss Global: 0.0577 | Acc Global: 100.00%
+[Phase 2][Epoch 49/50] Avg Loss: 0.0103 | Time: 97.6s
+[Phase 2][Epoch 50/50][Batch 100/1456] Loss Global: 0.0000 | Acc Global: 100.00%
+[Phase 2][Epoch 50/50][Batch 200/1456] Loss Global: 0.0009 | Acc Global: 100.00%
+[Phase 2][Epoch 50/50][Batch 300/1456] Loss Global: 0.0000 | Acc Global: 100.00%
+[Phase 2][Epoch 50/50][Batch 400/1456] Loss Global: 0.0000 | Acc Global: 100.00%
+[Phase 2][Epoch 50/50][Batch 500/1456] Loss Global: 0.0001 | Acc Global: 100.00%
+[Phase 2][Epoch 50/50][Batch 600/1456] Loss Global: 0.0010 | Acc Global: 100.00%
+[Phase 2][Epoch 50/50][Batch 700/1456] Loss Global: 0.0003 | Acc Global: 100.00%
+[Phase 2][Epoch 50/50][Batch 800/1456] Loss Global: 0.0000 | Acc Global: 100.00%
+[Phase 2][Epoch 50/50][Batch 900/1456] Loss Global: 0.0000 | Acc Global: 100.00%
+[Phase 2][Epoch 50/50][Batch 1000/1456] Loss Global: 0.0105 | Acc Global: 100.00%
+[Phase 2][Epoch 50/50][Batch 1100/1456] Loss Global: 0.0000 | Acc Global: 100.00%
+[Phase 2][Epoch 50/50][Batch 1200/1456] Loss Global: 0.0000 | Acc Global: 100.00%
+[Phase 2][Epoch 50/50][Batch 1300/1456] Loss Global: 0.0000 | Acc Global: 100.00%
+[Phase 2][Epoch 50/50][Batch 1400/1456] Loss Global: 0.0002 | Acc Global: 100.00%
+[Phase 2][Epoch 50/50] Avg Loss: 0.0102 | Time: 97.6s
+[Phase 2][Epoch 50] Quick evaluation on train set:
+[Phase2-Epoch50] Rank-1: 100.00% | mAP: 100.00% | APN Acc: 99.84% | Global Acc: 100.00% | APAN Bin Acc: 0.00% | APAN Multi Acc: 0.00% | Loss: 0.0000
+Saving final model to checkpoints/global_reid_final.pth...
+Step 6: Selecting best model...
+  Best model: checkpoints/global_reid_final.pth
+
+Step 7: Evaluating on test set...
+
+============================================================
+Evaluating Global ReID Network (APN-inspired evaluation)
+============================================================
+
+Loading checkpoint: checkpoints/global_reid_final.pth
+Traceback (most recent call last):
+  File "/home/pred_biometrie_2025/reid-soft-attributes/main.py", line 114, in <module>
+    main()
+  File "/home/pred_biometrie_2025/reid-soft-attributes/main.py", line 96, in main
+    results = evaluate_model(
+              ^^^^^^^^^^^^^^^
+  File "/home/pred_biometrie_2025/reid-soft-attributes/src/evaluate.py", line 26, in evaluate_model
+    model = GlobalReIDNetwork(
+            ^^^^^^^^^^^^^^^^^^
+TypeError: GlobalReIDNetwork.__init__() missing 1 required positional argument: 'num_classes'

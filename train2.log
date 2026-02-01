@@ -1,0 +1,73 @@
+/home/pred_biometrie_2025/reid-soft-attributes/.venv/lib/python3.12/site-packages/torchreid/reid/metrics/rank.py:11: UserWarning: Cython evaluation (very fast so highly recommended) is unavailable, now use python evaluation.
+  warnings.warn(
+Device used: cuda
+Device: cuda
+Fichier déjà présent : datasets/gallery_market.mat
+Fichier déjà présent : datasets/market_attribute.mat
+Fichier déjà présent : datasets/duke_attribute.mat
+Market-1501 train: 12936 images, 751 identities
+Market-1501 train: 12936 images, 751 identities
+Market-1501 gallery: 13115 images, 750 identities
+Market-1501 query: 3368 images, 750 identities
+
+============================================================
+Evaluating Global ReID Network (APN-inspired evaluation)
+============================================================
+
+Loading checkpoint: checkpoints/global_reid_final.pth
+Model loaded successfully! Inferred num_classes=751
+
+Extracting gallery features...
+[Gallery] Extracting features: batch 164/1640 (1312 samples) - elapsed 200.0s ETA 1800.4s
+[Gallery] Extracting features: batch 328/1640 (2624 samples) - elapsed 399.7s ETA 1598.8s
+[Gallery] Extracting features: batch 492/1640 (3936 samples) - elapsed 602.8s ETA 1406.6s
+[Gallery] Extracting features: batch 656/1640 (5248 samples) - elapsed 804.9s ETA 1207.4s
+[Gallery] Extracting features: batch 820/1640 (6560 samples) - elapsed 1007.2s ETA 1007.2s
+[Gallery] Extracting features: batch 984/1640 (7872 samples) - elapsed 1208.8s ETA 805.9s
+[Gallery] Extracting features: batch 1148/1640 (9184 samples) - elapsed 1411.1s ETA 604.8s
+[Gallery] Extracting features: batch 1312/1640 (10496 samples) - elapsed 1613.0s ETA 403.3s
+[Gallery] Extracting features: batch 1476/1640 (11808 samples) - elapsed 1816.6s ETA 201.8s
+[Gallery] Extracting features: batch 1640/1640 (13115 samples) - elapsed 2018.6s ETA 0.0s
+  Gallery size: 13115
+
+Extracting query features...
+[Query] Extracting features: batch 42/421 (336 samples) - elapsed 49.4s ETA 445.8s
+[Query] Extracting features: batch 84/421 (672 samples) - elapsed 100.1s ETA 401.7s
+[Query] Extracting features: batch 126/421 (1008 samples) - elapsed 150.5s ETA 352.3s
+[Query] Extracting features: batch 168/421 (1344 samples) - elapsed 200.8s ETA 302.4s
+[Query] Extracting features: batch 210/421 (1680 samples) - elapsed 251.1s ETA 252.3s
+[Query] Extracting features: batch 252/421 (2016 samples) - elapsed 301.4s ETA 202.1s
+[Query] Extracting features: batch 294/421 (2352 samples) - elapsed 351.7s ETA 151.9s
+[Query] Extracting features: batch 336/421 (2688 samples) - elapsed 402.0s ETA 101.7s
+[Query] Extracting features: batch 378/421 (3024 samples) - elapsed 452.2s ETA 51.4s
+[Query] Extracting features: batch 420/421 (3360 samples) - elapsed 502.5s ETA 1.2s
+  Query size: 3368
+
+Computing distance matrix (cosine)...
+
+Computing CMC and mAP (Market-1501 protocol)...
+[evaluate_model] Warning: src.APN config not found, using default EVAL_MAX_RANK=50
+Traceback (most recent call last):
+  File "/home/pred_biometrie_2025/reid-soft-attributes/evaluate_checkpoint.py", line 79, in <module>
+    main()
+  File "/home/pred_biometrie_2025/reid-soft-attributes/evaluate_checkpoint.py", line 56, in main
+    results = evaluate_model(
+              ^^^^^^^^^^^^^^^
+  File "/home/pred_biometrie_2025/reid-soft-attributes/src/evaluate.py", line 226, in evaluate_model
+    if not np.any(match):
+           ^^^^^^^^^^^^^
+  File "/home/pred_biometrie_2025/reid-soft-attributes/.venv/lib/python3.12/site-packages/numpy/_core/fromnumeric.py", line 2539, in any
+    return _wrapreduction_any_all(a, np.logical_or, 'any', axis, out,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/pred_biometrie_2025/reid-soft-attributes/.venv/lib/python3.12/site-packages/numpy/_core/fromnumeric.py", line 97, in _wrapreduction_any_all
+    return reduction(axis=axis, out=out, **passkwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: any() received an invalid combination of arguments - got (out=NoneType, axis=NoneType, ), but expected one of:
+ * ()
+ * (tuple of ints dim = None, bool keepdim = False)
+      didn't match because some of the keywords were incorrect: out, axis
+ * (int dim, bool keepdim = False)
+      didn't match because some of the keywords were incorrect: out, axis
+ * (name dim, bool keepdim = False)
+      didn't match because some of the keywords were incorrect: out, axis
+
