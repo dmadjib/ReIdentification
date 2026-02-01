@@ -323,7 +323,7 @@ def train_apn_branch(
                 optimizer,
                 epoch,
                 config.save_dir,
-                f"apn_branch_epoch_latest.pth",
+                f"apn_branch_epoch_{epoch}.pth",
             )
         if (
             config.eval_interval
@@ -452,7 +452,7 @@ def train_apan_branch(
                 optimizer,
                 epoch,
                 config.save_dir,
-                f"apan_branch_epoch_{epoch}.pth",
+                f"apan_branch_epoch_latest.pth",
             )
         if config.eval_interval and val_loader is not None and epoch % config.eval_interval == 0:
             evaluate_apan_attrs(
