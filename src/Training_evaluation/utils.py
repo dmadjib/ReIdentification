@@ -145,5 +145,20 @@ def _compute_apan_loss(
 def _append_metrics_log(log_path: str, payload: dict):
     os.makedirs(os.path.dirname(log_path) or ".", exist_ok=True)
     record = {"ts": datetime.now(timezone.utc).isoformat(), **payload}
+    
+    # Convert numpy arrays to lists for JSON serialization
+    def convert_to_serializable(obj):
+        if isinstance(obj, dict):
+            return {k: convert_to_serializable(v) for k, v in obj.items()}
+        elif isinstance(obj, (list, tuple)):
+            return [convert_to_serializable(item) for item in obj]
+        elif hasattr(obj, 'tolist'):  # numpy arrays and torch tensors
+            return obj.tolist()
+        elif isinstance(obj, (float, int, str, bool, type(None))):
+            return obj
+        else:
+            return str(obj)
+    
+    record = convert_to_serializable(record)
     with open(log_path, "a", encoding="utf-8") as f:
         f.write(json.dumps(record, ensure_ascii=True) + "\n")
