@@ -323,7 +323,7 @@ def train_apn_branch(
                 optimizer,
                 epoch,
                 config.save_dir,
-                f"apn_branch_epoch_{epoch}.pth",
+                f"apn_branch_epoch_latest.pth",
             )
         if (
             config.eval_interval
