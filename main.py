@@ -121,12 +121,12 @@ def main():
     #     query_loader=query_loader,
     #     gallery_loader=gallery_loader,
     # )
-    train_apan_branch(
-        apan_model,
-        train_loader,
-        branch_cfg,
-        val_loader=val_loader,
-    )
+    # train_apan_branch(
+    #     apan_model,
+    #     train_loader,
+    #     branch_cfg,
+    #     val_loader=val_loader,
+    # )
 
     # --- Global training ---
     train_loader_full, gallery_loader_full, query_loader_full = build_full_dataloaders(
