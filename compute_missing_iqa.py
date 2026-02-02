@@ -14,7 +14,7 @@ def main():
     # We only need test transforms for query and gallery
     test_transform = get_transforms(training=False)
     
-    print(f"Loading dataset {dataset_name} from {data_dir}...")
+    print(f"Loading dataset {dataset_name} from {data_dir}...", flush=True)
     
     # load_dataset returns: train, val, gallery, query
     _, _, gallery_dataset, query_dataset = load_dataset(
@@ -26,21 +26,21 @@ def main():
         attr_split=attr_split
     )
     
-    print("Datasets loaded.")
-    print(f"Gallery size: {len(gallery_dataset)}")
-    print(f"Query size: {len(query_dataset)}")
+    print("Datasets loaded.", flush=True)
+    print(f"Gallery size: {len(gallery_dataset)}", flush=True)
+    print(f"Query size: {len(query_dataset)}", flush=True)
     
     cache_file = "iqa_cache.npy"
     
-    print(f"\nComputing/Updating IQA scores in {cache_file}...")
+    print(f"\nComputing/Updating IQA scores in {cache_file}...", flush=True)
     
-    print("\n--- Processing Gallery (Test) Dataset ---")
+    print("\n--- Processing Gallery (Test) Dataset ---", flush=True)
     compute_iqa_scores(gallery_dataset, cache_file=cache_file)
     
-    print("\n--- Processing Query Dataset ---")
+    print("\n--- Processing Query Dataset ---", flush=True)
     compute_iqa_scores(query_dataset, cache_file=cache_file)
     
-    print("\nDone! IQA cache updated.")
+    print("\nDone! IQA cache updated.", flush=True)
 
 if __name__ == "__main__":
     main()
