@@ -7,9 +7,10 @@ class PAFM(nn.Module):
     Pyramid conv branches (3/5/7) + global context (GAP -> 1x1 -> upsample),
     fuse into attention map, then pixel-wise multiply with features.
     """
-    def __init__(self, in_channels: int, proj_channels: int | None = None):
+    def __init__(self, in_channels: int, proj_channels: int = 256):
         super().__init__()
-        proj_channels = proj_channels if proj_channels is not None else in_channels
+        # Force projection to reduced dimension (e.g. 256) to save parameters
+        self.proj_channels = proj_channels
 
         self.proj = nn.Sequential(
             nn.Conv2d(in_channels, proj_channels, kernel_size=1, bias=False),
