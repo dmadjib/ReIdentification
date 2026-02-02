@@ -412,18 +412,22 @@ def train_full_model(
             optim_global.zero_grad(set_to_none=True)
             optim_fusion.zero_grad(set_to_none=True)
 
-            # 1) APN backward: only APN branch params (unweighted baseline).
+            # 1) APN backward
+            # No retain_graph needed: APN branch is disjoint from others (due to detach in fusion).
             if loss_apn.requires_grad:
-                loss_apn.backward(retain_graph=True)
+                loss_apn.backward()
 
-            # 2) APAN backward: only APAN branch params (unweighted baseline).
+            # 2) APAN backward
+            # No retain_graph needed: APAN branch is disjoint from others.
             if loss_apan is not None and loss_apan.requires_grad:
-                loss_apan.backward(retain_graph=True)
+                loss_apan.backward()
 
-            # 3) Global FC backward: only global loss.
+            # 3) Global FC backward
+            # retain_graph=True needed ONLY because loss_mix (step 4) also backprops through alpha_head/fusion
+            # produced by the same forward pass. Global branch logic itself is disjoint from APN/APAN backbones.
             loss_global.backward(retain_graph=True)
 
-            # 4) Alpha perceptron / fusion module backward (use fusion loss to update alpha_head).
+            # 4) Alpha perceptron / fusion module backward
             loss_mix.backward()
 
             optim_apn.step()

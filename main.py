@@ -82,7 +82,7 @@ def main():
         epochs=50,
         lr=3e-4,
         save_dir="checkpoints",
-        eval_interval=10,
+        eval_interval=5,
         metrics_log_dir=metrics_dir,
     )
 
@@ -91,7 +91,7 @@ def main():
         epochs=50,
         lr=1e-3,
         save_dir="checkpoints",
-        eval_interval=10,
+        eval_interval=5,
         use_iqa_cache=True,
         iqa_cache_path="iqa_cache.npy",
         load_pretrained_branches=True,
