@@ -114,19 +114,19 @@ def main():
     apn_model = APNBranchModel(num_classes=num_classes).to(device)
     apan_model = APANBranchModel().to(device)
 
-    train_apn_branch(
-        apn_model,
-        train_loader,
-        branch_cfg,
-        query_loader=query_loader,
-        gallery_loader=gallery_loader,
-    )
-    train_apan_branch(
-        apan_model,
-        train_loader,
-        branch_cfg,
-        val_loader=val_loader,
-    )
+    # train_apn_branch(
+    #     apn_model,
+    #     train_loader,
+    #     branch_cfg,
+    #     query_loader=query_loader,
+    #     gallery_loader=gallery_loader,
+    # )
+    # train_apan_branch(
+    #     apan_model,
+    #     train_loader,
+    #     branch_cfg,
+    #     val_loader=val_loader,
+    # )
 
     # --- Global training ---
     train_loader_full, gallery_loader_full, query_loader_full = build_full_dataloaders(
