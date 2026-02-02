@@ -393,8 +393,10 @@ def train_full_model(
 
             # Retrieval-aligned alpha loss: use classifier on fused features,
             # but detach classifier weights so only fusion/alpha are updated here.
+            # First pass through part_fc to reduce from 2048 to 1024 dims
+            char_vec_for_mix = model.part_fc(fused)
             logits_mix = F.linear(
-                fused,
+                char_vec_for_mix,
                 model.classifier_global.weight.detach(),
                 model.classifier_global.bias.detach(),
             )
