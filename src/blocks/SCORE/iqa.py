@@ -193,14 +193,14 @@ def compute_iqa_scores(dataset, cache_file="iqa_cache.npy"):
     else:
         img_paths = dataset.img_paths
     
-    print(f"  Computing IQA scores for {len(img_paths)} images...")
+    print(f"  Computing IQA scores for {len(img_paths)} images...", flush=True)
     
     # Load cache if exists.
     if os.path.exists(cache_file):
-        print(f"    Loading cache from {cache_file}")
+        print(f"    Loading cache from {cache_file}", flush=True)
         cache = np.load(cache_file, allow_pickle=True).item()
     else:
-        print(f"    No cache found, will create {cache_file}")
+        print(f"    No cache found, will create {cache_file}", flush=True)
         cache = {}
     
     iqa_scores = []
@@ -209,7 +209,7 @@ def compute_iqa_scores(dataset, cache_file="iqa_cache.npy"):
     
     for i, img_path in enumerate(img_paths):
         if (i + 1) % 500 == 0 or (i + 1) == len(img_paths):
-            print(f"    Progress: {i + 1}/{len(img_paths)} (cached: {cached}, computed: {computed})")
+            print(f"    Progress: {i + 1}/{len(img_paths)} (cached: {cached}, computed: {computed})", flush=True)
         
         # Check if score exists in cache
         if img_path in cache:
@@ -224,7 +224,7 @@ def compute_iqa_scores(dataset, cache_file="iqa_cache.npy"):
         iqa_scores.append(iqa_score)
     
     # Save updated cache.
-    print(f"    Saving cache to {cache_file} (total entries: {len(cache)})")
+    print(f"    Saving cache to {cache_file} (total entries: {len(cache)})", flush=True)
     # Save the dict as an object array so it satisfies ArrayLike typing and can be loaded with allow_pickle=True
     np.save(cache_file, np.array(cache, dtype=object))
     
