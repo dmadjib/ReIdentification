@@ -12,6 +12,7 @@ from dataclasses import dataclass
 import os
 import torch
 import torch.nn as nn
+import torch.nn.functional as F
 import torch.optim as optim
 from torch.utils.data import DataLoader
 
@@ -103,8 +104,7 @@ def _forward_full(
     a = model.apan_proj(attr_for_fusion)
     fused = torch.cat([(1.0 - alpha) * v, alpha * a], dim=1)
 
-    fused_detached = fused.detach()
-    char_vec = model.part_fc(fused_detached)
+    char_vec = model.part_fc(fused)
     logits_global = model.classifier_global(char_vec)
 
     return {
@@ -112,6 +112,7 @@ def _forward_full(
         "logits_apan": logits_apan,
         "logits_global": logits_global,
         "char_vec": char_vec,
+        "fused": fused,
         "alpha": alpha,
     }
 
@@ -313,9 +314,8 @@ def train_full_model(
     )
 
     criterion_id = nn.CrossEntropyLoss()
-    criterion_id_none = nn.CrossEntropyLoss(reduction="none")
-    criterion_bce_none = nn.BCEWithLogitsLoss(reduction="none")
-    criterion_ce_none = nn.CrossEntropyLoss(reduction="none")
+    criterion_bce = nn.BCEWithLogitsLoss()
+    criterion_ce = nn.CrossEntropyLoss()
 
     binary_keys = list(model.apan.binary_keys)
     multi_keys = dict(model.apan.multi_keys)
@@ -368,42 +368,37 @@ def train_full_model(
                 detach_branch_features_for_fusion=True,
             )
             
-            alpha = outputs["alpha"]
             logits_apn = outputs["logits_apn"]
             logits_apan = outputs["logits_apan"]
             logits_global = outputs["logits_global"]
+            fused = outputs["fused"]
             if isinstance(logits_apn, (list, tuple)):
                 apn_logits_list = list(logits_apn)
             else:
                 apn_logits_list = [logits_apn]
 
-            apn_losses_ps = [criterion_id_none(l, labels) for l in apn_logits_list]
-            apn_loss_per_sample = sum(apn_losses_ps) / len(apn_losses_ps)
-            loss_apn = apn_loss_per_sample.mean()
+            loss_apn = sum(criterion_id(l, labels) for l in apn_logits_list) / len(apn_logits_list)
             pred_apn = apn_logits_list[0].argmax(dim=1)
             acc_apn = (pred_apn == labels).float().mean().item()
 
-            loss_apan, acc_apan_bin, acc_apan_multi, apan_loss_per_sample = _compute_apan_loss(
+            loss_apan, acc_apan_bin, acc_apan_multi = _compute_apan_loss(
                 logits_dict=logits_apan,
                 attrs=attrs,
                 device=device,
-                criterion_bce=criterion_bce_none,
-                criterion_ce=criterion_ce_none,
+                criterion_bce=criterion_bce,
+                criterion_ce=criterion_ce,
                 binary_keys=binary_keys,
                 multi_keys=multi_keys,
-                return_per_sample=True,
             )
 
-            alpha_flat = alpha.view(-1)
-            # Normalize per-sample losses and detach them so alpha_head is the only target.
-            apn_ps = apn_loss_per_sample.detach()
-            apn_ps = (apn_ps - apn_ps.mean()) / (apn_ps.std() + 1e-6)
-            loss_mix = (1.0 - alpha_flat) * apn_ps
-            if apan_loss_per_sample is not None:
-                apan_ps = apan_loss_per_sample.detach()
-                apan_ps = (apan_ps - apan_ps.mean()) / (apan_ps.std() + 1e-6)
-                loss_mix = loss_mix + alpha_flat * apan_ps
-            loss_mix = loss_mix.mean()
+            # Retrieval-aligned alpha loss: use classifier on fused features,
+            # but detach classifier weights so only fusion/alpha are updated here.
+            logits_mix = F.linear(
+                fused,
+                model.classifier_global.weight.detach(),
+                model.classifier_global.bias.detach(),
+            )
+            loss_mix = criterion_id(logits_mix, labels)
 
             loss_global = criterion_id(logits_global, labels)
 
