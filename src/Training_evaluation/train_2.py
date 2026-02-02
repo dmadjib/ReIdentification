@@ -140,32 +140,74 @@ def train_full_model(
         ):
             """
             Loads weights into backbone and head modules from a checkpoint that might use prefixes.
-            Example: state_dict has keys like 'apn.mfpm...' -> load into head_module (APN).
-                     state_dict has keys like 'backbone.conv1...' -> load into backbone_module.
             """
             # 1. Load Head
-            # We look for keys starting with "{head_prefix}." (e.g. "apn.")
-            # and strip that prefix to match the submodule's keys ("mfpm...").
             head_keys = {}
             head_prefix_dot = f"{head_prefix}."
+            
+            # Special handling for MFPM in_proj which is dynamically created
+            mfpm_proj_weights = {}
+
             for k, v in state_dict.items():
                 if k.startswith(head_prefix_dot):
                     new_key = k[len(head_prefix_dot):]
                     head_keys[new_key] = v
-            
+                    
+                    # Detect MFPM projection weights: mfpm.in_proj.0.weight
+                    if "mfpm.in_proj" in new_key and "weight" in new_key:
+                        try:
+                            # Parse index: mfpm.in_proj.0.weight -> 0
+                            parts = new_key.split(".")
+                            idx = int(parts[2]) # mfpm, in_proj, <idx>, weight
+                            mfpm_proj_weights[idx] = v
+                        except (IndexError, ValueError):
+                            pass
+
+            # Pre-allocate MFPM projection layers if found
+            if mfpm_proj_weights and hasattr(head_module, "mfpm") and hasattr(head_module.mfpm, "in_proj"):
+                print(f"  - Detected {len(mfpm_proj_weights)} MFPM projection layers in checkpoint. Reconstructing...")
+                # Sort by index to append in order
+                max_idx = max(mfpm_proj_weights.keys())
+                current_len = len(head_module.mfpm.in_proj)
+                
+                # We need to ensure the list is long enough. 
+                # Note: This assumes indices are contiguous starting from 0, or at least we fill up to max_idx.
+                for i in range(max_idx + 1):
+                    if i in mfpm_proj_weights:
+                        w = mfpm_proj_weights[i]
+                        # w shape: [out_channels, in_channels, k, k]
+                        out_c, in_c, k, _ = w.shape
+                        
+                        if i < current_len:
+                            # Check if existing layer matches
+                            layer = head_module.mfpm.in_proj[i]
+                            if layer.in_channels != in_c or layer.out_channels != out_c:
+                                print(f"    WARNING: Mismatch at index {i}. Recreating layer.")
+                                # Replace layer
+                                new_layer = nn.Conv2d(in_c, out_c, kernel_size=k, bias=False)
+                                new_layer.to(w.device)
+                                head_module.mfpm.in_proj[i] = new_layer
+                        else:
+                            # Append new layer
+                            print(f"    Restoring MFPM projection layer {i}: Conv2d({in_c}, {out_c}, k={k})")
+                            new_layer = nn.Conv2d(in_c, out_c, kernel_size=k, bias=False)
+                            # Move to correct device/dtype (inferred from weight)
+                            new_layer.to(device=w.device, dtype=w.dtype)
+                            head_module.mfpm.in_proj.append(new_layer)
+
             if head_keys:
                 print(f"  - Loading {len(head_keys)} keys into {head_prefix} head module (strict={strict})...")
                 missing, unexpected = head_module.load_state_dict(head_keys, strict=strict)
                 if missing:
-                    print(f"    WARNING: Missing keys in {head_prefix}: {missing[:5]}...")
+                    filtered_missing = [k for k in missing if "num_batches_tracked" not in k]
+                    if filtered_missing:
+                        print(f"    WARNING: Missing keys in {head_prefix}: {filtered_missing[:5]}...")
                 if unexpected:
                     print(f"    WARNING: Unexpected keys in {head_prefix}: {unexpected[:5]}...")
             else:
                 print(f"  - WARNING: No keys found starting with '{head_prefix_dot}' for head module.")
 
             # 2. Load Backbone
-            # We look for keys starting with "{backbone_prefix_ckpt}." (e.g. "backbone.")
-            # and strip that prefix to match the backbone module's keys ("conv1...").
             bb_keys = {}
             bb_prefix_dot = f"{backbone_prefix_ckpt}."
             for k, v in state_dict.items():
@@ -177,7 +219,9 @@ def train_full_model(
                 print(f"  - Loading {len(bb_keys)} keys into {head_prefix} backbone (strict={strict})...")
                 missing, unexpected = backbone_module.load_state_dict(bb_keys, strict=strict)
                 if missing:
-                    print(f"    WARNING: Missing keys in backbone: {missing[:5]}...")
+                    filtered_missing = [k for k in missing if "num_batches_tracked" not in k]
+                    if filtered_missing:
+                         print(f"    WARNING: Missing keys in backbone: {filtered_missing[:5]}...")
                 if unexpected:
                     print(f"    WARNING: Unexpected keys in backbone: {unexpected[:5]}...")
             else:
@@ -194,7 +238,7 @@ def train_full_model(
             head_module=model.apn,
             head_prefix="apn",
             backbone_prefix_ckpt="backbone",  # Checkpoint uses "backbone."
-            strict=False, # Relax strictness to allow for minor mismatches
+            strict=False, 
         )
 
         # Load APAN
@@ -206,19 +250,16 @@ def train_full_model(
             backbone_module=model.backbone_apan,
             head_module=model.apan,
             head_prefix="apan",
-            backbone_prefix_ckpt="backbone", # Checkpoint likely uses "backbone."
+            backbone_prefix_ckpt="backbone", 
             strict=False,
         )
 
         if config.freeze_epochs > 0:
-            for p in model.backbone_apn.parameters():
-                p.requires_grad = False
-            for p in model.apn.parameters():
-                p.requires_grad = False
-            for p in model.backbone_apan.parameters():
-                p.requires_grad = False
-            for p in model.apan.parameters():
-                p.requires_grad = False
+            print(f"Freezing branch parameters for {config.freeze_epochs} epochs...")
+            for p in model.backbone_apn.parameters(): p.requires_grad = False
+            for p in model.apn.parameters(): p.requires_grad = False
+            for p in model.backbone_apan.parameters(): p.requires_grad = False
+            for p in model.apan.parameters(): p.requires_grad = False
 
     if not config.train_apn_backbone:
         for p in model.backbone_apn.parameters():
@@ -235,14 +276,14 @@ def train_full_model(
         apan_params = [p for p in apan_params if id(p) not in shared_ids]
 
     optim_apn = optim.SGD(
-        filter(lambda p: p.requires_grad, apn_params),
+        apn_params,
         lr=config.lr,
         momentum=0.9,
         weight_decay=config.weight_decay,
         nesterov=True,
     )
     optim_apan = optim.SGD(
-        filter(lambda p: p.requires_grad, apan_params),
+        apan_params,
         lr=config.lr,
         momentum=0.9,
         weight_decay=config.weight_decay,
