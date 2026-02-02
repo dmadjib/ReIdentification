@@ -413,10 +413,11 @@ def train_full_model(
             optim_fusion.zero_grad(set_to_none=True)
 
             # 1) APN backward: only APN branch params (unweighted baseline).
-            loss_apn.backward(retain_graph=True)
+            if loss_apn.requires_grad:
+                loss_apn.backward(retain_graph=True)
 
             # 2) APAN backward: only APAN branch params (unweighted baseline).
-            if loss_apan is not None:
+            if loss_apan is not None and loss_apan.requires_grad:
                 loss_apan.backward(retain_graph=True)
 
             # 3) Global FC backward: only global loss.
