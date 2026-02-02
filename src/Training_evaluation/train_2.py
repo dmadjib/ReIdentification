@@ -366,7 +366,7 @@ def train_full_model(
                 },
                 epoch,
                 config.save_dir,
-                f"full_model_epoch_{epoch}.pth",
+                f"full_model_epoch_latest.pth",
             )
 
     _save_checkpoint(
