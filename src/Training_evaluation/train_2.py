@@ -128,10 +128,88 @@ def train_full_model(
     iqa_cache = _load_iqa_cache(config.iqa_cache_path) if config.use_iqa_cache else {}
 
     if config.load_pretrained_branches:
-        apn_state = torch.load(config.apn_checkpoint_path, map_location=device)
-        apan_state = torch.load(config.apan_checkpoint_path, map_location=device)
-        model.apn.load_state_dict(apn_state.get("model_state_dict", apn_state))
-        model.apan.load_state_dict(apan_state.get("model_state_dict", apan_state))
+        print("[FullTrain] Loading pretrained branches...")
+
+        def load_branch_weights(
+            state_dict: dict,
+            backbone_module: nn.Module,
+            head_module: nn.Module,
+            head_prefix: str,
+            backbone_prefix_ckpt: str = "backbone",
+            strict: bool = False,
+        ):
+            """
+            Loads weights into backbone and head modules from a checkpoint that might use prefixes.
+            Example: state_dict has keys like 'apn.mfpm...' -> load into head_module (APN).
+                     state_dict has keys like 'backbone.conv1...' -> load into backbone_module.
+            """
+            # 1. Load Head
+            # We look for keys starting with "{head_prefix}." (e.g. "apn.")
+            # and strip that prefix to match the submodule's keys ("mfpm...").
+            head_keys = {}
+            head_prefix_dot = f"{head_prefix}."
+            for k, v in state_dict.items():
+                if k.startswith(head_prefix_dot):
+                    new_key = k[len(head_prefix_dot):]
+                    head_keys[new_key] = v
+            
+            if head_keys:
+                print(f"  - Loading {len(head_keys)} keys into {head_prefix} head module (strict={strict})...")
+                missing, unexpected = head_module.load_state_dict(head_keys, strict=strict)
+                if missing:
+                    print(f"    WARNING: Missing keys in {head_prefix}: {missing[:5]}...")
+                if unexpected:
+                    print(f"    WARNING: Unexpected keys in {head_prefix}: {unexpected[:5]}...")
+            else:
+                print(f"  - WARNING: No keys found starting with '{head_prefix_dot}' for head module.")
+
+            # 2. Load Backbone
+            # We look for keys starting with "{backbone_prefix_ckpt}." (e.g. "backbone.")
+            # and strip that prefix to match the backbone module's keys ("conv1...").
+            bb_keys = {}
+            bb_prefix_dot = f"{backbone_prefix_ckpt}."
+            for k, v in state_dict.items():
+                if k.startswith(bb_prefix_dot):
+                    new_key = k[len(bb_prefix_dot):]
+                    bb_keys[new_key] = v
+            
+            if bb_keys:
+                print(f"  - Loading {len(bb_keys)} keys into {head_prefix} backbone (strict={strict})...")
+                missing, unexpected = backbone_module.load_state_dict(bb_keys, strict=strict)
+                if missing:
+                    print(f"    WARNING: Missing keys in backbone: {missing[:5]}...")
+                if unexpected:
+                    print(f"    WARNING: Unexpected keys in backbone: {unexpected[:5]}...")
+            else:
+                print(f"  - WARNING: No keys found starting with '{bb_prefix_dot}' for backbone.")
+
+
+        # Load APN
+        print(f"Loading APN checkpoint: {config.apn_checkpoint_path}")
+        apn_ckpt = torch.load(config.apn_checkpoint_path, map_location=device)
+        apn_state = apn_ckpt.get("model_state_dict", apn_ckpt)
+        load_branch_weights(
+            state_dict=apn_state,
+            backbone_module=model.backbone_apn,
+            head_module=model.apn,
+            head_prefix="apn",
+            backbone_prefix_ckpt="backbone",  # Checkpoint uses "backbone."
+            strict=False, # Relax strictness to allow for minor mismatches
+        )
+
+        # Load APAN
+        print(f"Loading APAN checkpoint: {config.apan_checkpoint_path}")
+        apan_ckpt = torch.load(config.apan_checkpoint_path, map_location=device)
+        apan_state = apan_ckpt.get("model_state_dict", apan_ckpt)
+        load_branch_weights(
+            state_dict=apan_state,
+            backbone_module=model.backbone_apan,
+            head_module=model.apan,
+            head_prefix="apan",
+            backbone_prefix_ckpt="backbone", # Checkpoint likely uses "backbone."
+            strict=False,
+        )
+
         if config.freeze_epochs > 0:
             for p in model.backbone_apn.parameters():
                 p.requires_grad = False
