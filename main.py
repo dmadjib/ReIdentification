@@ -92,7 +92,7 @@ def main():
         lr=3.5e-4,   # Bag of Tricks recommended LR
         weight_decay=5e-4,  # Regularization
         save_dir="checkpoints",
-        eval_interval=10,
+        eval_interval=5,  # Evaluate every 5 epochs
         use_iqa_cache=True,
         iqa_cache_path="iqa_cache.npy",
         load_pretrained_branches=False,  # Train from scratch for best results
@@ -108,18 +108,18 @@ def main():
         label_smoothing=0.1,
     )
 
-    # --- APN/APAN branch training ---
-    train_loader, val_loader, gallery_loader, query_loader = build_branch_dataloaders(
-        dataset_name=dataset_name,
-        data_dir=data_dir,
-        attr_mat_path=attr_mat_path,
-        attr_split=attr_split,
-    )
-    num_classes = len(train_loader.dataset.dataset.unique_pids)
-
-    apn_model = APNBranchModel(num_classes=num_classes).to(device)
-    apan_model = APANBranchModel().to(device)
-
+    # --- APN/APAN branch training (COMMENTED OUT - using end-to-end training) ---
+    # train_loader, val_loader, gallery_loader, query_loader = build_branch_dataloaders(
+    #     dataset_name=dataset_name,
+    #     data_dir=data_dir,
+    #     attr_mat_path=attr_mat_path,
+    #     attr_split=attr_split,
+    # )
+    # num_classes = len(train_loader.dataset.dataset.unique_pids)
+    #
+    # apn_model = APNBranchModel(num_classes=num_classes).to(device)
+    # apan_model = APANBranchModel().to(device)
+    #
     # train_apn_branch(
     #     apn_model,
     #     train_loader,
