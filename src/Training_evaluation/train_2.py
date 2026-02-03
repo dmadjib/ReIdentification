@@ -365,7 +365,7 @@ def train_full_model(
                 model,
                 images=images,
                 iqa_score=iqa_scores,
-                detach_branch_features_for_fusion=True,
+                detach_branch_features_for_fusion=False,
             )
             
             logits_apn = outputs["logits_apn"]
