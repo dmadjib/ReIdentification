@@ -86,20 +86,26 @@ def main():
         metrics_log_dir=metrics_dir,
     )
 
-    # Global training config
+    # Global training config - optimized for best Rank-1/mAP
     full_cfg = FullTrainConfig(
-        epochs=50,
-        lr=1e-3,
+        epochs=120,  # More epochs for convergence
+        lr=3.5e-4,   # Bag of Tricks recommended LR
+        weight_decay=5e-4,  # Regularization
         save_dir="checkpoints",
-        eval_interval=5,
+        eval_interval=10,
         use_iqa_cache=True,
         iqa_cache_path="iqa_cache.npy",
-        load_pretrained_branches=True,
+        load_pretrained_branches=False,  # Train from scratch for best results
         apn_checkpoint_path="checkpoints/apn_branch_final.pth",
         apan_checkpoint_path="checkpoints/apan_branch_final.pth",
-        freeze_epochs=5,
+        freeze_epochs=0,
         branch_lr_scale=0.1,
         metrics_log_dir=metrics_dir,
+        # ReID-specific hyperparameters
+        warmup_epochs=10,
+        triplet_margin=0.3,
+        triplet_weight=1.0,
+        label_smoothing=0.1,
     )
 
     # --- APN/APAN branch training ---

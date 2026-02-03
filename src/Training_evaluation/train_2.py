@@ -28,15 +28,68 @@ from src.Training_evaluation.utils import (
 )
 
 
+class TripletLoss(nn.Module):
+    """Triplet loss with hard mining (Bag of Tricks for ReID)."""
+    def __init__(self, margin: float = 0.3):
+        super().__init__()
+        self.margin = margin
+        self.ranking_loss = nn.MarginRankingLoss(margin=margin)
+
+    def forward(self, features: torch.Tensor, labels: torch.Tensor) -> torch.Tensor:
+        """Compute triplet loss with batch hard mining."""
+        n = features.size(0)
+        # Compute pairwise distance
+        dist = torch.cdist(features, features, p=2)  # (n, n)
+        
+        # For each anchor, find hardest positive and negative
+        mask_pos = labels.unsqueeze(0) == labels.unsqueeze(1)  # Same identity
+        mask_neg = ~mask_pos
+        
+        # Hardest positive: max distance among same identity
+        dist_ap = dist.clone()
+        dist_ap[~mask_pos] = 0
+        dist_ap, _ = dist_ap.max(dim=1)  # (n,)
+        
+        # Hardest negative: min distance among different identity
+        dist_an = dist.clone()
+        dist_an[~mask_neg] = float('inf')
+        dist_an, _ = dist_an.min(dim=1)  # (n,)
+        
+        # Filter out invalid triplets (where no positive or negative exists)
+        valid = (dist_ap > 0) & (dist_an < float('inf'))
+        if valid.sum() == 0:
+            return torch.tensor(0.0, device=features.device, requires_grad=True)
+        
+        dist_ap = dist_ap[valid]
+        dist_an = dist_an[valid]
+        
+        y = torch.ones_like(dist_an)
+        return self.ranking_loss(dist_an, dist_ap, y)
+
+
+class LabelSmoothingCrossEntropy(nn.Module):
+    """Cross entropy with label smoothing (Bag of Tricks for ReID)."""
+    def __init__(self, smoothing: float = 0.1):
+        super().__init__()
+        self.smoothing = smoothing
+        self.confidence = 1.0 - smoothing
+
+    def forward(self, pred: torch.Tensor, target: torch.Tensor) -> torch.Tensor:
+        log_probs = F.log_softmax(pred, dim=-1)
+        nll_loss = -log_probs.gather(dim=-1, index=target.unsqueeze(1)).squeeze(1)
+        smooth_loss = -log_probs.mean(dim=-1)
+        return (self.confidence * nll_loss + self.smoothing * smooth_loss).mean()
+
+
 @dataclass
 class FullTrainConfig:
-    epochs: int = 50
-    lr: float = 0.001
-    weight_decay: float = 0.0
-    log_interval: int = 100
+    epochs: int = 120  # More epochs for better convergence
+    lr: float = 0.00035  # Bag of Tricks recommends 3.5e-4
+    weight_decay: float = 5e-4  # Add regularization
+    log_interval: int = 50
     eval_interval: int = 10
     save_dir: str = "checkpoints"
-    save_every: int = 5
+    save_every: int = 10
     device: str = "cuda" if torch.cuda.is_available() else "cpu"
     default_iqa_score: float = 0.7
     use_iqa_cache: bool = True
@@ -47,10 +100,16 @@ class FullTrainConfig:
     load_pretrained_branches: bool = False
     apn_checkpoint_path: str = "checkpoints/apn_branch_final.pth"
     apan_checkpoint_path: str = "checkpoints/apan_branch_final.pth"
-    freeze_epochs: int = 5
+    freeze_epochs: int = 10  # Freeze longer for stability
     branch_lr_scale: float = 0.1
     metrics_log_path: str | None = None
     metrics_log_dir: str | None = None
+    # New hyperparameters for better ReID performance
+    warmup_epochs: int = 10  # Learning rate warmup
+    triplet_margin: float = 0.3  # Triplet loss margin
+    triplet_weight: float = 1.0  # Weight for triplet loss
+    label_smoothing: float = 0.1  # Label smoothing factor
+    center_loss_weight: float = 0.0005  # Center loss weight (optional)
 
 
 def _save_checkpoint(
@@ -75,11 +134,8 @@ def _forward_full(
     detach_branch_features_for_fusion: bool = True,
 ):
     feats_apn = model.backbone_apn(images)
-    apn_x = [
-        feats_apn.get("layer1"),
-        feats_apn.get("layer2"),
-        feats_apn.get("layer3")
-    ]
+    # Use layer3 only for APN (1024 channels)
+    apn_x = feats_apn.get("layer3")
     logits_apn, visual_feat = model.apn(apn_x, is_train=True)
 
     feats_apan = model.backbone_apan(images)
@@ -276,31 +332,27 @@ def train_full_model(
         shared_ids = {id(p) for p in model.backbone_apn.parameters()}
         apan_params = [p for p in apan_params if id(p) not in shared_ids]
 
-    optim_apn = optim.SGD(
+    optim_apn = optim.Adam(
         apn_params,
         lr=config.lr,
-        momentum=0.9,
         weight_decay=config.weight_decay,
-        nesterov=True,
     )
-    optim_apan = optim.SGD(
+    optim_apan = optim.Adam(
         apan_params,
         lr=config.lr,
-        momentum=0.9,
         weight_decay=config.weight_decay,
-        nesterov=True,
     )
-    optim_global =optim.SGD(
+    optim_global = optim.Adam(
         filter(
             lambda p: p.requires_grad,
-            list(model.part_fc.parameters()) + list(model.classifier_global.parameters()),
+            list(model.part_fc.parameters()) 
+            + list(model.classifier_global.parameters())
+            + list(model.bn_neck.parameters()),  # Include BNNeck
         ),
         lr=config.lr,
-        momentum=0.9,
         weight_decay=config.weight_decay,
-        nesterov=True,
     )
-    optim_fusion = optim.SGD(
+    optim_fusion = optim.Adam(
         filter(
             lambda p: p.requires_grad,
             list(model.alpha_head.parameters())
@@ -308,17 +360,30 @@ def train_full_model(
             + list(model.apan_proj.parameters()),
         ),
         lr=config.lr,
-        momentum=0.9,
         weight_decay=config.weight_decay,
-        nesterov=True,
     )
 
-    criterion_id = nn.CrossEntropyLoss()
+    # Use Label Smoothing and Triplet Loss (Bag of Tricks for ReID)
+    criterion_id = LabelSmoothingCrossEntropy(smoothing=config.label_smoothing)
+    criterion_triplet = TripletLoss(margin=config.triplet_margin)
     criterion_bce = nn.BCEWithLogitsLoss()
     criterion_ce = nn.CrossEntropyLoss()
 
     binary_keys = list(model.apan.binary_keys)
     multi_keys = dict(model.apan.multi_keys)
+    
+    # Warmup + cosine annealing scheduler
+    def lr_lambda(epoch):
+        if epoch < config.warmup_epochs:
+            return (epoch + 1) / config.warmup_epochs
+        else:
+            progress = (epoch - config.warmup_epochs) / max(1, config.epochs - config.warmup_epochs)
+            return 0.5 * (1 + torch.cos(torch.tensor(progress * 3.14159)).item())
+    
+    scheduler_apn = optim.lr_scheduler.LambdaLR(optim_apn, lr_lambda)
+    scheduler_apan = optim.lr_scheduler.LambdaLR(optim_apan, lr_lambda)
+    scheduler_global = optim.lr_scheduler.LambdaLR(optim_global, lr_lambda)
+    scheduler_fusion = optim.lr_scheduler.LambdaLR(optim_fusion, lr_lambda)
 
     for epoch in range(1, config.epochs + 1):
         if config.load_pretrained_branches and config.freeze_epochs > 0 and epoch == config.freeze_epochs + 1:
@@ -341,6 +406,7 @@ def train_full_model(
             "loss_apan": 0.0,
             "loss_mix": 0.0,
             "loss_global": 0.0,
+            "loss_triplet": 0.0,
             "acc_apn": 0.0,
             "acc_global": 0.0,
             "acc_apan_bin": 0.0,
@@ -380,6 +446,10 @@ def train_full_model(
             loss_apn = sum(criterion_id(l, labels) for l in apn_logits_list) / len(apn_logits_list)
             pred_apn = apn_logits_list[0].argmax(dim=1)
             acc_apn = (pred_apn == labels).float().mean().item()
+            
+            # Triplet loss on fused features (char_vec) for better metric learning
+            char_vec = outputs["char_vec"]
+            loss_triplet = criterion_triplet(char_vec, labels) * config.triplet_weight
 
             loss_apan, acc_apan_bin, acc_apan_multi = _compute_apan_loss(
                 logits_dict=logits_apan,
@@ -393,16 +463,17 @@ def train_full_model(
 
             # Retrieval-aligned alpha loss: use classifier on fused features,
             # but detach classifier weights so only fusion/alpha are updated here.
-            # First pass through part_fc to reduce from 2048 to 1024 dims
             char_vec_for_mix = model.part_fc(fused)
+            char_vec_for_mix_bn = model.bn_neck(char_vec_for_mix)
             logits_mix = F.linear(
-                char_vec_for_mix,
+                char_vec_for_mix_bn,
                 model.classifier_global.weight.detach(),
-                model.classifier_global.bias.detach(),
+                None,  # No bias with BNNeck
             )
             loss_mix = criterion_id(logits_mix, labels)
 
-            loss_global = criterion_id(logits_global, labels)
+            # Combined global loss: ID loss + triplet loss
+            loss_global = criterion_id(logits_global, labels) + loss_triplet
 
             optim_apn.zero_grad(set_to_none=True)
             optim_apan.zero_grad(set_to_none=True)
@@ -436,6 +507,7 @@ def train_full_model(
             running["loss_apn"] += loss_apn.item()
             running["loss_mix"] += loss_mix.item()
             running["loss_global"] += loss_global.item()
+            running["loss_triplet"] += loss_triplet.item()
             running["acc_apn"] += acc_apn
             running["acc_global"] += (logits_global.argmax(dim=1) == labels).float().mean().item()
             if loss_apan is not None:
@@ -445,18 +517,23 @@ def train_full_model(
 
             if config.log_interval and step % config.log_interval == 0:
                 denom = max(1, steps)
+                current_lr = optim_global.param_groups[0]['lr']
                 print(
-                    f"[Full][Epoch {epoch}/{config.epochs}][Step {step}] "
+                    f"[Full][Epoch {epoch}/{config.epochs}][Step {step}] lr={current_lr:.6f} "
                     f"loss_apn={running['loss_apn']/denom:.4f} "
                     f"loss_apan={running['loss_apan']/denom:.4f} "
-                    f"loss_mix={running['loss_mix']/denom:.4f} "
+                    f"loss_triplet={running['loss_triplet']/denom:.4f} "
                     f"loss_global={running['loss_global']/denom:.4f} "
                     f"acc_apn={running['acc_apn']/denom:.2%} "
-                    f"acc_global={running['acc_global']/denom:.2%} "
-                    f"acc_apan_bin={running['acc_apan_bin']/denom:.2%} "
-                    f"acc_apan_multi={running['acc_apan_multi']/denom:.2%}",
+                    f"acc_global={running['acc_global']/denom:.2%}",
                     flush=True,
                 )
+
+        # Step schedulers at end of epoch
+        scheduler_apn.step()
+        scheduler_apan.step()
+        scheduler_global.step()
+        scheduler_fusion.step()
 
         if (
             config.eval_interval
@@ -507,10 +584,10 @@ def train_full_model(
 def build_full_dataloaders(
     dataset_name: str,
     data_dir: str,
-    batch_size: int = 8,
-    num_workers: int = 0,
+    batch_size: int = 64,  # Larger batch for better triplet mining
+    num_workers: int = 4,   # Use multiprocessing
     height: int = 384,
-    width: int = 190,
+    width: int = 128,  # Standard ReID aspect ratio
     **dataset_kwargs,
 ):
     train_transform = get_transforms(training=True, height=height, width=width)
@@ -522,9 +599,28 @@ def build_full_dataloaders(
         test_transform=test_transform,
         **dataset_kwargs,
     )
-    train_loader = DataLoader(train_dataset, batch_size=batch_size, shuffle=True, num_workers=num_workers)
-    gallery_loader = DataLoader(gallery_dataset, batch_size=batch_size, shuffle=False, num_workers=num_workers)
-    query_loader = DataLoader(query_dataset, batch_size=batch_size, shuffle=False, num_workers=num_workers)
+    train_loader = DataLoader(
+        train_dataset, 
+        batch_size=batch_size, 
+        shuffle=True, 
+        num_workers=num_workers,
+        pin_memory=True,
+        drop_last=True,  # Important for batch norm
+    )
+    gallery_loader = DataLoader(
+        gallery_dataset, 
+        batch_size=batch_size * 2,  # Can use larger batch for eval
+        shuffle=False, 
+        num_workers=num_workers,
+        pin_memory=True,
+    )
+    query_loader = DataLoader(
+        query_dataset, 
+        batch_size=batch_size * 2, 
+        shuffle=False, 
+        num_workers=num_workers,
+        pin_memory=True,
+    )
     return train_loader, gallery_loader, query_loader
 
 

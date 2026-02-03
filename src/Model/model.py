@@ -4,6 +4,7 @@ Global ReID Network: ResNet-50 backbones -> APN/APAN -> IQA alpha -> fusion -> c
 
 import torch
 import torch.nn as nn
+import torch.nn.functional as F
 
 from src.blocks.APN.APN import APN
 from src.blocks.APAN.APAN import APAN
@@ -13,26 +14,27 @@ from src.blocks.APN.resnet import ResNet50Backbone
 class GlobalReIDNetwork(nn.Module):
     """
     Full architecture implementing:
-    - APN (appearance)
-    - APAN (attributes)
+    - APN (appearance) with BNNeck
+    - APAN (attributes) with BNNeck
     - IQA score -> alpha in [0, 1]
-    - Fusion + final classifier
+    - Fusion + BNNeck + final classifier
     """
 
     def __init__(
         self,
         num_classes: int,
         num_parts: int = 6,
-        apn_feature_dim: int = 1024,
-        apan_feature_dim: int = 1024,
-        fusion_dim: int | None = None,
-        apn_in_channels: int = 1024,
-        apan_in_channels: int = 2048,
+        apn_feature_dim: int = 2048,  # Increased for better representation
+        apan_feature_dim: int = 2048,  # Match APN
+        fusion_dim: int = 2048,
+        apn_in_channels: int = 1024,   # layer3 output
+        apan_in_channels: int = 2048,  # layer4 output
         num_attributes: int = 30,
         pretrained_backbone: bool = True,
         shared_backbone: bool = False,
         iqa_mean: float = 11.109615,
         iqa_std: float = 0.658360,
+        dropout_rate: float = 0.0,
     ):
         super().__init__()
         self.num_classes = num_classes
@@ -42,27 +44,48 @@ class GlobalReIDNetwork(nn.Module):
         self.backbone_apn = ResNet50Backbone(pretrained=pretrained_backbone)
         self.backbone_apan = ResNet50Backbone(pretrained=pretrained_backbone)
 
-        self.apn = APN(in_channels=apn_in_channels, num_classes=num_classes, feature_dim=apn_feature_dim)
-        self.apan = APAN(in_channels=apan_in_channels, num_attributes=num_attributes, feature_dim=apan_feature_dim)
+        self.apn = APN(
+            in_channels=apn_in_channels, 
+            num_classes=num_classes, 
+            feature_dim=apn_feature_dim,
+            dropout_rate=dropout_rate,
+        )
+        self.apan = APAN(
+            in_channels=apan_in_channels, 
+            num_attributes=num_attributes, 
+            feature_dim=apan_feature_dim,
+            dropout_rate=dropout_rate,
+        )
 
+        # Learnable alpha from IQA score
         self.alpha_head = nn.Sequential(
-            nn.Linear(1, 1),
+            nn.Linear(1, 32),
+            nn.ReLU(inplace=True),
+            nn.Linear(32, 1),
             nn.Sigmoid(),
         )
         self.register_buffer("iqa_mean", torch.tensor(float(iqa_mean)))
         self.register_buffer("iqa_std", torch.tensor(float(iqa_std)))
 
-        if fusion_dim is None:
-            fusion_dim = max(apn_feature_dim, apan_feature_dim)
-        self.fusion_dim = fusion_dim
+        # Projection layers if dimensions don't match
         self.apn_proj = nn.Identity() if apn_feature_dim == fusion_dim else nn.Linear(apn_feature_dim, fusion_dim)
         self.apan_proj = nn.Identity() if apan_feature_dim == fusion_dim else nn.Linear(apan_feature_dim, fusion_dim)
 
+        # Fusion layer: concat (visual, attr) -> reduced dim
+        self.fusion_dim = fusion_dim
         self.part_fc = nn.Sequential(
             nn.Linear(fusion_dim * 2, fusion_dim),
             nn.BatchNorm1d(fusion_dim),
+            nn.ReLU(inplace=True),
         )
-        self.classifier_global = nn.Linear(fusion_dim, num_classes)
+        
+        # BNNeck for final classification (Bag of Tricks)
+        self.bn_neck = nn.BatchNorm1d(fusion_dim)
+        self.bn_neck.bias.requires_grad_(False)
+        
+        self.dropout = nn.Dropout(p=dropout_rate) if dropout_rate > 0 else nn.Identity()
+        self.classifier_global = nn.Linear(fusion_dim, num_classes, bias=False)
+        nn.init.normal_(self.classifier_global.weight, std=0.001)
 
     def _prepare_iqa_score(
         self,
@@ -120,12 +143,8 @@ class GlobalReIDNetwork(nn.Module):
             feats_apn = self.backbone_apn(images)
             feats_apan = feats_apn if self.shared_backbone else self.backbone_apan(images)
             if apn_x is None:
-                apn_x = [
-                    feats_apn.get("layer1"),
-                    feats_apn.get("layer2"),
-                    feats_apn.get("layer3"),
-                    feats_apn.get("layer4"),
-                ]
+                # Use layer3 only for APN (1024 channels)
+                apn_x = feats_apn.get("layer3")
             if apan_x is None:
                 apan_x = feats_apan.get("layer4")
 
@@ -151,13 +170,16 @@ class GlobalReIDNetwork(nn.Module):
         fused = torch.cat([(1.0 - alpha) * v, alpha * a], dim=1)
 
         char_vec = self.part_fc(fused)
+        
+        # Apply BNNeck for classification
+        char_vec_bn = self.bn_neck(char_vec)
+        char_vec_bn = self.dropout(char_vec_bn)
 
         if is_train:
-            logits_global = self.classifier_global(torch.relu(char_vec))
-            logits_apn_list = list(logits_apn) if isinstance(logits_apn, (list, tuple)) else [logits_apn]
-            return logits_apn, logits_apan, logits_global, char_vec
+            logits_global = self.classifier_global(char_vec_bn)
+            return logits_apn, logits_apan, logits_global, char_vec  # Return pre-BN features
         else:
-            return None, None, None, char_vec
+            return None, None, None, char_vec  # Inference: return features for matching
 
 
 class model(GlobalReIDNetwork):

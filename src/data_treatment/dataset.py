@@ -54,7 +54,15 @@ from PIL import Image
 import torchvision.transforms as T
 
 
-def get_transforms(training=True, height=384, width=190):
+def get_transforms(training=True, height=384, width=128):
+    """Get transforms for ReID training/testing.
+    
+    Uses best practices from 'Bag of Tricks for ReID' paper:
+    - Random Horizontal Flip
+    - Random Cropping with padding
+    - Random Erasing (critical for ReID)
+    - Color Jitter
+    """
     mean = [0.485, 0.456, 0.406]
     std = [0.229, 0.224, 0.225]
     
@@ -62,29 +70,33 @@ def get_transforms(training=True, height=384, width=190):
     
     if training:
         transform_list = [
-            T.Resize((height, width)),
+            T.Resize((height, width), interpolation=T.InterpolationMode.BICUBIC),
             T.RandomHorizontalFlip(p=0.5),
         ]
         
+        # Random crop with padding (Bag of Tricks)
         pad = 10
         transform_list.extend([
             T.Pad(pad),
             T.RandomCrop((height, width))
         ])
         
+        # Color augmentation
         transform_list.append(
-            T.ColorJitter(brightness=0.15)
+            T.ColorJitter(brightness=0.2, contrast=0.15, saturation=0.1, hue=0.05)
         )
 
         transform_list.extend([
             T.ToTensor(),
             normalize,
+            # Random Erasing - critical for ReID (Bag of Tricks)
+            T.RandomErasing(p=0.5, scale=(0.02, 0.4), ratio=(0.3, 3.3), value='random'),
         ])
         
         return T.Compose(transform_list)
     else:
         return T.Compose([
-            T.Resize((height, width)),
+            T.Resize((height, width), interpolation=T.InterpolationMode.BICUBIC),
             T.ToTensor(),
             normalize
         ])

@@ -39,8 +39,9 @@ class APNBranchModel(nn.Module):
         self,
         num_classes: int,
         apn_in_channels: int = 1024,
-        feature_dim: int = 1024,
+        feature_dim: int = 2048,  # Increased for better representation
         pretrained_backbone: bool = True,
+        dropout_rate: float = 0.0,
     ):
         super().__init__()
         self.backbone = ResNet50Backbone(pretrained=pretrained_backbone)
@@ -48,15 +49,13 @@ class APNBranchModel(nn.Module):
             in_channels=apn_in_channels,
             num_classes=num_classes,
             feature_dim=feature_dim,
+            dropout_rate=dropout_rate,
         )
 
     def forward(self, images: torch.Tensor, is_train: bool = True):
         feats = self.backbone(images)
-        apn_x = [
-            feats.get("layer1"),
-            feats.get("layer2"),
-            feats.get("layer3")
-        ]
+        # Use layer3 only (1024 channels) - matches APN input expectation
+        apn_x = feats.get("layer3")
         logits, feat = self.apn(apn_x, is_train=is_train)
         return logits, feat
 
@@ -476,10 +475,10 @@ def train_apan_branch(
 def build_branch_dataloaders(
     dataset_name: str,
     data_dir: str,
-    batch_size: int = 8,
-    num_workers: int = 0,
+    batch_size: int = 64,  # Larger batch for better training
+    num_workers: int = 4,
     height: int = 384,
-    width: int = 190,
+    width: int = 128,  # Standard ReID aspect ratio
     **dataset_kwargs,
 ):
     train_transform = get_transforms(training=True, height=height, width=width)
@@ -491,10 +490,17 @@ def build_branch_dataloaders(
         test_transform=test_transform,
         **dataset_kwargs,
     )
-    train_loader = DataLoader(train_dataset, batch_size=batch_size, shuffle=True, num_workers=num_workers)
-    val_loader = DataLoader(val_dataset, batch_size=batch_size, shuffle=False, num_workers=num_workers)
-    gallery_loader = DataLoader(gallery_dataset, batch_size=batch_size, shuffle=False, num_workers=num_workers)
-    query_loader = DataLoader(query_dataset, batch_size=batch_size, shuffle=False, num_workers=num_workers)
+    train_loader = DataLoader(
+        train_dataset, 
+        batch_size=batch_size, 
+        shuffle=True, 
+        num_workers=num_workers,
+        pin_memory=True,
+        drop_last=True,
+    )
+    val_loader = DataLoader(val_dataset, batch_size=batch_size, shuffle=False, num_workers=num_workers, pin_memory=True)
+    gallery_loader = DataLoader(gallery_dataset, batch_size=batch_size, shuffle=False, num_workers=num_workers, pin_memory=True)
+    query_loader = DataLoader(query_dataset, batch_size=batch_size, shuffle=False, num_workers=num_workers, pin_memory=True)
     return train_loader, val_loader, gallery_loader, query_loader
 
 
