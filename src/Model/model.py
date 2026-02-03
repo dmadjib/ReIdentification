@@ -61,7 +61,6 @@ class GlobalReIDNetwork(nn.Module):
         self.part_fc = nn.Sequential(
             nn.Linear(fusion_dim * 2, fusion_dim),
             nn.BatchNorm1d(fusion_dim),
-            nn.ReLU(inplace=True),
         )
         self.classifier_global = nn.Linear(fusion_dim, num_classes)
 
@@ -152,11 +151,13 @@ class GlobalReIDNetwork(nn.Module):
         fused = torch.cat([(1.0 - alpha) * v, alpha * a], dim=1)
 
         char_vec = self.part_fc(fused)
-        logits_global = self.classifier_global(char_vec)
 
-        logits_apn_list = list(logits_apn) if isinstance(logits_apn, (list, tuple)) else [logits_apn]
-
-        return logits_apn_list, logits_apan, logits_global, char_vec
+        if is_train:
+            logits_global = self.classifier_global(torch.relu(char_vec))
+            logits_apn_list = list(logits_apn) if isinstance(logits_apn, (list, tuple)) else [logits_apn]
+            return logits_apn, logits_apan, logits_global, char_vec
+        else:
+            return None, None, None, char_vec
 
 
 class model(GlobalReIDNetwork):
