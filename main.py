@@ -100,9 +100,10 @@ def main():
         freeze_epochs=5,
         branch_lr_scale=0.1,
         metrics_log_dir=metrics_dir,
+        shared_backbone=True,
         # Baseline: disable score influence to check impact on performance.
-        disable_alpha_scaling=True,
-        freeze_alpha_head=True,
+        disable_alpha_scaling=False,
+        freeze_alpha_head=False,
     )
 
     # --- APN/APAN branch training ---
@@ -117,19 +118,19 @@ def main():
     apn_model = APNBranchModel(num_classes=num_classes).to(device)
     apan_model = APANBranchModel().to(device)
 
-    # train_apn_branch(
-    #     apn_model,
-    #     train_loader,
-    #     branch_cfg,
-    #     query_loader=query_loader,
-    #     gallery_loader=gallery_loader,
-    # )
-    # train_apan_branch(
-    #     apan_model,
-    #     train_loader,
-    #     branch_cfg,
-    #     val_loader=val_loader,
-    # )
+    train_apn_branch(
+        apn_model,
+        train_loader,
+        branch_cfg,
+        query_loader=query_loader,
+        gallery_loader=gallery_loader,
+    )
+    train_apan_branch(
+        apan_model,
+        train_loader,
+        branch_cfg,
+        val_loader=val_loader,
+    )
 
     # --- Global training ---
     train_loader_full, gallery_loader_full, query_loader_full = build_full_dataloaders(
