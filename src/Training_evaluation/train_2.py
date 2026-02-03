@@ -72,6 +72,22 @@ def _save_checkpoint(
     torch.save(state, path)
 
 
+def _build_param_groups(params: list[torch.nn.Parameter], weight_decay: float):
+    decay = []
+    no_decay = []
+    for p in params:
+        if not p.requires_grad:
+            continue
+        if p.ndim == 1:
+            no_decay.append(p)
+        else:
+            decay.append(p)
+    return [
+        {"params": decay, "weight_decay": weight_decay},
+        {"params": no_decay, "weight_decay": 0.0},
+    ]
+
+
 def _forward_full(
     model: GlobalReIDNetwork,
     images: torch.Tensor,
@@ -292,41 +308,29 @@ def train_full_model(
         shared_ids = {id(p) for p in model.backbone_apn.parameters()}
         apan_params = [p for p in apan_params if id(p) not in shared_ids]
 
-    optim_apn = optim.SGD(
-        apn_params,
+    optim_apn = optim.AdamW(
+        _build_param_groups(apn_params, config.weight_decay),
         lr=config.lr,
-        momentum=0.9,
-        weight_decay=config.weight_decay,
-        nesterov=True,
     )
-    optim_apan = optim.SGD(
-        apan_params,
+    optim_apan = optim.AdamW(
+        _build_param_groups(apan_params, config.weight_decay),
         lr=config.lr,
-        momentum=0.9,
-        weight_decay=config.weight_decay,
-        nesterov=True,
     )
-    optim_global =optim.SGD(
-        filter(
-            lambda p: p.requires_grad,
+    optim_global = optim.AdamW(
+        _build_param_groups(
             list(model.part_fc.parameters()) + list(model.classifier_global.parameters()),
+            config.weight_decay,
         ),
         lr=config.lr,
-        momentum=0.9,
-        weight_decay=config.weight_decay,
-        nesterov=True,
     )
-    optim_fusion = optim.SGD(
-        filter(
-            lambda p: p.requires_grad,
+    optim_fusion = optim.AdamW(
+        _build_param_groups(
             list(model.alpha_head.parameters())
             + list(model.apn_proj.parameters())
             + list(model.apan_proj.parameters()),
+            config.weight_decay,
         ),
         lr=config.lr,
-        momentum=0.9,
-        weight_decay=config.weight_decay,
-        nesterov=True,
     )
 
     criterion_id = nn.CrossEntropyLoss()

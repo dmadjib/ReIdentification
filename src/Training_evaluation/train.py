@@ -84,6 +84,22 @@ class APANBranchModel(nn.Module):
         return logits, feat
 
 
+def _build_param_groups(module: nn.Module, weight_decay: float):
+    decay = []
+    no_decay = []
+    for name, param in module.named_parameters():
+        if not param.requires_grad:
+            continue
+        if param.ndim == 1 or name.endswith(".bias") or "bn" in name or "norm" in name:
+            no_decay.append(param)
+        else:
+            decay.append(param)
+    return [
+        {"params": decay, "weight_decay": weight_decay},
+        {"params": no_decay, "weight_decay": 0.0},
+    ]
+
+
 def _save_checkpoint(
     model: nn.Module,
     optimizer: optim.Optimizer,
@@ -273,12 +289,9 @@ def train_apn_branch(
         for p in model.backbone.parameters():
             p.requires_grad = False
 
-    optimizer = optim.SGD(
-        filter(lambda p: p.requires_grad, model.parameters()),
+    optimizer = optim.AdamW(
+        _build_param_groups(model, config.weight_decay),
         lr=config.lr,
-        momentum=0.9,
-        weight_decay=config.weight_decay,
-        nesterov=True,
     )
 
     criterion = nn.CrossEntropyLoss()
@@ -357,12 +370,9 @@ def train_apan_branch(
         for p in model.backbone.parameters():
             p.requires_grad = False
 
-    optimizer = optim.SGD(
-        filter(lambda p: p.requires_grad, model.parameters()),
+    optimizer = optim.AdamW(
+        _build_param_groups(model, config.weight_decay),
         lr=config.lr,
-        momentum=0.9,
-        weight_decay=config.weight_decay,
-        nesterov=True,
     )
 
     criterion_bce = nn.BCEWithLogitsLoss()
