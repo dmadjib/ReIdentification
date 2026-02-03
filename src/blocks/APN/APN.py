@@ -17,17 +17,17 @@ class APN(nn.Module):
         self,
         in_channels: int = 1024,
         num_classes: int = 751,
-        feature_dim: int = 2048,  # Increased for better representation
+        feature_dim: int = 1024,  # Reduced for memory
         dropout_rate: float = 0.0,  # Dropout before classifier
     ):
         super().__init__()
         self.mfpm = MFPM(in_channels)
-        self.ltn = LTN(self.mfpm.out_channels, mid_channels=256, out_channels=1024)  # Increased capacity
+        self.ltn = LTN(self.mfpm.out_channels, mid_channels=128, out_channels=512)  # Reduced
         self.gap = GAP()
         
-        # Reduce from 1024 (LTN output) to feature_dim
+        # Reduce from 512 (LTN output) to feature_dim
         self.bottleneck = nn.Sequential(
-            nn.Linear(1024, feature_dim),
+            nn.Linear(512, feature_dim),
             nn.BatchNorm1d(feature_dim),
         )
         

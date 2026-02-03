@@ -16,12 +16,12 @@ class APAN(nn.Module):
         self,
         in_channels: int = 2048,
         num_attributes: int = 30,
-        feature_dim: int = 2048,  # Increased to match APN
-        lstm_hidden: int = 512,   # Increased capacity
+        feature_dim: int = 1024,  # Reduced for memory
+        lstm_hidden: int = 256,   # Reduced for memory
         dropout_rate: float = 0.0,
     ):
         super().__init__()
-        self.pafm = PAFM(in_channels, proj_channels=512)  # Increased projection
+        self.pafm = PAFM(in_channels, proj_channels=256)  # Reduced projection
         self.lstm = LSTM(in_channels, lstm_hidden)
         self.gap = GAP()
 

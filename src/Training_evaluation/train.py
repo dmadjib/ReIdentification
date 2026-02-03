@@ -475,7 +475,7 @@ def train_apan_branch(
 def build_branch_dataloaders(
     dataset_name: str,
     data_dir: str,
-    batch_size: int = 64,  # Larger batch for better training
+    batch_size: int = 32,  # Reduced for memory
     num_workers: int = 4,
     height: int = 384,
     width: int = 128,  # Standard ReID aspect ratio

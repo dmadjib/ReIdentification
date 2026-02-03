@@ -24,9 +24,9 @@ class GlobalReIDNetwork(nn.Module):
         self,
         num_classes: int,
         num_parts: int = 6,
-        apn_feature_dim: int = 2048,  # Increased for better representation
-        apan_feature_dim: int = 2048,  # Match APN
-        fusion_dim: int = 2048,
+        apn_feature_dim: int = 1024,  # Reduced for memory
+        apan_feature_dim: int = 1024,  # Reduced for memory
+        fusion_dim: int = 1024,
         apn_in_channels: int = 1024,   # layer3 output
         apan_in_channels: int = 2048,  # layer4 output
         num_attributes: int = 30,
