@@ -100,6 +100,9 @@ def main():
         freeze_epochs=5,
         branch_lr_scale=0.1,
         metrics_log_dir=metrics_dir,
+        # Baseline: disable score influence to check impact on performance.
+        disable_alpha_scaling=True,
+        freeze_alpha_head=True,
     )
 
     # --- APN/APAN branch training ---

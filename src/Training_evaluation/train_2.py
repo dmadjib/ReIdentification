@@ -51,6 +51,10 @@ class FullTrainConfig:
     branch_lr_scale: float = 0.1
     metrics_log_path: str | None = None
     metrics_log_dir: str | None = None
+    use_fixed_alpha: bool = False
+    fixed_alpha: float = 0.5
+    disable_alpha_scaling: bool = False
+    freeze_alpha_head: bool = False
 
 
 def _save_checkpoint(
@@ -73,6 +77,9 @@ def _forward_full(
     images: torch.Tensor,
     iqa_score: torch.Tensor | list[float] | None,
     detach_branch_features_for_fusion: bool = True,
+    use_fixed_alpha: bool = False,
+    fixed_alpha: float = 0.5,
+    disable_alpha_scaling: bool = False,
 ):
     feats_apn = model.backbone_apn(images)
     apn_x = [
@@ -91,7 +98,10 @@ def _forward_full(
         device=visual_feat.device,
         dtype=visual_feat.dtype,
     )
-    alpha = model.alpha_head(iqa_score)
+    if use_fixed_alpha:
+        alpha = torch.full((visual_feat.size(0), 1), fixed_alpha, device=visual_feat.device, dtype=visual_feat.dtype)
+    else:
+        alpha = model.alpha_head(iqa_score)
 
     if detach_branch_features_for_fusion:
         visual_for_fusion = visual_feat.detach()
@@ -102,7 +112,10 @@ def _forward_full(
 
     v = model.apn_proj(visual_for_fusion)
     a = model.apan_proj(attr_for_fusion)
-    fused = torch.cat([(1.0 - alpha) * v, alpha * a], dim=1)
+    if disable_alpha_scaling:
+        fused = torch.cat([v, a], dim=1)
+    else:
+        fused = torch.cat([(1.0 - alpha) * v, alpha * a], dim=1)
 
     char_vec = model.part_fc(fused)
     logits_global = model.classifier_global(char_vec)
@@ -127,6 +140,9 @@ def train_full_model(
     device = torch.device(config.device)
     model.to(device)
     iqa_cache = _load_iqa_cache(config.iqa_cache_path) if config.use_iqa_cache else {}
+    if config.freeze_alpha_head:
+        for p in model.alpha_head.parameters():
+            p.requires_grad = False
 
     if config.load_pretrained_branches:
         print("[FullTrain] Loading pretrained branches...")
@@ -366,6 +382,9 @@ def train_full_model(
                 images=images,
                 iqa_score=iqa_scores,
                 detach_branch_features_for_fusion=True,
+                use_fixed_alpha=config.use_fixed_alpha,
+                fixed_alpha=config.fixed_alpha,
+                disable_alpha_scaling=config.disable_alpha_scaling,
             )
             
             logits_apn = outputs["logits_apn"]
