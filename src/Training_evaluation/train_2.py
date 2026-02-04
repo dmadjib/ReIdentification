@@ -372,6 +372,10 @@ def train_full_model(
     binary_keys = list(model.apan.binary_keys)
     multi_keys = dict(model.apan.multi_keys)
     
+    # Track best model
+    best_mAP = 0.0
+    best_epoch = 0
+    
     # Warmup + cosine annealing scheduler
     def lr_lambda(epoch):
         if epoch < config.warmup_epochs:
@@ -541,7 +545,7 @@ def train_full_model(
             and gallery_loader is not None
             and epoch % config.eval_interval == 0
         ):
-            evaluate_reid(
+            metrics = evaluate_reid(
                 model=model,
                 query_loader=query_loader,
                 gallery_loader=gallery_loader,
@@ -551,6 +555,25 @@ def train_full_model(
                 log_path=config.metrics_log_path,
                 log_dir=config.metrics_log_dir,
             )
+            
+            # Save best model based on mAP
+            current_mAP = metrics["mAP"]
+            if current_mAP > best_mAP:
+                best_mAP = current_mAP
+                best_epoch = epoch
+                print(f"\n🎯 New best mAP: {best_mAP:.2%} at epoch {epoch}")
+                _save_checkpoint(
+                    model,
+                    {
+                        "apn": optim_apn,
+                        "apan": optim_apan,
+                        "global": optim_global,
+                        "fusion": optim_fusion,
+                    },
+                    epoch,
+                    config.save_dir,
+                    "full_model_best.pth",
+                )
 
         if config.save_every and epoch % config.save_every == 0:
             _save_checkpoint(
@@ -578,6 +601,14 @@ def train_full_model(
         config.save_dir,
         "full_model_final.pth",
     )
+    
+    print(f"\n{'='*60}")
+    print(f"Training completed!")
+    print(f"Best mAP: {best_mAP:.2%} at epoch {best_epoch}")
+    print(f"Best model saved: {os.path.join(config.save_dir, 'full_model_best.pth')}")
+    print(f"Final model saved: {os.path.join(config.save_dir, 'full_model_final.pth')}")
+    print(f"{'='*60}")
+    
     return model
 
 
