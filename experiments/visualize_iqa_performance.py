@@ -159,12 +159,17 @@ class PerformanceAnalyzer:
             return hook
         
         # Register hooks
-        self.model.backbone_apn.layer3.register_forward_hook(get_activation('apn'))
-        self.model.backbone_apan.layer4.register_forward_hook(get_activation('apan'))
+        hook_apn = self.model.backbone_apn.layer3.register_forward_hook(get_activation('apn'))
+        hook_apan = self.model.backbone_apan.layer4.register_forward_hook(get_activation('apan'))
         
-        # Forward pass
+        # Forward pass through backbones first
         with torch.no_grad():
-            self.model(img_tensor, img_tensor, torch.tensor([[0.7]]).to(self.device))
+            feats_apn = self.model.backbone_apn(img_tensor)
+            feats_apan = self.model.backbone_apan(img_tensor)
+        
+        # Remove hooks
+        hook_apn.remove()
+        hook_apan.remove()
         
         # Generate heatmaps
         heatmaps = {}
