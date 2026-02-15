@@ -4,6 +4,8 @@ import numpy as np
 import requests
 import gdown
 import zipfile
+import torch
+from torch.utils.data import DataLoader
 
 from torchreid.reid.data import ImageDataManager, register_image_dataset
 from torchreid.reid.data.transforms import build_transforms
@@ -135,8 +137,9 @@ class Market1501WithAttributes(Market1501):
         pid = item["pid"]
         camid = item["camid"]
         impath = item["impath"]
+        attrs = self.get_attributes(pid)
         
-        return img, pid, camid, impath
+        return img, pid, camid, impath, attrs
 
     def get_attributes(self, pid: int) -> dict:
         """Get attributes for a PID from appropriate split.
@@ -171,19 +174,28 @@ def get_train_transform():
     )
 
 
+def _collate_with_attributes(batch):
+    """Collate function that stacks attribute dictionaries from batch."""
+    images, labels, camids, img_paths, attrs_list = zip(*batch)
+    
+    images_tensor = torch.stack(images)
+    labels_tensor = torch.tensor(labels, dtype=torch.long)
+    camids_tensor = torch.tensor(camids, dtype=torch.long)
+    
+    # Stack attributes: collect all keys and create batch tensors
+    attrs_batch = {}
+    if any(attrs_list):
+        for key in set(k for attrs in attrs_list for k in attrs):
+            attrs_batch[key] = torch.tensor(
+                [int(attrs.get(key, 0)) for attrs in attrs_list],
+                dtype=torch.long,
+            )
+    
+    return images_tensor, labels_tensor, camids_tensor, list(img_paths), attrs_batch
+
+
 def build_dataloaders(data_dir: str):
-    """Build dataloaders using ImageDataManager with RandomIdentitySampler.
-    
-    Args:
-        data_dir: Path to Market-1501 dataset root directory
-    
-    Returns:
-        Tuple of (train_loader, gallery_loader, query_loader, num_classes)
-        - train_loader: DataLoader for training with RandomIdentitySampler and augmentation
-        - gallery_loader: DataLoader for gallery images with test transforms
-        - query_loader: DataLoader for query images with test transforms
-        - num_classes: Number of unique person IDs in training set
-    """
+    """Build dataloaders using ImageDataManager with RandomIdentitySampler."""
     manager = ImageDataManager(
         root=data_dir,
         sources="market1501_attr",
@@ -196,15 +208,20 @@ def build_dataloaders(data_dir: str):
         transforms=["random_flip", "random_crop", "random_erase", "color_jitter"],
     )
     
-    train_loader = manager.train_loader
+    train_loader = DataLoader(
+        dataset=manager.train_loader.dataset,
+        batch_size=manager.train_loader.batch_size,
+        sampler=manager.train_loader.sampler,
+        num_workers=manager.train_loader.num_workers,
+        collate_fn=_collate_with_attributes,
+        pin_memory=True,
+    )
     
-    # test_loader is dict: {name: {'query': loader, 'gallery': loader}}
     target_name = "market1501_attr"
-    gallery_loader = manager.test_loader[target_name]["gallery"]
-    query_loader = manager.test_loader[target_name]["query"]
-    
-    # Get number of classes from manager
-    num_classes = manager.num_train_pids
-    
-    return train_loader, gallery_loader, query_loader, num_classes
+    return (
+        train_loader,
+        manager.test_loader[target_name]["gallery"],
+        manager.test_loader[target_name]["query"],
+        manager.num_train_pids,
+    )
 

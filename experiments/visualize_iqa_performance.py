@@ -30,7 +30,7 @@ import cv2
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from src.Model.model import GlobalReIDNetwork
-from src.data_treatment.dataset import build_dataloaders
+from dataset import build_dataloaders
 from src.Training_evaluation.utils import _load_iqa_cache, _unpack_batch
 
 

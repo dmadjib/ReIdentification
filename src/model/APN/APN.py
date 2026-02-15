@@ -2,7 +2,7 @@ import torch.nn as nn
 
 from .MFPM import MFPM
 from .LTN import LTN
-from src.blocks.APAN.GAP import GAP
+from src.model.APAN.GAP import GAP
 
 
 class APN(nn.Module):

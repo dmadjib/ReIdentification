@@ -2,13 +2,10 @@ import os
 import torch
 import torchreid
 import numpy as np
-import torchvision.transforms as T
 from scipy.spatial.distance import pdist
 from PIL import Image, ImageFilter, ImageDraw
 
-from src.data_treatment.dataset import get_train_transform
-
-from src.data_treatment.dataset import get_train_transform
+from src.dataset import get_train_transform
 
 # Select device once for all IQA computation.
 device = torch.device("cuda") if torch.cuda.is_available() else torch.device("cpu")

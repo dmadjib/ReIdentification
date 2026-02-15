@@ -3,11 +3,12 @@ Global ReID Network: ResNet-50 backbones -> APN/APAN -> IQA alpha -> fusion -> c
 """
 
 import torch
+from src.iqa import get_iqa
 import torch.nn as nn
 
-from src.blocks.APN.APN import APN
-from src.blocks.APAN.APAN import APAN
-from src.blocks.APN.resnet import ResNet50Backbone
+from .APN.APN import APN
+from .APAN.APAN import APAN
+from .APN.resnet import ResNet50Backbone
 
 
 class GlobalReIDNetwork(nn.Module):
@@ -117,9 +118,6 @@ class GlobalReIDNetwork(nn.Module):
         return (iqa_score - self.iqa_mean) / (self.iqa_std + 1e-8)
 
     def _compute_iqa_from_paths(self, img_paths: list[str]) -> list[float]:
-        # Lazy import to avoid heavy initialization when IQA is unused.
-        from src.blocks.SCORE.iqa import get_iqa
-
         return [get_iqa(p) for p in img_paths]
 
     def forward(

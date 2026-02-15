@@ -16,9 +16,9 @@ from src.Training_evaluation.train import (
     FullTrainConfig,
     train_full_model,
 )
-from src.data_treatment.dataset import build_dataloaders
-from src.blocks.SCORE.iqa import compute_iqa_scores
-from src.Model.model import GlobalReIDNetwork
+from src.dataset import build_dataloaders
+from src.iqa import compute_iqa_scores
+from src.model.model import GlobalReIDNetwork
 
 
 def _count_params(module: torch.nn.Module) -> int:

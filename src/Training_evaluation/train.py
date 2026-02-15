@@ -16,8 +16,8 @@ import torch.nn.functional as F
 import torch.optim as optim
 from torch.utils.data import DataLoader
 
-from src.Model.model import GlobalReIDNetwork
-from src.data_treatment.dataset import build_dataloaders
+from src.model.model import GlobalReIDNetwork
+from src.dataset import build_dataloaders
 from src.Training_evaluation.evaluate import evaluate_reid
 from src.Training_evaluation.utils import (
     _compute_apan_loss,
@@ -424,6 +424,10 @@ def train_full_model(
             images, labels, _, img_paths, attrs = _unpack_batch(batch)
             images = images.to(device)
             labels = labels.to(device)
+            
+            # Move attributes to device
+            if attrs:
+                attrs = {k: v.to(device) if torch.is_tensor(v) else v for k, v in attrs.items()}
 
             iqa_scores = _get_iqa_scores_from_cache(
                 img_paths=img_paths,
