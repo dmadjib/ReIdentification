@@ -11,19 +11,13 @@ from dataclasses import asdict
 
 import torch
 
+
 from src.Training_evaluation.train import (
-    APNBranchModel,
-    APANBranchModel,
-    BranchTrainConfig,
-    build_branch_dataloaders,
-    train_apn_branch,
-    train_apan_branch,
-)
-from src.Training_evaluation.train_2 import (
     FullTrainConfig,
-    build_full_dataloaders,
     train_full_model,
 )
+from src.data_treatment.dataset import build_dataloaders
+from src.blocks.SCORE.iqa import compute_iqa_scores
 from src.Model.model import GlobalReIDNetwork
 
 
@@ -64,29 +58,16 @@ def _load_best_metrics(log_path: str) -> dict:
 
 
 def main():
+    """Main training and evaluation pipeline for Market-1501 Person Re-ID."""
     start = time.time()
-    device = "cuda" if torch.cuda.is_available() else "cpu"
 
-    # Dataset config (edit as needed)
-    dataset_name = "Market-1501"
+    # Dataset configuration
     data_dir = "datasets/Market-1501-v15.09.15"
-    attr_mat_path = "datasets/market_attribute.mat"
-    attr_split = "train"
 
     # Logging
     metrics_dir = "runs/metrics"
     os.makedirs(metrics_dir, exist_ok=True)
 
-    # Branch training config
-    branch_cfg = BranchTrainConfig(
-        epochs=50,
-        lr=3e-4,
-        save_dir="checkpoints",
-        eval_interval=5,
-        metrics_log_dir=metrics_dir,
-    )
-
-    # Global training config - optimized for best Rank-1/mAP
     full_cfg = FullTrainConfig(
         epochs=120,  # More epochs for convergence
         lr=3.5e-4,   # Bag of Tricks recommended LR
@@ -108,40 +89,15 @@ def main():
         label_smoothing=0.1,
     )
 
-    # --- APN/APAN branch training (COMMENTED OUT - using end-to-end training) ---
-    # train_loader, val_loader, gallery_loader, query_loader = build_branch_dataloaders(
-    #     dataset_name=dataset_name,
-    #     data_dir=data_dir,
-    #     attr_mat_path=attr_mat_path,
-    #     attr_split=attr_split,
-    # )
-    # num_classes = len(train_loader.dataset.dataset.unique_pids)
-    #
-    # apn_model = APNBranchModel(num_classes=num_classes).to(device)
-    # apan_model = APANBranchModel().to(device)
-    #
-    # train_apn_branch(
-    #     apn_model,
-    #     train_loader,
-    #     branch_cfg,
-    #     query_loader=query_loader,
-    #     gallery_loader=gallery_loader,
-    # )
-    # train_apan_branch(
-    #     apan_model,
-    #     train_loader,
-    #     branch_cfg,
-    #     val_loader=val_loader,
-    # )
-
     # --- Global training ---
-    train_loader_full, gallery_loader_full, query_loader_full = build_full_dataloaders(
-        dataset_name=dataset_name,
+    train_loader_full, gallery_loader_full, query_loader_full, num_classes_full = build_dataloaders(
         data_dir=data_dir,
-        attr_mat_path=attr_mat_path,
-        attr_split=attr_split,
     )
-    num_classes_full = len(train_loader_full.dataset.dataset.unique_pids)
+    
+    # Compute/update IQA cache before training
+    print("Computing IQA scores for training set...", flush=True)
+    compute_iqa_scores(train_loader_full.dataset, cache_file=full_cfg.iqa_cache_path)
+    
     global_model = GlobalReIDNetwork(num_classes=num_classes_full, shared_backbone=full_cfg.shared_backbone)
     train_full_model(
         global_model,
@@ -156,14 +112,11 @@ def main():
     stats = {
         "duration_sec": duration,
         "params": {
-            "apn_branch": _count_params(apn_model),
-            "apan_branch": _count_params(apan_model),
             "global_model": _count_params(global_model),
             "global_backbone_apn": _count_params(global_model.backbone_apn),
             "global_backbone_apan": _count_params(global_model.backbone_apan),
         },
         "configs": {
-            "branch": asdict(branch_cfg),
             "global": asdict(full_cfg),
         },
         "best_metrics": {

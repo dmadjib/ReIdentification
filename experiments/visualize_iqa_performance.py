@@ -18,10 +18,8 @@ Usage:
 import argparse
 import os
 import sys
-from pathlib import Path
 
 import matplotlib.pyplot as plt
-import seaborn as sns
 import numpy as np
 import torch
 import torch.nn.functional as F
@@ -32,7 +30,7 @@ import cv2
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from src.Model.model import GlobalReIDNetwork
-from src.Training_evaluation.train_2 import build_full_dataloaders
+from src.data_treatment.dataset import build_dataloaders
 from src.Training_evaluation.utils import _load_iqa_cache, _unpack_batch
 
 
@@ -139,17 +137,9 @@ class PerformanceAnalyzer:
     
     def get_activation_maps(self, image_path):
         """Generate activation heatmaps for APN and APAN branches."""
-        from torchvision import transforms as T
         
         # Load and preprocess image
         img = Image.open(image_path).convert('RGB')
-        transform = T.Compose([
-            T.Resize((384, 128)),
-            T.ToTensor(),
-            T.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225])
-        ])
-        img_tensor = transform(img).unsqueeze(0).to(self.device)
-        
         # Hook to capture intermediate features
         activations = {}
         
@@ -161,11 +151,6 @@ class PerformanceAnalyzer:
         # Register hooks
         hook_apn = self.model.backbone_apn.layer3.register_forward_hook(get_activation('apn'))
         hook_apan = self.model.backbone_apan.layer4.register_forward_hook(get_activation('apan'))
-        
-        # Forward pass through backbones first
-        with torch.no_grad():
-            feats_apn = self.model.backbone_apn(img_tensor)
-            feats_apan = self.model.backbone_apan(img_tensor)
         
         # Remove hooks
         hook_apn.remove()
@@ -353,12 +338,12 @@ def plot_query_with_top10(query_idx, query_data, gallery_data, distmat, output_p
             
             ax.set_title(f'Rank-{i+1} {match_str}\nID: {gallery_label}\nDist: {dist:.3f}\nIQA: {gallery_iqa:.2f}',
                         fontsize=8, color=color, fontweight='bold')
-        except Exception as e:
+        except Exception:
             ax.text(0.5, 0.5, 'Error', ha='center', va='center')
         
         ax.axis('off')
     
-    plt.suptitle(f'Query Retrieval Results (Top-10)', fontsize=14, fontweight='bold')
+    plt.suptitle('Query Retrieval Results (Top-10)', fontsize=14, fontweight='bold')
     plt.savefig(output_path, dpi=300, bbox_inches='tight')
     plt.close()
     print(f"Saved: {output_path}")
@@ -526,7 +511,7 @@ def plot_sample_images_with_iqa(query_data, output_path, n_samples=20):
             title = f"IQA: {iqa_score:.2f}\nα: {alpha:.3f}"
             color = 'green' if iqa_score > 11.5 else 'orange' if iqa_score > 10.5 else 'red'
             axes[i].set_title(title, fontsize=9, color=color, fontweight='bold')
-        except Exception as e:
+        except Exception:
             axes[i].text(0.5, 0.5, f'Error loading\n{os.path.basename(img_path)}', 
                         ha='center', va='center', fontsize=8)
             axes[i].axis('off')
@@ -602,12 +587,9 @@ def main(checkpoint_path, data_dir, output_dir, iqa_cache_path):
     os.makedirs(output_dir, exist_ok=True)
     
     # Load data
-    print("\nLoading datasets...")
-    train_loader, gallery_loader, query_loader = build_full_dataloaders(
-        dataset_name="Market-1501",
+    print("\nLoading Market-1501 datasets...")
+    train_loader, gallery_loader, query_loader = build_dataloaders(
         data_dir=data_dir,
-        attr_mat_path="datasets/market_attribute.mat",
-        attr_split="train",
     )
     num_classes = len(train_loader.dataset.dataset.unique_pids)
     
@@ -623,7 +605,7 @@ def main(checkpoint_path, data_dir, output_dir, iqa_cache_path):
     try:
         iqa_cache = _load_iqa_cache(iqa_cache_path)
         print(f"Loaded {len(iqa_cache)} IQA scores")
-    except:
+    except (FileNotFoundError, ValueError):
         print("WARNING: IQA cache not found, using default scores")
         iqa_cache = {}
     

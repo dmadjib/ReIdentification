@@ -4,7 +4,6 @@ Global ReID Network: ResNet-50 backbones -> APN/APAN -> IQA alpha -> fusion -> c
 
 import torch
 import torch.nn as nn
-import torch.nn.functional as F
 
 from src.blocks.APN.APN import APN
 from src.blocks.APAN.APAN import APAN

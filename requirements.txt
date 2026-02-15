@@ -1,5 +1,0 @@
-torch
-torchvision
-tensorboardtorch
-torchvision
-Pillow

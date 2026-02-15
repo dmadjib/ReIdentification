@@ -69,7 +69,7 @@ def _get_iqa_scores_from_cache(
     scores = []
     missing = []
     for p in img_paths:
-        key = str(p)
+        key = os.path.basename(str(p))
         if key not in cache:
             missing.append(key)
         else:

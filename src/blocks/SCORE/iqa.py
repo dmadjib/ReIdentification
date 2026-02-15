@@ -4,10 +4,11 @@ import torchreid
 import numpy as np
 import torchvision.transforms as T
 from scipy.spatial.distance import pdist
-import torchvision.transforms.functional as F
 from PIL import Image, ImageFilter, ImageDraw
 
-from src.data_treatment.dataset import get_transforms
+from src.data_treatment.dataset import get_train_transform
+
+from src.data_treatment.dataset import get_train_transform
 
 # Select device once for all IQA computation.
 device = torch.device("cuda") if torch.cuda.is_available() else torch.device("cpu")
@@ -23,12 +24,14 @@ model = torchreid.models.build_model(
 
 model.eval().to(device)
 
+transform = get_train_transform()[0]
 
 def calculate_q_score(features):
     # Mean pairwise distance between embeddings: higher distance -> lower quality.
     return np.mean(pdist(features, metric="euclidean"))
 
-def get_iqa(img_path: str, training: bool = True) -> float:
+
+def get_iqa(img_path: str) -> float:
     # Compute IQA by measuring embedding stability across perturbations.
     original_image = Image.open(img_path)
 
@@ -40,15 +43,9 @@ def get_iqa(img_path: str, training: bool = True) -> float:
     perturbed_images += background_perturbations(original_image)
     perturbed_images += noise_perturbations(original_image)
 
-    transform = get_transforms(training)
-
     # Build tensor list from transformed images.
-    to_tensor = T.ToTensor()
     tensors_list = [transform(original_image)]
     tensors_list += [transform(perturbed_image) for perturbed_image in perturbed_images]
-
-    # Ensure every item is a torch.Tensor (convert PIL images if necessary).
-    tensors_list = [t if isinstance(t, torch.Tensor) else to_tensor(t) for t in tensors_list]
 
     batch_tensor = torch.stack(tensors_list).to(device)
 
@@ -61,6 +58,7 @@ def get_iqa(img_path: str, training: bool = True) -> float:
     iqa_score = calculate_q_score(embeddings_np)
 
     return float(iqa_score)
+
 
 def lightning_perturbations(img: Image.Image) -> list[Image.Image]:
     # V-channel shifts in HSV to simulate lighting changes.
@@ -129,6 +127,7 @@ def occlusion_perturbations(img: Image.Image) -> list[Image.Image]:
             
     return perturbed_images
 
+
 def background_perturbations(img: Image.Image) -> list[Image.Image]:
     # Replace background with solid colors through an elliptical mask.
     img = img.convert("RGB")
@@ -185,13 +184,7 @@ def noise_perturbations(img: Image.Image) -> list[Image.Image]:
 
 
 def compute_iqa_scores(dataset, cache_file="iqa_cache.npy"):
-    # Batch IQA computation with disk cache to avoid recomputation.
-    if isinstance(dataset, torch.utils.data.Subset):
-        base_dataset = dataset.dataset
-        indices = dataset.indices
-        img_paths = [base_dataset.img_paths[i] for i in indices]
-    else:
-        img_paths = dataset.img_paths
+    img_paths = [item[0] for item in dataset.data]
     
     print(f"  Computing IQA scores for {len(img_paths)} images...", flush=True)
     
@@ -211,14 +204,17 @@ def compute_iqa_scores(dataset, cache_file="iqa_cache.npy"):
         if (i + 1) % 500 == 0 or (i + 1) == len(img_paths):
             print(f"    Progress: {i + 1}/{len(img_paths)} (cached: {cached}, computed: {computed})", flush=True)
         
+        # Use basename as cache key for consistency
+        cache_key = os.path.basename(img_path)
+        
         # Check if score exists in cache
-        if img_path in cache:
-            iqa_score = cache[img_path]
+        if cache_key in cache:
+            iqa_score = cache[cache_key]
             cached += 1
         else:
             iqa_score = get_iqa(img_path)
             
-            cache[img_path] = iqa_score
+            cache[cache_key] = iqa_score
             computed += 1
         
         iqa_scores.append(iqa_score)

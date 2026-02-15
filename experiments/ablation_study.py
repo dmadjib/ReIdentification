@@ -20,14 +20,13 @@ import sys
 from datetime import datetime
 
 import torch
-import numpy as np
 
 # Add parent directory to path
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from src.Model.model import GlobalReIDNetwork
-from src.Training_evaluation.train_2 import build_full_dataloaders, FullTrainConfig
 from src.Training_evaluation.evaluate import evaluate_reid
+from src.data_treatment.dataset import build_dataloaders
 from src.Training_evaluation.utils import _load_iqa_cache
 
 
@@ -118,7 +117,7 @@ def evaluate_with_iqa(
     """Évalue le modèle avec alpha appris depuis IQA."""
     print(f"\n{'='*60}")
     print(f"Experiment: {experiment_name}")
-    print(f"Alpha: Learned from IQA")
+    print("Alpha: Learned from IQA")
     print(f"{'='*60}")
     
     model.eval()
@@ -187,24 +186,19 @@ def evaluate_with_model(model, query_loader, gallery_loader, device):
 
 def run_ablation_study(
     checkpoint_path: str,
-    dataset_name: str = "Market-1501",
     data_dir: str = "datasets/Market-1501-v15.09.15",
-    attr_mat_path: str = "datasets/market_attribute.mat",
     iqa_cache_path: str = "iqa_cache.npy",
     output_dir: str = "experiments/results",
     experiments: list = None,
 ):
-    """Execute l'ablation study complète."""
+    """Execute the ablation study."""
     device = "cuda" if torch.cuda.is_available() else "cpu"
     print(f"Device: {device}")
     
     # Load data
-    print("\nLoading datasets...")
-    train_loader, gallery_loader, query_loader = build_full_dataloaders(
-        dataset_name=dataset_name,
+    print("\nLoading Market-1501 datasets...")
+    train_loader, gallery_loader, query_loader = build_dataloaders(
         data_dir=data_dir,
-        attr_mat_path=attr_mat_path,
-        attr_split="train",
     )
     num_classes = len(train_loader.dataset.dataset.unique_pids)
     print(f"Num classes: {num_classes}")
@@ -216,7 +210,7 @@ def run_ablation_study(
     try:
         iqa_cache = _load_iqa_cache(iqa_cache_path)
         print(f"IQA cache loaded: {len(iqa_cache)} entries")
-    except:
+    except (ValueError, FileNotFoundError):
         print("WARNING: IQA cache not found, using default scores")
         iqa_cache = {}
     
