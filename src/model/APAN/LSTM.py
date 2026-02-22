@@ -1,8 +1,11 @@
 import torch
 import torch.nn as nn
 
+from src.config import CFG
+
+
 class LSTM(nn.Module):
-    def __init__(self, input_channels: int, hidden_channels: int, kernel_size: int = 3, bias: bool = True):
+    def __init__(self, input_channels: int, hidden_channels: int, kernel_size: int = CFG["apan"]["lstm_kernel_size"], bias: bool = True):
         super().__init__()
         assert kernel_size % 2 == 1, "Use odd kernel size for same padding."
         padding = kernel_size // 2

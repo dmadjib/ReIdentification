@@ -8,29 +8,33 @@ Full model training workflow with separate backward passes for:
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+import math
 import os
+from dataclasses import dataclass
+
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
 import torch.optim as optim
 from torch.utils.data import DataLoader
 
+from src.config import CFG
+from src.evaluate import evaluate_reid
 from src.model.model import GlobalReIDNetwork
-from src.dataset import build_dataloaders
-from src.Training_evaluation.evaluate import evaluate_reid
-from src.Training_evaluation.utils import (
+from src.utils import (
     _compute_apan_loss,
     _get_iqa_scores_from_cache,
-    _infer_num_classes,
     _load_iqa_cache,
     _unpack_batch,
+    get_logger,
 )
+
+logger = get_logger("reid.train")
 
 
 class TripletLoss(nn.Module):
     """Triplet loss with hard mining (Bag of Tricks for ReID)."""
-    def __init__(self, margin: float = 0.3):
+    def __init__(self, margin: float = CFG["training"]["triplet_margin"]):
         super().__init__()
         self.margin = margin
         self.ranking_loss = nn.MarginRankingLoss(margin=margin)
@@ -67,7 +71,7 @@ class TripletLoss(nn.Module):
 
 class LabelSmoothingCrossEntropy(nn.Module):
     """Cross entropy with label smoothing (Bag of Tricks for ReID)."""
-    def __init__(self, smoothing: float = 0.1):
+    def __init__(self, smoothing: float = CFG["training"]["label_smoothing"]):
         super().__init__()
         self.smoothing = smoothing
         self.confidence = 1.0 - smoothing
@@ -81,33 +85,31 @@ class LabelSmoothingCrossEntropy(nn.Module):
 
 @dataclass
 class FullTrainConfig:
-    epochs: int = 120
-    lr: float = 0.00035
-    weight_decay: float = 5e-4
-    log_interval: int = 50
-    eval_interval: int = 10
-    save_dir: str = "checkpoints"
-    save_every: int = 10
+    epochs: int = CFG["training"]["epochs"]
+    lr: float = CFG["training"]["lr"]
+    weight_decay: float = CFG["training"]["weight_decay"]
+    log_interval: int = CFG["training"]["log_interval"]
+    eval_interval: int = CFG["training"]["eval_interval"]
+    save_dir: str = CFG["training"]["save_dir"]
+    save_every: int = CFG["training"]["save_every"]
     device: str = "cuda" if torch.cuda.is_available() else "cpu"
-    default_iqa_score: float = 0.7
     use_iqa_cache: bool = True
-    iqa_cache_path: str = "iqa_cache.npy"
+    iqa_cache_path: str = CFG["iqa"]["cache_path"]
     train_apn_backbone: bool = True
     train_apan_backbone: bool = True
     shared_backbone: bool = False
     load_pretrained_branches: bool = False
-    apn_checkpoint_path: str = "checkpoints/apn_branch_final.pth"
-    apan_checkpoint_path: str = "checkpoints/apan_branch_final.pth"
-    freeze_epochs: int = 10
-    branch_lr_scale: float = 0.1
+    apn_checkpoint_path: str = CFG["training"]["apn_checkpoint_path"]
+    apan_checkpoint_path: str = CFG["training"]["apan_checkpoint_path"]
+    freeze_epochs: int = CFG["training"]["freeze_epochs"]
+    branch_lr_scale: float = CFG["training"]["branch_lr_scale"]
     metrics_log_path: str | None = None
     metrics_log_dir: str | None = None
-    # New hyperparameters for better ReID performance
-    warmup_epochs: int = 10
-    triplet_margin: float = 0.3
-    triplet_weight: float = 1.0
-    label_smoothing: float = 0.1
-    center_loss_weight: float = 0.0005
+    warmup_epochs: int = CFG["training"]["warmup_epochs"]
+    triplet_margin: float = CFG["training"]["triplet_margin"]
+    triplet_weight: float = CFG["training"]["triplet_weight"]
+    label_smoothing: float = CFG["training"]["label_smoothing"]
+    center_loss_weight: float = CFG["training"]["center_loss_weight"]
 
 
 def _save_checkpoint(
@@ -183,7 +185,7 @@ def train_full_model(
     iqa_cache = _load_iqa_cache(config.iqa_cache_path) if config.use_iqa_cache else {}
 
     if config.load_pretrained_branches:
-        print("[FullTrain] Loading pretrained branches...")
+        logger.info("[FullTrain] Loading pretrained branches...")
 
         def load_branch_weights(
             state_dict: dict,
@@ -220,7 +222,7 @@ def train_full_model(
 
             # Pre-allocate MFPM projection layers if found
             if mfpm_proj_weights and hasattr(head_module, "mfpm") and hasattr(head_module.mfpm, "in_proj"):
-                print(f"  - Detected {len(mfpm_proj_weights)} MFPM projection layers in checkpoint. Reconstructing...")
+                logger.info("Detected %d MFPM projection layers in checkpoint. Reconstructing...", len(mfpm_proj_weights))
                 # Sort by index to append in order
                 max_idx = max(mfpm_proj_weights.keys())
                 current_len = len(head_module.mfpm.in_proj)
@@ -237,30 +239,30 @@ def train_full_model(
                             # Check if existing layer matches
                             layer = head_module.mfpm.in_proj[i]
                             if layer.in_channels != in_c or layer.out_channels != out_c:
-                                print(f"    WARNING: Mismatch at index {i}. Recreating layer.")
+                                logger.warning("Mismatch at MFPM index %d. Recreating layer.", i)
                                 # Replace layer
                                 new_layer = nn.Conv2d(in_c, out_c, kernel_size=k, bias=False)
                                 new_layer.to(w.device)
                                 head_module.mfpm.in_proj[i] = new_layer
                         else:
                             # Append new layer
-                            print(f"    Restoring MFPM projection layer {i}: Conv2d({in_c}, {out_c}, k={k})")
+                            logger.info("Restoring MFPM projection layer %d: Conv2d(%d, %d, k=%d)", i, in_c, out_c, k)
                             new_layer = nn.Conv2d(in_c, out_c, kernel_size=k, bias=False)
                             # Move to correct device/dtype (inferred from weight)
                             new_layer.to(device=w.device, dtype=w.dtype)
                             head_module.mfpm.in_proj.append(new_layer)
 
             if head_keys:
-                print(f"  - Loading {len(head_keys)} keys into {head_prefix} head module (strict={strict})...")
+                logger.info("Loading %d keys into %s head module (strict=%s)...", len(head_keys), head_prefix, strict)
                 missing, unexpected = head_module.load_state_dict(head_keys, strict=strict)
                 if missing:
                     filtered_missing = [k for k in missing if "num_batches_tracked" not in k]
                     if filtered_missing:
-                        print(f"    WARNING: Missing keys in {head_prefix}: {filtered_missing[:5]}...")
+                        logger.warning("Missing keys in %s: %s...", head_prefix, filtered_missing[:5])
                 if unexpected:
-                    print(f"    WARNING: Unexpected keys in {head_prefix}: {unexpected[:5]}...")
+                    logger.warning("Unexpected keys in %s: %s...", head_prefix, unexpected[:5])
             else:
-                print(f"  - WARNING: No keys found starting with '{head_prefix_dot}' for head module.")
+                logger.warning("No keys found starting with '%s' for head module.", head_prefix_dot)
 
             # 2. Load Backbone
             bb_keys = {}
@@ -271,20 +273,20 @@ def train_full_model(
                     bb_keys[new_key] = v
             
             if bb_keys:
-                print(f"  - Loading {len(bb_keys)} keys into {head_prefix} backbone (strict={strict})...")
+                logger.info("Loading %d keys into %s backbone (strict=%s)...", len(bb_keys), head_prefix, strict)
                 missing, unexpected = backbone_module.load_state_dict(bb_keys, strict=strict)
                 if missing:
                     filtered_missing = [k for k in missing if "num_batches_tracked" not in k]
                     if filtered_missing:
-                         print(f"    WARNING: Missing keys in backbone: {filtered_missing[:5]}...")
+                        logger.warning("Missing keys in backbone: %s...", filtered_missing[:5])
                 if unexpected:
-                    print(f"    WARNING: Unexpected keys in backbone: {unexpected[:5]}...")
+                    logger.warning("Unexpected keys in backbone: %s...", unexpected[:5])
             else:
-                print(f"  - WARNING: No keys found starting with '{bb_prefix_dot}' for backbone.")
+                logger.warning("No keys found starting with '%s' for backbone.", bb_prefix_dot)
 
 
         # Load APN
-        print(f"Loading APN checkpoint: {config.apn_checkpoint_path}")
+        logger.info("Loading APN checkpoint: %s", config.apn_checkpoint_path)
         apn_ckpt = torch.load(config.apn_checkpoint_path, map_location=device)
         apn_state = apn_ckpt.get("model_state_dict", apn_ckpt)
         load_branch_weights(
@@ -297,7 +299,7 @@ def train_full_model(
         )
 
         # Load APAN
-        print(f"Loading APAN checkpoint: {config.apan_checkpoint_path}")
+        logger.info("Loading APAN checkpoint: %s", config.apan_checkpoint_path)
         apan_ckpt = torch.load(config.apan_checkpoint_path, map_location=device)
         apan_state = apan_ckpt.get("model_state_dict", apan_ckpt)
         load_branch_weights(
@@ -310,7 +312,7 @@ def train_full_model(
         )
 
         if config.freeze_epochs > 0:
-            print(f"Freezing branch parameters for {config.freeze_epochs} epochs...")
+            logger.info("Freezing branch parameters for %d epochs...", config.freeze_epochs)
             for p in model.backbone_apn.parameters():
                 p.requires_grad = False
             for p in model.apn.parameters():
@@ -384,7 +386,7 @@ def train_full_model(
             return (epoch + 1) / config.warmup_epochs
         else:
             progress = (epoch - config.warmup_epochs) / max(1, config.epochs - config.warmup_epochs)
-            return 0.5 * (1 + torch.cos(torch.tensor(progress * 3.14159)).item())
+            return 0.5 * (1 + torch.cos(torch.tensor(progress * math.pi)).item())
     
     scheduler_apn = optim.lr_scheduler.LambdaLR(optim_apn, lr_lambda)
     scheduler_apan = optim.lr_scheduler.LambdaLR(optim_apan, lr_lambda)
@@ -432,7 +434,6 @@ def train_full_model(
             iqa_scores = _get_iqa_scores_from_cache(
                 img_paths=img_paths,
                 cache=iqa_cache,
-                default_score=config.default_iqa_score,
                 device=device,
                 dtype=images.dtype,
             )
@@ -528,15 +529,14 @@ def train_full_model(
             if config.log_interval and step % config.log_interval == 0:
                 denom = max(1, steps)
                 current_lr = optim_global.param_groups[0]['lr']
-                print(
-                    f"[Full][Epoch {epoch}/{config.epochs}][Step {step}] lr={current_lr:.6f} "
-                    f"loss_apn={running['loss_apn']/denom:.4f} "
-                    f"loss_apan={running['loss_apan']/denom:.4f} "
-                    f"loss_triplet={running['loss_triplet']/denom:.4f} "
-                    f"loss_global={running['loss_global']/denom:.4f} "
-                    f"acc_apn={running['acc_apn']/denom:.2%} "
-                    f"acc_global={running['acc_global']/denom:.2%}",
-                    flush=True,
+                logger.info(
+                    "[Full][Epoch %d/%d][Step %d] lr=%.6f "
+                    "loss_apn=%.4f loss_apan=%.4f loss_triplet=%.4f loss_global=%.4f "
+                    "acc_apn=%.2f%% acc_global=%.2f%%",
+                    epoch, config.epochs, step, current_lr,
+                    running["loss_apn"] / denom, running["loss_apan"] / denom,
+                    running["loss_triplet"] / denom, running["loss_global"] / denom,
+                    running["acc_apn"] / denom * 100, running["acc_global"] / denom * 100,
                 )
 
         # Step schedulers at end of epoch
@@ -557,7 +557,6 @@ def train_full_model(
                 gallery_loader=gallery_loader,
                 device=device,
                 iqa_cache=iqa_cache,
-                default_score=config.default_iqa_score,
                 log_path=config.metrics_log_path,
                 log_dir=config.metrics_log_dir,
             )
@@ -567,7 +566,7 @@ def train_full_model(
             if current_mAP > best_mAP:
                 best_mAP = current_mAP
                 best_epoch = epoch
-                print(f"\n🎯 New best mAP: {best_mAP:.2%} at epoch {epoch}")
+                logger.info("New best mAP: %.2f%% at epoch %d", best_mAP * 100, epoch)
                 _save_checkpoint(
                     model,
                     {
@@ -608,35 +607,9 @@ def train_full_model(
         "full_model_final.pth",
     )
     
-    print(f"\n{'='*60}")
-    print("Training completed!")
-    print(f"Best mAP: {best_mAP:.2%} at epoch {best_epoch}")
-    print(f"Best model saved: {os.path.join(config.save_dir, 'full_model_best.pth')}")
-    print(f"Final model saved: {os.path.join(config.save_dir, 'full_model_final.pth')}")
-    print(f"{'='*60}")
+    logger.info("Training completed!")
+    logger.info("Best mAP: %.2f%% at epoch %d", best_mAP * 100, best_epoch)
+    logger.info("Best model saved: %s", os.path.join(config.save_dir, "full_model_best.pth"))
+    logger.info("Final model saved: %s", os.path.join(config.save_dir, "full_model_final.pth"))
     
     return model
-
-
-def train_full_workflow(
-    data_dir: str,
-    config: FullTrainConfig,
-):
-    """Complete training workflow for Market-1501.
-    
-    Args:
-        data_dir: Path to Market-1501 dataset root directory
-        config: Training configuration
-    """
-    train_loader, gallery_loader, query_loader = build_dataloaders(
-        data_dir,
-    )
-    num_classes = _infer_num_classes(train_loader.dataset)
-    model = GlobalReIDNetwork(num_classes=num_classes, shared_backbone=config.shared_backbone)
-    return train_full_model(
-        model,
-        train_loader,
-        config,
-        query_loader=query_loader,
-        gallery_loader=gallery_loader,
-    )

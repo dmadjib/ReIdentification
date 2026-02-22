@@ -1,8 +1,10 @@
 import torch.nn as nn
 
-from .PAFM import PAFM
-from .LSTM import LSTM
+from src.config import CFG
+
 from .GAP import GAP
+from .LSTM import LSTM
+from .PAFM import PAFM
 
 
 class APAN(nn.Module):
@@ -13,14 +15,13 @@ class APAN(nn.Module):
     """
     def __init__(
         self,
-        in_channels: int = 2048,
-        num_attributes: int = 30,
-        feature_dim: int = 1024,  # Reduced for memory
-        lstm_hidden: int = 256,   # Reduced for memory
-        dropout_rate: float = 0.0,
+        in_channels: int = CFG["model"]["apan_in_channels"],
+        feature_dim: int = CFG["apan"]["feature_dim"],
+        lstm_hidden: int = CFG["apan"]["lstm_hidden"],
+        dropout_rate: float = CFG["model"]["dropout_rate"],
     ):
         super().__init__()
-        self.pafm = PAFM(in_channels, proj_channels=256)  # Reduced projection
+        self.pafm = PAFM(in_channels, proj_channels=CFG["pafm"]["proj_channels"])
         self.lstm = LSTM(in_channels, lstm_hidden)
         self.gap = GAP()
 
@@ -37,17 +38,14 @@ class APAN(nn.Module):
         self.dropout = nn.Dropout(p=dropout_rate) if dropout_rate > 0 else nn.Identity()
         
         # Separate heads for binary and multi-class attributes
-        self.binary_keys = [
-            "gender", "hair", "sleeve", "down_length", "lower_type",
-            "hat", "backpack", "bag", "handbag"
-        ]
-        self.multi_keys = {"age": 4, "upper_color": 8, "lower_color": 9}
+        self.binary_keys: list[str] = list(CFG["apan"]["binary_keys"])
+        self.multi_keys: dict[str, int] = dict(CFG["apan"]["multi_keys"])
         
         # Calculate total outputs
         total_binary = len(self.binary_keys)
         total_multi = sum(self.multi_keys.values())
         self.classifier = nn.Linear(feature_dim, total_binary + total_multi, bias=False)
-        nn.init.normal_(self.classifier.weight, std=0.001)
+        nn.init.normal_(self.classifier.weight, std=CFG["model"]["classifier_weight_std"])
 
     def forward(self, x):
         x = self.pafm(x)

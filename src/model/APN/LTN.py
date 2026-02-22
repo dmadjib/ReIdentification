@@ -2,12 +2,14 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
+from src.config import CFG
+
 # NOTE: In MSPA, the "LTN" block in the diagram corresponds to a
 # Local Attention Network (LAM-based) rather than a spatial transformer.
 
 
 class _ChannelAttention(nn.Module):
-    def __init__(self, channels, reduction=16):
+    def __init__(self, channels, reduction=CFG["ltn"]["channel_attention_reduction"]):
         super().__init__()
         reduced = max(1, channels // reduction)
         self.avg_pool = nn.AdaptiveAvgPool2d(1)
@@ -26,7 +28,7 @@ class _ChannelAttention(nn.Module):
 
 
 class _SpatialAttention(nn.Module):
-    def __init__(self, kernel_size=7):
+    def __init__(self, kernel_size=CFG["ltn"]["spatial_attention_kernel_size"]):
         super().__init__()
         padding = kernel_size // 2
         self.conv = nn.Conv2d(2, 1, kernel_size=kernel_size, padding=padding, bias=False)
@@ -67,16 +69,17 @@ class LTN(nn.Module):
     - Apply two LAM stages (each stage has 4 blocks)
     - Recompose into full feature map
     """
-    def __init__(self, in_channels, mid_channels=128, out_channels=512):
+    def __init__(self, in_channels, mid_channels=CFG["apn"]["ltn_mid_channels"], out_channels=CFG["apn"]["ltn_out_channels"]):
         super().__init__()
         self.reduce = nn.Sequential(
             nn.Conv2d(in_channels, mid_channels, kernel_size=1, bias=False),
             nn.BatchNorm2d(mid_channels),
             nn.ReLU(inplace=True),
         )
-        # Two comparable LAM stages, each with 4 blocks
-        self.lam_stage1 = nn.ModuleList([LAMBlock(mid_channels, mid_channels) for _ in range(4)])
-        self.lam_stage2 = nn.ModuleList([LAMBlock(mid_channels, out_channels) for _ in range(4)])
+        # Two comparable LAM stages, each with num_local_parts blocks
+        _n: int = CFG["ltn"]["num_local_parts"]
+        self.lam_stage1 = nn.ModuleList([LAMBlock(mid_channels, mid_channels) for _ in range(_n)])
+        self.lam_stage2 = nn.ModuleList([LAMBlock(mid_channels, out_channels) for _ in range(_n)])
 
     def _split_2x2(self, x):
         _, _, h, w = x.shape

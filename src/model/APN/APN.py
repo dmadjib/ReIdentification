@@ -1,8 +1,10 @@
 import torch.nn as nn
 
-from .MFPM import MFPM
-from .LTN import LTN
+from src.config import CFG
 from src.model.APAN.GAP import GAP
+
+from .LTN import LTN
+from .MFPM import MFPM
 
 
 class APN(nn.Module):
@@ -13,19 +15,19 @@ class APN(nn.Module):
     """
     def __init__(
         self,
-        in_channels: int = 1024,
-        num_classes: int = 751,
-        feature_dim: int = 1024,  # Reduced for memory
-        dropout_rate: float = 0.0,  # Dropout before classifier
+        in_channels: int = CFG["apn"]["in_channels"],
+        num_classes: int = CFG["iqa"]["num_classes"],
+        feature_dim: int = CFG["apn"]["feature_dim"],
+        dropout_rate: float = CFG["model"]["dropout_rate"],
     ):
         super().__init__()
         self.mfpm = MFPM(in_channels)
-        self.ltn = LTN(self.mfpm.out_channels, mid_channels=128, out_channels=512)  # Reduced
+        self.ltn = LTN(self.mfpm.out_channels, mid_channels=CFG["apn"]["ltn_mid_channels"], out_channels=CFG["apn"]["ltn_out_channels"])
         self.gap = GAP()
         
-        # Reduce from 512 (LTN output) to feature_dim
+        # Reduce from ltn_out_channels (LTN output) to feature_dim
         self.bottleneck = nn.Sequential(
-            nn.Linear(512, feature_dim),
+            nn.Linear(CFG["apn"]["ltn_out_channels"], feature_dim),
             nn.BatchNorm1d(feature_dim),
         )
         
@@ -38,7 +40,7 @@ class APN(nn.Module):
         self.classifier = nn.Linear(feature_dim, num_classes, bias=False)  # No bias with BNNeck
         
         # Initialize classifier with proper scaling
-        nn.init.normal_(self.classifier.weight, std=0.001)
+        nn.init.normal_(self.classifier.weight, std=CFG["model"]["classifier_weight_std"])
 
     def forward(self, x, is_train: bool = True):
         # x should be layer3 feature map (1024 channels) or list of feature maps

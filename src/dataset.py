@@ -1,16 +1,20 @@
 import os
-import scipy.io
+import zipfile
+
+import gdown
 import numpy as np
 import requests
-import gdown
-import zipfile
+import scipy.io
 import torch
 from torch.utils.data import DataLoader
-
 from torchreid.reid.data import ImageDataManager, register_image_dataset
-from torchreid.reid.data.transforms import build_transforms
 from torchreid.reid.data.datasets.image import Market1501
+from torchreid.reid.data.transforms import build_transforms
 
+from src.config import CFG
+from src.utils import get_logger
+
+logger = get_logger("reid.dataset")
 
 _MAT_COLS = [
     "image_index", "gender", "hair", "up", "down", "clothes",
@@ -23,7 +27,7 @@ _DOWN_COLOR = _MAT_COLS[19:28]
 
 
 def load_market1501_attributes(attr_mat_path, split="train"):
-    """Charge les attributs Market-1501 depuis le .mat officiel. Retourne {pid: {attributs}}."""
+    """Load Market-1501 attributes from the official .mat file. Returns {pid: {attributes}}."""
     if not os.path.exists(attr_mat_path):
         return {}
 
@@ -59,7 +63,7 @@ def load_market1501_attributes(attr_mat_path, split="train"):
 
         mat = np.stack([_s1d(d[c]) for c in _MAT_COLS], axis=1)
         if mat.shape[1] != len(_MAT_COLS):
-            print(f"Warning: Expected {len(_MAT_COLS)} columns, got {mat.shape[1]}")
+            logger.warning("Expected %d columns, got %d", len(_MAT_COLS), mat.shape[1])
             return {}
 
         id2t = {}
@@ -76,13 +80,13 @@ def load_market1501_attributes(attr_mat_path, split="train"):
                 "backpack": _bin(rec["backpack"]),
                 "bag": _bin(rec["bag"]),
                 "handbag": _bin(rec["handbag"]),
-                "age": _cls(rec["age"], 4),
+                "age": _cls(rec["age"], CFG["dataset"]["age_num_classes"]),
                 "upper_color": _onehot([rec[c] for c in _UP_COLOR]),
                 "lower_color": _onehot([rec[c] for c in _DOWN_COLOR]),
             }
         return id2t
     except Exception as e:
-        print(f"Warning: Could not load attributes from {attr_mat_path}: {e}")
+        logger.warning("Could not load attributes from %s: %s", attr_mat_path, e)
         return {}
 
 
@@ -90,26 +94,26 @@ def download_file(url, filename):
     if os.path.exists(filename):
         return filename
 
-    print(f"Downloading {url}...")
+    logger.info("Downloading %s...", url)
     os.makedirs(os.path.dirname(filename), exist_ok=True)
     response = requests.get(url, stream=True)
     response.raise_for_status()
     with open(filename, "wb") as f:
-        for chunk in response.iter_content(chunk_size=8192):
+        for chunk in response.iter_content(chunk_size=CFG["dataset"]["download_chunk_size"]):
             f.write(chunk)
     return filename
 
 
 class Market1501WithAttributes(Market1501):
-    MARKET_ATTR_URL = "https://raw.githubusercontent.com/vana77/Market-1501_Attribute/9832cddc0903c2cf02d8eb23b509be06d8a73237/market_attribute.mat"
-    GALLERY_ATTR_URL = "https://raw.githubusercontent.com/vana77/Market-1501_Attribute/9832cddc0903c2cf02d8eb23b509be06d8a73237/gallery_market.mat"
+    MARKET_ATTR_URL: str = CFG["dataset"]["market_attr_url"]
+    GALLERY_ATTR_URL: str = CFG["dataset"]["gallery_attr_url"]
     
     def __init__(self, root="datasets", transform=None, **kwargs):
         self.root = os.path.abspath(os.path.expanduser(root))
         dataset_dir = os.path.join(self.root, "market1501")
         
         if not os.path.exists(os.path.join(dataset_dir, "Market-1501-v15.09.15")):
-            print("Downloading Market-1501 via GDrive...")
+            logger.info("Downloading Market-1501 via GDrive...")
             os.makedirs(self.root, exist_ok=True)
             zip_path = os.path.join(self.root, "market1501.zip")
             gdown.download(id="0B8-rUzbwVRk0c054eEozWG9COHM", output=zip_path)
@@ -166,11 +170,12 @@ def get_train_transform():
     Applied to individual PIL images (e.g., for IQA).
     Matches the transforms used by ImageDataManager for training.
     """
+    _ds = CFG["dataset"]
     return build_transforms(
         is_train=True,
-        height=384,
-        width=128,
-        transforms=["random_flip", "random_crop", "random_erase", "color_jitter"],
+        height=_ds["height"],
+        width=_ds["width"],
+        transforms=_ds["transforms"],
     )
 
 
@@ -196,16 +201,17 @@ def _collate_with_attributes(batch):
 
 def build_dataloaders(data_dir: str):
     """Build dataloaders using ImageDataManager with RandomIdentitySampler."""
+    _ds = CFG["dataset"]
     manager = ImageDataManager(
         root=data_dir,
-        sources="market1501_attr",
-        targets="market1501_attr",
-        height=384,
-        width=128,
-        batch_size_train=32,
-        batch_size_test=64,
-        train_sampler="RandomIdentitySampler",
-        transforms=["random_flip", "random_crop", "random_erase", "color_jitter"],
+        sources=_ds["name"],
+        targets=_ds["name"],
+        height=_ds["height"],
+        width=_ds["width"],
+        batch_size_train=_ds["batch_size_train"],
+        batch_size_test=_ds["batch_size_test"],
+        train_sampler=_ds["train_sampler"],
+        transforms=_ds["transforms"],
     )
     
     train_loader = DataLoader(
@@ -214,10 +220,10 @@ def build_dataloaders(data_dir: str):
         sampler=manager.train_loader.sampler,
         num_workers=manager.train_loader.num_workers,
         collate_fn=_collate_with_attributes,
-        pin_memory=True,
+        pin_memory=CFG["dataset"]["pin_memory"],
     )
     
-    target_name = "market1501_attr"
+    target_name: str = CFG["dataset"]["name"]
     return (
         train_loader,
         manager.test_loader[target_name]["gallery"],

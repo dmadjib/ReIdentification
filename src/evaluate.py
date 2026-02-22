@@ -4,22 +4,22 @@ Evaluation utilities for ReID metrics (rank-1/5/10 and mAP).
 
 from __future__ import annotations
 
-from typing import Iterable
-
 import os
+from typing import Iterable
 
 import numpy as np
 import torch
 
-from src.Training_evaluation.utils import _get_iqa_scores_from_cache, _unpack_batch
+from src.config import CFG
+from src.utils import _append_metrics_log, _get_iqa_scores_from_cache, _unpack_batch, get_logger
 
+logger = get_logger("reid.evaluate")
 
 def _extract_features(
     model,
     loader: Iterable,
     device: torch.device,
     iqa_cache: dict[str, float],
-    default_score: float,
 ):
     model.eval()
     feats = []
@@ -33,7 +33,6 @@ def _extract_features(
             iqa_scores = _get_iqa_scores_from_cache(
                 img_paths=img_paths,
                 cache=iqa_cache,
-                default_score=default_score,
                 device=device,
                 dtype=images.dtype,
             )
@@ -50,7 +49,7 @@ def _extract_features(
     return feats, labels, cams
 
 
-def _compute_cmc_map(distmat, q_labels, g_labels, q_cams, g_cams, max_rank=10):
+def _compute_cmc_map(distmat, q_labels, g_labels, q_cams, g_cams, max_rank=CFG["evaluation"]["max_rank"]):
     num_q, num_g = distmat.shape
     max_rank = min(max_rank, num_g)
     indices = np.argsort(distmat, axis=1)
@@ -90,12 +89,11 @@ def evaluate_reid(
     gallery_loader,
     device,
     iqa_cache: dict[str, float],
-    default_score: float = 0.7,
     log_path: str | None = None,
     log_dir: str | None = None,
 ):
-    qf, ql, qc = _extract_features(model, query_loader, device, iqa_cache, default_score)
-    gf, gl, gc = _extract_features(model, gallery_loader, device, iqa_cache, default_score)
+    qf, ql, qc = _extract_features(model, query_loader, device, iqa_cache)
+    gf, gl, gc = _extract_features(model, gallery_loader, device, iqa_cache)
 
     distmat = 1.0 - torch.mm(qf, gf.t()).cpu().numpy()
     ql = ql.numpy()
@@ -104,10 +102,9 @@ def evaluate_reid(
     gc = gc.numpy() if gc is not None else None
 
     cmc, mAP = _compute_cmc_map(distmat, ql, gl, qc, gc, max_rank=10)
-    print(
-        f"[Eval] Rank-1: {cmc[0]:.2%} | Rank-5: {cmc[4]:.2%} | "
-        f"Rank-10: {cmc[9]:.2%} | mAP: {mAP:.2%}",
-        flush=True,
+    logger.info(
+        "[Eval] Rank-1: %.2f%% | Rank-5: %.2f%% | Rank-10: %.2f%% | mAP: %.2f%%",
+        cmc[0] * 100, cmc[4] * 100, cmc[9] * 100, mAP * 100,
     )
     metrics = {
         "rank1": cmc[0],
@@ -116,9 +113,7 @@ def evaluate_reid(
         "mAP": mAP,
     }
     if log_dir:
-        from src.Training_evaluation.utils import _append_metrics_log
         _append_metrics_log(os.path.join(log_dir, "global.jsonl"), {"scope": "global", **metrics})
     elif log_path:
-        from src.Training_evaluation.utils import _append_metrics_log
         _append_metrics_log(log_path, {"scope": "global", **metrics})
     return metrics

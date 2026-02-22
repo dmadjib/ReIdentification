@@ -3,11 +3,13 @@ Global ReID Network: ResNet-50 backbones -> APN/APAN -> IQA alpha -> fusion -> c
 """
 
 import torch
-from src.iqa import get_iqa
 import torch.nn as nn
 
-from .APN.APN import APN
+from src.config import CFG
+from src.iqa import get_iqa
+
 from .APAN.APAN import APAN
+from .APN.APN import APN
 from .APN.resnet import ResNet50Backbone
 
 
@@ -23,18 +25,17 @@ class GlobalReIDNetwork(nn.Module):
     def __init__(
         self,
         num_classes: int,
-        num_parts: int = 6,
-        apn_feature_dim: int = 1024,  # Reduced for memory
-        apan_feature_dim: int = 1024,  # Reduced for memory
-        fusion_dim: int = 1024,
-        apn_in_channels: int = 1024,   # layer3 output
-        apan_in_channels: int = 2048,  # layer4 output
-        num_attributes: int = 30,
+        num_parts: int = CFG["model"]["num_parts"],
+        apn_feature_dim: int = CFG["apn"]["feature_dim"],
+        apan_feature_dim: int = CFG["apan"]["feature_dim"],
+        fusion_dim: int = CFG["model"]["fusion_dim"],
+        apn_in_channels: int = CFG["apn"]["in_channels"],
+        apan_in_channels: int = CFG["model"]["apan_in_channels"],
         pretrained_backbone: bool = True,
         shared_backbone: bool = False,
-        iqa_mean: float = 11.109615,
-        iqa_std: float = 0.658360,
-        dropout_rate: float = 0.0,
+        iqa_mean: float = CFG["model"]["iqa_mean"],
+        iqa_std: float = CFG["model"]["iqa_std"],
+        dropout_rate: float = CFG["model"]["dropout_rate"],
     ):
         super().__init__()
         self.num_classes = num_classes
@@ -52,16 +53,15 @@ class GlobalReIDNetwork(nn.Module):
         )
         self.apan = APAN(
             in_channels=apan_in_channels, 
-            num_attributes=num_attributes, 
             feature_dim=apan_feature_dim,
             dropout_rate=dropout_rate,
         )
 
         # Learnable alpha from IQA score
         self.alpha_head = nn.Sequential(
-            nn.Linear(1, 32),
+            nn.Linear(1, CFG["model"]["alpha_head_hidden"]),
             nn.ReLU(inplace=True),
-            nn.Linear(32, 1),
+            nn.Linear(CFG["model"]["alpha_head_hidden"], 1),
             nn.Sigmoid(),
         )
         self.register_buffer("iqa_mean", torch.tensor(float(iqa_mean)))
@@ -85,7 +85,7 @@ class GlobalReIDNetwork(nn.Module):
         
         self.dropout = nn.Dropout(p=dropout_rate) if dropout_rate > 0 else nn.Identity()
         self.classifier_global = nn.Linear(fusion_dim, num_classes, bias=False)
-        nn.init.normal_(self.classifier_global.weight, std=0.001)
+        nn.init.normal_(self.classifier_global.weight, std=CFG["model"]["classifier_weight_std"])
 
     def _prepare_iqa_score(
         self,
@@ -95,7 +95,7 @@ class GlobalReIDNetwork(nn.Module):
         dtype: torch.dtype,
     ) -> torch.Tensor:
         if iqa_score is None:
-            return torch.full((batch_size, 1), 0.5, device=device, dtype=dtype)
+            return torch.full((batch_size, 1), CFG["model"]["default_iqa_alpha"], device=device, dtype=dtype)
         if not torch.is_tensor(iqa_score):
             iqa_score = torch.tensor(iqa_score, device=device, dtype=dtype)
         else:
@@ -115,7 +115,7 @@ class GlobalReIDNetwork(nn.Module):
                 raise ValueError(
                     f"iqa_score batch mismatch: got {iqa_score.size(0)} expected {batch_size}"
                 )
-        return (iqa_score - self.iqa_mean) / (self.iqa_std + 1e-8)
+        return (iqa_score - self.iqa_mean) / (self.iqa_std + CFG["model"]["iqa_std_epsilon"])
 
     def _compute_iqa_from_paths(self, img_paths: list[str]) -> list[float]:
         return [get_iqa(p) for p in img_paths]

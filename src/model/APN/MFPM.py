@@ -1,13 +1,16 @@
 import torch.nn as nn
 import torch.nn.functional as F
 
+from src.config import CFG
+
+
 class MFPM(nn.Module):
     def __init__(self, in_channels, decoder_channels=None):
         super().__init__()
         self.in_channels = in_channels
         self.in_proj = nn.ModuleList()
         if decoder_channels is None:
-            decoder_channels = [512, 512, 256, 128, 64, 1]
+            decoder_channels = list(CFG["mfpm"]["decoder_channels"])
         self._use_decoder = len(decoder_channels) > 0
 
         self.conv1x1 = nn.Sequential(
@@ -16,20 +19,21 @@ class MFPM(nn.Module):
             nn.ReLU(inplace=True)
         )
 
+        _dr: list[int] = list(CFG["mfpm"]["dilation_rates"])
         self.dconv2 = nn.Sequential(
-            nn.Conv2d(in_channels, in_channels, kernel_size=3, padding=2, dilation=2),
+            nn.Conv2d(in_channels, in_channels, kernel_size=3, padding=_dr[0], dilation=_dr[0]),
             nn.BatchNorm2d(in_channels),
             nn.ReLU(inplace=True)
         )
 
         self.dconv3 = nn.Sequential(
-            nn.Conv2d(in_channels, in_channels, kernel_size=3, padding=3, dilation=3),
+            nn.Conv2d(in_channels, in_channels, kernel_size=3, padding=_dr[1], dilation=_dr[1]),
             nn.BatchNorm2d(in_channels),
             nn.ReLU(inplace=True)
         )
 
         self.dconv4 = nn.Sequential(
-            nn.Conv2d(in_channels, in_channels, kernel_size=3, padding=4, dilation=4),
+            nn.Conv2d(in_channels, in_channels, kernel_size=3, padding=_dr[2], dilation=_dr[2]),
             nn.BatchNorm2d(in_channels),
             nn.ReLU(inplace=True)
         )

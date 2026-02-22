@@ -1,7 +1,3 @@
-"""
-Orchestrate the complete training/evaluation pipeline.
-"""
-
 from __future__ import annotations
 
 import json
@@ -11,14 +7,17 @@ from dataclasses import asdict
 
 import torch
 
-
-from src.Training_evaluation.train import (
-    FullTrainConfig,
-    train_full_model,
-)
+from src.config import CFG
 from src.dataset import build_dataloaders
 from src.iqa import compute_iqa_scores
 from src.model.model import GlobalReIDNetwork
+from src.train import (
+    FullTrainConfig,
+    train_full_model,
+)
+from src.utils import get_logger
+
+logger = get_logger("reid.main")
 
 
 def _count_params(module: torch.nn.Module) -> int:
@@ -62,31 +61,14 @@ def main():
     start = time.time()
 
     # Dataset configuration
-    data_dir = "datasets/Market-1501-v15.09.15"
+    data_dir: str = CFG["dataset"]["data_dir"]
 
     # Logging
-    metrics_dir = "runs/metrics"
+    metrics_dir: str = CFG["logging"]["metrics_dir"]
     os.makedirs(metrics_dir, exist_ok=True)
 
     full_cfg = FullTrainConfig(
-        epochs=120,  # More epochs for convergence
-        lr=3.5e-4,   # Bag of Tricks recommended LR
-        weight_decay=5e-4,  # Regularization
-        save_dir="checkpoints",
-        eval_interval=5,  # Evaluate every 5 epochs
-        use_iqa_cache=True,
-        iqa_cache_path="iqa_cache.npy",
-        load_pretrained_branches=False,  # Train from scratch for best results
-        apn_checkpoint_path="checkpoints/apn_branch_final.pth",
-        apan_checkpoint_path="checkpoints/apan_branch_final.pth",
-        freeze_epochs=0,
-        branch_lr_scale=0.1,
         metrics_log_dir=metrics_dir,
-        # ReID-specific hyperparameters
-        warmup_epochs=10,
-        triplet_margin=0.3,
-        triplet_weight=1.0,
-        label_smoothing=0.1,
     )
 
     # --- Global training ---
@@ -95,7 +77,7 @@ def main():
     )
     
     # Compute/update IQA cache before training
-    print("Computing IQA scores for training set...", flush=True)
+    logger.info("Computing IQA scores for training set...")
     compute_iqa_scores(train_loader_full.dataset, cache_file=full_cfg.iqa_cache_path)
     
     global_model = GlobalReIDNetwork(num_classes=num_classes_full, shared_backbone=full_cfg.shared_backbone)
@@ -126,8 +108,8 @@ def main():
         },
     }
 
-    print("\n=== FINAL SUMMARY ===")
-    print(json.dumps(stats, indent=2))
+    logger.info("=== FINAL SUMMARY ===")
+    logger.info(json.dumps(stats, indent=2))
     _save_summary(os.path.join(metrics_dir, "summary.json"), stats)
 
 

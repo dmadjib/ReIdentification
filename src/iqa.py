@@ -1,21 +1,26 @@
 import os
+
+import numpy as np
 import torch
 import torchreid
-import numpy as np
+from PIL import Image, ImageDraw, ImageFilter
 from scipy.spatial.distance import pdist
-from PIL import Image, ImageFilter, ImageDraw
 
+from src.config import CFG
 from src.dataset import get_train_transform
+from src.utils import get_logger
+
+logger = get_logger("reid.iqa")
 
 # Select device once for all IQA computation.
 device = torch.device("cuda") if torch.cuda.is_available() else torch.device("cpu")
 
-print(f"Device used: {device}")
+logger.info("Device used: %s", device)
 
 # Pretrained ReID backbone used to compute embedding stability under perturbations.
 model = torchreid.models.build_model(
-    name="resnet50",
-    num_classes=751,
+    name=CFG["iqa"]["backbone"],
+    num_classes=CFG["iqa"]["num_classes"],
     pretrained=True
 )
 
@@ -62,7 +67,7 @@ def lightning_perturbations(img: Image.Image) -> list[Image.Image]:
     h, s, v= img.convert("HSV").split()
     v_array = np.array(v, dtype=np.int16)
    
-    shifts = [-90, -45, 45, 90]
+    shifts: list[int] = CFG["iqa"]["perturbations"]["lightning_shifts"]
     
     variants = []
     
@@ -83,7 +88,7 @@ def blur_perturbations(img: Image.Image) -> list[Image.Image]:
     # Gaussian blur at multiple radii.
     variants = []
 
-    sigmas = [1, 1.50, 1.85]
+    sigmas: list[float] = CFG["iqa"]["perturbations"]["blur_sigmas"]
 
     for sigma in sigmas:
         variants.append(img.copy().filter(ImageFilter.GaussianBlur(radius=sigma)))
@@ -94,11 +99,11 @@ def blur_perturbations(img: Image.Image) -> list[Image.Image]:
 def occlusion_perturbations(img: Image.Image) -> list[Image.Image]:
     # Add occluding rectangles on each side at various sizes.
     width, height = img.size
+    _pad_factor: float = CFG["iqa"]["perturbations"]["occlusion_pad_factor"]
+    pad_w = width * _pad_factor
+    pad_h = height * _pad_factor
     
-    pad_w = width * 0.05
-    pad_h = height * 0.05
-    
-    percentages = [0.05, 0.10, 0.15, 0.20]
+    percentages: list[float] = CFG["iqa"]["perturbations"]["occlusion_percentages"]
     
     perturbed_images = []
 
@@ -130,8 +135,10 @@ def background_perturbations(img: Image.Image) -> list[Image.Image]:
     img = img.convert("RGB")
     width, height = img.size
     
-    colors = [(255, 0, 0), (0, 0, 255), (255, 255, 0), (0, 255, 0)]
-    scales = [1.2, 1]
+    colors: list[tuple[int, int, int]] = [
+        tuple(c) for c in CFG["iqa"]["perturbations"]["background_colors"]
+    ]
+    scales: list[float] = CFG["iqa"]["perturbations"]["background_scales"]
 
     perturbed_images = []
 
@@ -158,39 +165,39 @@ def noise_perturbations(img: Image.Image) -> list[Image.Image]:
     perturbed_images = []
 
     # Gaussian noise
-    scale = 25
-    noise = np.random.normal(0, scale, original_array.shape)
+    _gaussian_scale: float = CFG["iqa"]["perturbations"]["noise_gaussian_scale"]
+    noise = np.random.normal(0, _gaussian_scale, original_array.shape)
     gauss_img = np.clip(original_array + noise, 0, 255).astype(np.uint8)
     perturbed_images.append(Image.fromarray(gauss_img))
 
     # Salt and pepper noise
+    _sp_amount: float = CFG["iqa"]["perturbations"]["noise_salt_pepper_amount"]
     sp_array = np.copy(original_array)
-    amount = 0.02
     probs = np.random.rand(*sp_array.shape[:2])
-    sp_array[probs < (amount / 2)] = 255  # Salt
-    sp_array[(probs >= (amount / 2)) & (probs < amount)] = 0  # Pepper
+    sp_array[probs < (_sp_amount / 2)] = 255  # Salt
+    sp_array[(probs >= (_sp_amount / 2)) & (probs < _sp_amount)] = 0  # Pepper
     perturbed_images.append(Image.fromarray(sp_array.astype(np.uint8)))
 
     # Speckle noise
-    scale = 0.1
-    noise = np.random.randn(*original_array.shape) * scale
+    _speckle_scale: float = CFG["iqa"]["perturbations"]["noise_speckle_scale"]
+    noise = np.random.randn(*original_array.shape) * _speckle_scale
     speckle_img = np.clip(original_array + original_array * noise, 0, 255).astype(np.uint8)
     perturbed_images.append(Image.fromarray(speckle_img))
 
     return perturbed_images
 
 
-def compute_iqa_scores(dataset, cache_file="iqa_cache.npy"):
+def compute_iqa_scores(dataset, cache_file=CFG["iqa"]["cache_path"]):
     img_paths = [item[0] for item in dataset.data]
     
-    print(f"  Computing IQA scores for {len(img_paths)} images...", flush=True)
+    logger.info("Computing IQA scores for %d images...", len(img_paths))
     
     # Load cache if exists.
     if os.path.exists(cache_file):
-        print(f"    Loading cache from {cache_file}", flush=True)
+        logger.info("Loading cache from %s", cache_file)
         cache = np.load(cache_file, allow_pickle=True).item()
     else:
-        print(f"    No cache found, will create {cache_file}", flush=True)
+        logger.info("No cache found, will create %s", cache_file)
         cache = {}
     
     iqa_scores = []
@@ -198,8 +205,8 @@ def compute_iqa_scores(dataset, cache_file="iqa_cache.npy"):
     cached = 0
     
     for i, img_path in enumerate(img_paths):
-        if (i + 1) % 500 == 0 or (i + 1) == len(img_paths):
-            print(f"    Progress: {i + 1}/{len(img_paths)} (cached: {cached}, computed: {computed})", flush=True)
+        if (i + 1) % CFG["iqa"]["progress_log_interval"] == 0 or (i + 1) == len(img_paths):
+            logger.info("Progress: %d/%d (cached: %d, computed: %d)", i + 1, len(img_paths), cached, computed)
         
         # Use basename as cache key for consistency
         cache_key = os.path.basename(img_path)
@@ -217,7 +224,7 @@ def compute_iqa_scores(dataset, cache_file="iqa_cache.npy"):
         iqa_scores.append(iqa_score)
     
     # Save updated cache.
-    print(f"    Saving cache to {cache_file} (total entries: {len(cache)})", flush=True)
+    logger.info("Saving cache to %s (total entries: %d)", cache_file, len(cache))
     # Save the dict as an object array so it satisfies ArrayLike typing and can be loaded with allow_pickle=True
     np.save(cache_file, np.array(cache, dtype=object))
     

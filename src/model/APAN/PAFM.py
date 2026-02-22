@@ -2,14 +2,20 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
+from src.config import CFG
+
+
 class PAFM(nn.Module):
     """
-    Pyramid conv branches (3/5/7) + global context (GAP -> 1x1 -> upsample),
+    Pyramid conv branches + global context (GAP -> 1x1 -> upsample),
     fuse into attention map, then pixel-wise multiply with features.
+
+    Pyramid kernel sizes and post-processing kernel are read from
+    ``CFG["pafm"]["pyramid_kernel_sizes"]``. The largest kernel is reused
+    as the post-processing convolution (as in the MSPA paper).
     """
-    def __init__(self, in_channels: int, proj_channels: int = 256):
+    def __init__(self, in_channels: int, proj_channels: int = CFG["pafm"]["proj_channels"]):
         super().__init__()
-        # Force projection to reduced dimension (e.g. 256) to save parameters
         self.proj_channels = proj_channels
 
         self.proj = nn.Sequential(
@@ -18,13 +24,15 @@ class PAFM(nn.Module):
             nn.ReLU(inplace=True),
         )
 
-        self.conv3 = nn.Conv2d(proj_channels, proj_channels, kernel_size=3, padding=1, bias=False)
-        self.conv5 = nn.Conv2d(proj_channels, proj_channels, kernel_size=5, padding=2, bias=False)
-        self.conv7 = nn.Conv2d(proj_channels, proj_channels, kernel_size=7, padding=3, bias=False)
-        # Additional 7x7 conv after each pyramid branch (as described in MSPA PAFM)
-        self.post7_3 = nn.Conv2d(proj_channels, proj_channels, kernel_size=7, padding=3, bias=False)
-        self.post7_5 = nn.Conv2d(proj_channels, proj_channels, kernel_size=7, padding=3, bias=False)
-        self.post7_7 = nn.Conv2d(proj_channels, proj_channels, kernel_size=7, padding=3, bias=False)
+        _ks: list[int] = list(CFG["pafm"]["pyramid_kernel_sizes"])
+        _pk: int = CFG["pafm"]["post_conv_kernel_size"]
+        self.conv3 = nn.Conv2d(proj_channels, proj_channels, kernel_size=_ks[0], padding=_ks[0] // 2, bias=False)
+        self.conv5 = nn.Conv2d(proj_channels, proj_channels, kernel_size=_ks[1], padding=_ks[1] // 2, bias=False)
+        self.conv7 = nn.Conv2d(proj_channels, proj_channels, kernel_size=_ks[2], padding=_ks[2] // 2, bias=False)
+        # Post-processing conv after each pyramid branch (as described in MSPA PAFM)
+        self.post7_3 = nn.Conv2d(proj_channels, proj_channels, kernel_size=_pk, padding=_pk // 2, bias=False)
+        self.post7_5 = nn.Conv2d(proj_channels, proj_channels, kernel_size=_pk, padding=_pk // 2, bias=False)
+        self.post7_7 = nn.Conv2d(proj_channels, proj_channels, kernel_size=_pk, padding=_pk // 2, bias=False)
         self.bn_pyr = nn.BatchNorm2d(proj_channels)
 
         self.gc = nn.Sequential(

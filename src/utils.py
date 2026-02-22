@@ -4,15 +4,30 @@ Shared training utilities.
 
 from __future__ import annotations
 
+import json
+import logging
+import os
+from datetime import datetime, timezone
 from typing import Any
 
-import os
-import json
-from datetime import datetime, timezone
 import numpy as np
-
 import torch
-from torch.utils.data import Subset
+
+
+def get_logger(name: str = "reid") -> logging.Logger:
+    """Returns a named logger configured with a standard console handler."""
+    logger = logging.getLogger(name)
+    if not logger.handlers:
+        handler = logging.StreamHandler()
+        handler.setFormatter(
+            logging.Formatter(
+                "%(asctime)s [%(levelname)s] %(name)s: %(message)s",
+                datefmt="%Y-%m-%d %H:%M:%S",
+            )
+        )
+        logger.addHandler(handler)
+        logger.setLevel(logging.INFO)
+    return logger
 
 
 def _unpack_batch(batch: Any):
@@ -34,15 +49,6 @@ def _to_tensor(x: Any, device: torch.device, dtype: torch.dtype) -> torch.Tensor
     return torch.tensor(x, device=device, dtype=dtype)
 
 
-def _infer_num_classes(dataset) -> int:
-    base = dataset
-    while isinstance(base, Subset):
-        base = base.dataset
-    if not hasattr(base, "unique_pids"):
-        raise ValueError("Dataset does not expose unique_pids for class count inference.")
-    return len(base.unique_pids)
-
-
 def _load_iqa_cache(cache_path: str) -> dict[str, float]:
     if not cache_path or not os.path.exists(cache_path):
         raise FileNotFoundError(f"IQA cache not found at: {cache_path}")
@@ -60,7 +66,6 @@ def _load_iqa_cache(cache_path: str) -> dict[str, float]:
 def _get_iqa_scores_from_cache(
     img_paths: list[str] | None,
     cache: dict[str, float],
-    default_score: float,
     device: torch.device,
     dtype: torch.dtype,
 ) -> torch.Tensor:
