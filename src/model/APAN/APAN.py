@@ -53,8 +53,6 @@ class APAN(nn.Module):
         state = self.lstm.init_state(b, (h, w), x.device, x.dtype)
         x, _ = self.lstm(x, state)
         pooled = self.gap(x)
-        
-        # Bottleneck and BNNeck
         feat = self.bottleneck(pooled)  # Features for fusion
         feat_bn = self.bn_neck(feat)
         feat_bn = self.dropout(feat_bn)

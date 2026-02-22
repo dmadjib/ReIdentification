@@ -6,8 +6,6 @@ class ResNet50Backbone(nn.Module):
 
     def __init__(self, pretrained=True):
         super().__init__()
-        
-        # Load pretrained ResNet-50
         resnet = models.resnet50(
             weights=models.ResNet50_Weights.DEFAULT if pretrained else None
         )
@@ -25,13 +23,10 @@ class ResNet50Backbone(nn.Module):
         self.layer4 = resnet.layer4  # 2048 channels -> for APAN
         
     def forward(self, x):
-        # Stem
         x = self.conv1(x)
         x = self.bn1(x)
         x = self.relu(x)
         x = self.maxpool(x)
-        
-        # Residual layers
         layer1_out = self.layer1(x)
         layer2_out = self.layer2(layer1_out)
         layer3_out = self.layer3(layer2_out)

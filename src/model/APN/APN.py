@@ -38,8 +38,6 @@ class APN(nn.Module):
         
         self.dropout = nn.Dropout(p=dropout_rate) if dropout_rate > 0 else nn.Identity()
         self.classifier = nn.Linear(feature_dim, num_classes, bias=False)  # No bias with BNNeck
-        
-        # Initialize classifier with proper scaling
         nn.init.normal_(self.classifier.weight, std=CFG["model"]["classifier_weight_std"])
 
     def forward(self, x, is_train: bool = True):
@@ -51,11 +49,7 @@ class APN(nn.Module):
         x = self.mfpm(x)
         x = self.ltn(x)
         pooled = self.gap(x)  # (B, 1024)
-        
-        # Bottleneck projection
         feat = self.bottleneck(pooled)  # (B, feature_dim) - for triplet loss
-        
-        # BNNeck for classification
         feat_bn = self.bn_neck(feat)  # (B, feature_dim) - for classifier
         feat_bn = self.dropout(feat_bn)
         

@@ -12,12 +12,10 @@ from src.utils import get_logger
 
 logger = get_logger("reid.iqa")
 
-# Select device once for all IQA computation.
 device = torch.device("cuda") if torch.cuda.is_available() else torch.device("cpu")
 
 logger.info("Device used: %s", device)
 
-# Pretrained ReID backbone used to compute embedding stability under perturbations.
 model = torchreid.models.build_model(
     name=CFG["iqa"]["backbone"],
     num_classes=CFG["iqa"]["num_classes"],
@@ -34,7 +32,6 @@ def calculate_q_score(features):
 
 
 def get_iqa(img_path: str) -> float:
-    # Compute IQA by measuring embedding stability across perturbations.
     original_image = Image.open(img_path)
 
     perturbed_images = []
@@ -44,13 +41,9 @@ def get_iqa(img_path: str) -> float:
     perturbed_images += occlusion_perturbations(original_image)
     perturbed_images += background_perturbations(original_image)
     perturbed_images += noise_perturbations(original_image)
-
-    # Build tensor list from transformed images.
     tensors_list = [transform(original_image)]
     tensors_list += [transform(perturbed_image) for perturbed_image in perturbed_images]
-
     batch_tensor = torch.stack(tensors_list).to(device)
-
     with torch.no_grad():
         embeddings = model(batch_tensor)
         flatten_embeddings = torch.flatten(embeddings, start_dim=1)
@@ -85,7 +78,6 @@ def lightning_perturbations(img: Image.Image) -> list[Image.Image]:
 
 
 def blur_perturbations(img: Image.Image) -> list[Image.Image]:
-    # Gaussian blur at multiple radii.
     variants = []
 
     sigmas: list[float] = CFG["iqa"]["perturbations"]["blur_sigmas"]
@@ -97,7 +89,6 @@ def blur_perturbations(img: Image.Image) -> list[Image.Image]:
 
 
 def occlusion_perturbations(img: Image.Image) -> list[Image.Image]:
-    # Add occluding rectangles on each side at various sizes.
     width, height = img.size
     _pad_factor: float = CFG["iqa"]["perturbations"]["occlusion_pad_factor"]
     pad_w = width * _pad_factor
@@ -131,7 +122,6 @@ def occlusion_perturbations(img: Image.Image) -> list[Image.Image]:
 
 
 def background_perturbations(img: Image.Image) -> list[Image.Image]:
-    # Replace background with solid colors through an elliptical mask.
     img = img.convert("RGB")
     width, height = img.size
     
@@ -160,7 +150,6 @@ def background_perturbations(img: Image.Image) -> list[Image.Image]:
 
 
 def noise_perturbations(img: Image.Image) -> list[Image.Image]:
-    # Inject different noise types to test robustness.
     original_array = np.array(img).astype(float)
     perturbed_images = []
 
@@ -191,8 +180,6 @@ def compute_iqa_scores(dataset, cache_file=CFG["iqa"]["cache_path"]):
     img_paths = [item[0] for item in dataset.data]
     
     logger.info("Computing IQA scores for %d images...", len(img_paths))
-    
-    # Load cache if exists.
     if os.path.exists(cache_file):
         logger.info("Loading cache from %s", cache_file)
         cache = np.load(cache_file, allow_pickle=True).item()
@@ -207,11 +194,7 @@ def compute_iqa_scores(dataset, cache_file=CFG["iqa"]["cache_path"]):
     for i, img_path in enumerate(img_paths):
         if (i + 1) % CFG["iqa"]["progress_log_interval"] == 0 or (i + 1) == len(img_paths):
             logger.info("Progress: %d/%d (cached: %d, computed: %d)", i + 1, len(img_paths), cached, computed)
-        
-        # Use basename as cache key for consistency
         cache_key = os.path.basename(img_path)
-        
-        # Check if score exists in cache
         if cache_key in cache:
             iqa_score = cache[cache_key]
             cached += 1
@@ -222,8 +205,6 @@ def compute_iqa_scores(dataset, cache_file=CFG["iqa"]["cache_path"]):
             computed += 1
         
         iqa_scores.append(iqa_score)
-    
-    # Save updated cache.
     logger.info("Saving cache to %s (total entries: %d)", cache_file, len(cache))
     # Save the dict as an object array so it satisfies ArrayLike typing and can be loaded with allow_pickle=True
     np.save(cache_file, np.array(cache, dtype=object))

@@ -236,16 +236,13 @@ def train_full_model(
                         out_c, in_c, k, _ = w.shape
                         
                         if i < current_len:
-                            # Check if existing layer matches
                             layer = head_module.mfpm.in_proj[i]
                             if layer.in_channels != in_c or layer.out_channels != out_c:
                                 logger.warning("Mismatch at MFPM index %d. Recreating layer.", i)
-                                # Replace layer
                                 new_layer = nn.Conv2d(in_c, out_c, kernel_size=k, bias=False)
                                 new_layer.to(w.device)
                                 head_module.mfpm.in_proj[i] = new_layer
                         else:
-                            # Append new layer
                             logger.info("Restoring MFPM projection layer %d: Conv2d(%d, %d, k=%d)", i, in_c, out_c, k)
                             new_layer = nn.Conv2d(in_c, out_c, kernel_size=k, bias=False)
                             # Move to correct device/dtype (inferred from weight)
@@ -285,7 +282,6 @@ def train_full_model(
                 logger.warning("No keys found starting with '%s' for backbone.", bb_prefix_dot)
 
 
-        # Load APN
         logger.info("Loading APN checkpoint: %s", config.apn_checkpoint_path)
         apn_ckpt = torch.load(config.apn_checkpoint_path, map_location=device)
         apn_state = apn_ckpt.get("model_state_dict", apn_ckpt)
@@ -298,7 +294,6 @@ def train_full_model(
             strict=False, 
         )
 
-        # Load APAN
         logger.info("Loading APAN checkpoint: %s", config.apan_checkpoint_path)
         apan_ckpt = torch.load(config.apan_checkpoint_path, map_location=device)
         apan_state = apan_ckpt.get("model_state_dict", apan_ckpt)
@@ -349,9 +344,9 @@ def train_full_model(
     optim_global = optim.Adam(
         filter(
             lambda p: p.requires_grad,
-            list(model.part_fc.parameters()) 
+            list(model.part_fc.parameters())
             + list(model.classifier_global.parameters())
-            + list(model.bn_neck.parameters()),  # Include BNNeck
+            + list(model.bn_neck.parameters()),
         ),
         lr=config.lr,
         weight_decay=config.weight_decay,
@@ -375,8 +370,6 @@ def train_full_model(
 
     binary_keys = list(model.apan.binary_keys)
     multi_keys = dict(model.apan.multi_keys)
-    
-    # Track best model
     best_mAP = 0.0
     best_epoch = 0
     
@@ -392,7 +385,6 @@ def train_full_model(
     scheduler_apan = optim.lr_scheduler.LambdaLR(optim_apan, lr_lambda)
     scheduler_global = optim.lr_scheduler.LambdaLR(optim_global, lr_lambda)
     scheduler_fusion = optim.lr_scheduler.LambdaLR(optim_fusion, lr_lambda)
-
     for epoch in range(1, config.epochs + 1):
         if config.load_pretrained_branches and config.freeze_epochs > 0 and epoch == config.freeze_epochs + 1:
             for p in model.backbone_apn.parameters():
@@ -426,8 +418,6 @@ def train_full_model(
             images, labels, _, img_paths, attrs = _unpack_batch(batch)
             images = images.to(device)
             labels = labels.to(device)
-            
-            # Move attributes to device
             if attrs:
                 attrs = {k: v.to(device) if torch.is_tensor(v) else v for k, v in attrs.items()}
 
@@ -560,8 +550,6 @@ def train_full_model(
                 log_path=config.metrics_log_path,
                 log_dir=config.metrics_log_dir,
             )
-            
-            # Save best model based on mAP
             current_mAP = metrics["mAP"]
             if current_mAP > best_mAP:
                 best_mAP = current_mAP
