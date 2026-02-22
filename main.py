@@ -76,9 +76,13 @@ def main():
         data_dir=data_dir,
     )
     
-    # Compute/update IQA cache before training
+    # Compute/update IQA cache for all splits before training
     logger.info("Computing IQA scores for training set...")
     compute_iqa_scores(train_loader_full.dataset, cache_file=full_cfg.iqa_cache_path)
+    logger.info("Computing IQA scores for gallery set...")
+    compute_iqa_scores(gallery_loader_full.dataset, cache_file=full_cfg.iqa_cache_path)
+    logger.info("Computing IQA scores for query set...")
+    compute_iqa_scores(query_loader_full.dataset, cache_file=full_cfg.iqa_cache_path)
     
     global_model = GlobalReIDNetwork(num_classes=num_classes_full, shared_backbone=full_cfg.shared_backbone)
     train_full_model(
