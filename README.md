@@ -12,8 +12,11 @@ Two complementary strategies are used to represent a person:
 
 **How does retrieval work?** The model encodes every image (query and gallery) into a compact numerical vector - a fixed-size descriptor that summarises the person's appearance. At query time, the query descriptor is compared against all gallery descriptors using Euclidean distance. The gallery images are then ranked from the closest (most similar) to the farthest. A correct retrieval means the same identity appears at the top of the ranked list.
 
-![Multi-view ReID samples with soft biometric attributes](report/Presentation_Market-1501_v2.png)
-*The same person captured from multiple camera viewpoints, alongside their associated soft biometric attributes (gender, clothing type, accessories…). These semantic descriptors remain consistent across viewpoints even when the visual appearance varies significantly.*
+<p align="center">
+<img src="report/Presentation_Market-1501_v2.png" width="400" alt="Multi-view ReID samples with soft biometric attributes"/>
+<br/>
+<em>The same person captured from multiple camera viewpoints, alongside their associated soft biometric attributes (gender, clothing type, accessories…). These semantic descriptors remain consistent across viewpoints even when the visual appearance varies significantly.</em>
+</p>
 
 ## This Project
 
@@ -39,30 +42,41 @@ For context, competitive methods on Market-1501 typically range from ~85–98% R
 
 ### Analysis
 
-| IQA score distribution | Fusion weight α distribution |
-|---|---|
-| ![IQA distribution](report/results/iqa_distribution.png) | ![Alpha distribution](report/results/alpha_distribution.png) |
+<table align="center"><tr>
+<td align="center"><img src="report/results/iqa_distribution.png" width="380" alt="IQA distribution"/></td>
+<td align="center"><img src="report/results/alpha_distribution.png" width="380" alt="Alpha distribution"/></td>
+</tr></table>
 
-*Left: identifiability scores on Market-1501 queries are concentrated around ~11.1, indicating limited variability across the dataset. Right: the learned fusion weight α collapses to a narrow range around 0.375, systematically favouring the APAN branch over the APN.*
+<p align="center"><em>Left: identifiability scores on Market-1501 queries are concentrated around ~11.1, indicating limited variability across the dataset. Right: the learned fusion weight α collapses to a narrow range around 0.375, systematically favouring the APAN branch over the APN.</em></p>
 
-![IQA–α correlation](report/results/alpha_iqa_correlation.png)
-*Correlation between the identifiability score Q(I) and the learned fusion weight α (r = −0.09). The near-flat relationship confirms that the current IQA signal acts more as a global mixing ratio than a strongly query-adaptive mechanism, due to the limited score variability on this benchmark.*
+<p align="center">
+<img src="report/results/alpha_iqa_correlation.png" width="400" alt="IQA–α correlation"/>
+<br/>
+<em>Correlation between the identifiability score Q(I) and the learned fusion weight α (r = −0.09). The near-flat relationship confirms that the current IQA signal acts more as a global mixing ratio than a strongly query-adaptive mechanism, due to the limited score variability on this benchmark.</em>
+</p>
 
-![Attention heatmap](report/results/heatmap.png)
-*Activation heatmap showing the regions that contribute most to the matching decision. Both branches focus on identity-relevant areas (upper torso, accessories, lower body) while suppressing background.*
+<p align="center">
+<img src="report/results/heatmap.png" width="600" alt="Attention heatmap"/>
+<br/>
+<em>Activation heatmap showing the regions that contribute most to the matching decision. Both branches focus on identity-relevant areas (upper torso, accessories, lower body) while suppressing background.</em>
+</p>
 
-| Successful retrieval | Difficult case |
-|---|---|
-| ![Successful retrieval example](report/results/exemple_concluant.png) | ![Difficult retrieval example](report/results/exemple_difficiel.png) |
+<table align="center"><tr>
+<td align="center"><img src="report/results/exemple_concluant.png" width="380" alt="Successful retrieval example"/></td>
+<td align="center"><img src="report/results/exemple_difficiel.png" width="380" alt="Difficult retrieval example"/></td>
+</tr></table>
 
-*Left: query ID 533 (α ≈ 0.374) - the correct identity dominates the top ranks despite moderate blur. Right: query ID 352 (α ≈ 0.375) - top-1 is correct but several distractors appear in the top-10 due to dark clothing similarity and motion blur.*
+<p align="center"><em>Left: query ID 533 (α ≈ 0.374) - the correct identity dominates the top ranks despite moderate blur. Right: query ID 352 (α ≈ 0.375) - top-1 is correct but several distractors appear in the top-10 due to dark clothing similarity and motion blur.</em></p>
 
 ---
 
 ## Architecture
 
-![Global architecture of QAFM](report/architecture.png)
-*The three-branch QAFM architecture: the APN (visual) and APAN (attribute) branches extract complementary identity descriptors, while the IQA branch computes an identifiability score that drives the dynamic fusion weight α.*
+<p align="center">
+<img src="report/architecture.png" width="800" alt="Global architecture of QAFM"/>
+<br/>
+<em>The three-branch QAFM architecture: the APN (visual) and APAN (attribute) branches extract complementary identity descriptors, while the IQA branch computes an identifiability score that drives the dynamic fusion weight α.</em>
+</p>
 
 The model decomposes into three parallel streams:
 
@@ -74,8 +88,11 @@ Extracts a semantic descriptor $v_s$ encoding **27 soft-biometric attributes** (
 
 ### 3. IQA Branch
 
-![IQA branch architecture](report/qia_v2.png)
-*The IQA branch: a pretrained ResNet-50 encodes the original image and 34 perturbed variants; the mean pairwise distance between all feature vectors yields the identifiability score Q(I).*
+<p align="center">
+<img src="report/qia_v2.png" width="500" alt="IQA branch architecture"/>
+<br/>
+<em>The IQA branch: a pretrained ResNet-50 encodes the original image and 34 perturbed variants; the mean pairwise distance between all feature vectors yields the identifiability score Q(I).</em>
+</p>
 
 Given a query image $I$, 34 perturbed variants are generated, covering:
 - **Lighting shifts** - HSV V-channel offsets {−90, −45, +45, +90}
@@ -90,8 +107,11 @@ $$Q(I) = \frac{2}{N(N-1)} \sum_{i<j} d\bigl(F(I)_i,\, F(I)_j\bigr), \quad N=35$$
 
 A lightweight MLP (1→32→1 + Sigmoid) maps $Q(I)$ to $\alpha \in [0,1]$.
 
-![IQA scoring examples](report/iqa_examples.png)
-*Examples of images with the best (low Q - stable features, high quality) and worst (high Q - unstable features, ambiguous/degraded) identifiability scores on Market-1501.*
+<p align="center">
+<img src="report/iqa_examples.png" width="500" alt="IQA scoring examples"/>
+<br/>
+<em>Examples of images with the best (low Q - stable features, high quality) and worst (high Q - unstable features, ambiguous/degraded) identifiability scores on Market-1501.</em>
+</p>
 
 ### Dynamic Fusion
 $$V_{\text{final}} = \bigl[\,\alpha \cdot v_a,\; (1-\alpha) \cdot v_s\,\bigr]$$
